@@ -341,6 +341,30 @@
       margin-bottom: 8px;
     }
 
+    .shop-main-info {
+      display: flex;
+      align-items: stretch;
+      justify-content: space-between;
+      gap: 12px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .shop-three-lines {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .shop-thumb-side {
+      width: 84px;
+      height: 84px;
+      border-radius: 10px;
+      object-fit: cover;
+      flex-shrink: 0;
+      border: 1px solid var(--line);
+      display: block;
+    }
+
     .shop-title-row {
       display: inline-flex;
       align-items: center;
@@ -394,6 +418,7 @@
       font-size: 0.82rem;
       color: var(--muted);
       margin-top: 2px;
+      margin-bottom: 6px;
     }
 
     .shop-area-link {
@@ -441,6 +466,10 @@
       margin-bottom: 10px;
     }
 
+    .shop-three-lines .tag-list {
+      margin-bottom: 0;
+    }
+
     .tag-badge {
       display: inline-flex;
       align-items: center;
@@ -452,6 +481,23 @@
       color: #44403c;
       padding: 2px 9px;
       border-radius: 999px;
+    }
+
+    .tag-search-btn {
+      font-size: 0.76rem;
+      font-weight: 600;
+      background: #f5f0e8;
+      border: 1px solid #dfd6c7;
+      color: #44403c;
+      padding: 2px 9px;
+      border-radius: 999px;
+      line-height: 1.4;
+    }
+
+    .tag-search-btn:hover {
+      background: #fef3c7;
+      border-color: #e09f3e;
+      color: var(--ink);
     }
 
     .tag-remove-btn {
@@ -498,7 +544,7 @@
       align-items: flex-start;
       justify-content: space-between;
       gap: 12px;
-      margin-bottom: 8px;
+      margin-bottom: 10px;
     }
 
     .detail-shop-title {
@@ -962,6 +1008,12 @@
           <div class="tag-list" id="shopTagList" style="margin-top:8px; margin-bottom:0;"></div>
         </div>
         <div class="field">
+          <label for="shopPhoto">写真（任意・自動縮小して保存）</label>
+          <input type="file" id="shopPhoto" accept="image/*" />
+          <img id="shopPhotoPreview" class="shop-thumb-side" style="display:none; margin-top:8px;" alt="店舗プレビュー" />
+          <button type="button" class="btn-ghost" id="clearShopPhotoBtn" style="display:none; margin-top:6px;">写真を削除</button>
+        </div>
+        <div class="field">
           <label for="shopMemo">メモ（行列・スープ傾向など）</label>
           <textarea id="shopMemo" placeholder="例: 平日昼は並び少なめ。淡麗系。"></textarea>
         </div>
@@ -1089,6 +1141,7 @@
     let shops = [];
     let entries = [];
     let selectedShopId = null;
+    let currentShopPhotoData = "";
     let currentPhotoData = "";
     let currentRatings = [];
     let currentShopTags = [];
@@ -1155,6 +1208,34 @@
           </svg>
         </a>
       `;
+    }
+
+    function renderShopSidePhotoHtml(photo, shopName) {
+      if (!photo) return "";
+      return `<img src="${photo}" class="shop-thumb-side" alt="${escapeHtml(shopName || "店舗写真")}" />`;
+    }
+
+    function searchByTag(tag) {
+      const val = String(tag ?? "").trim();
+      if (!val) return;
+      selectedShopId = null;
+      $("searchInput").value = val;
+      window.scrollTo({ top: 0, behavior: "instant" });
+      render();
+      showToast(`「${val}」で検索しました`);
+    }
+
+    function renderSearchableTagList(tagList) {
+      if (!tagList.length) return "";
+      return `<div class="tag-list">${tagList
+        .map((t) => `<button type="button" class="tag-search-btn" data-search-tag="${escapeHtml(t)}">${escapeHtml(t)}</button>`)
+        .join("")}</div>`;
+    }
+
+    function bindSearchableTagButtons(rootEl) {
+      rootEl.querySelectorAll("[data-search-tag]").forEach((btn) => {
+        btn.addEventListener("click", () => searchByTag(btn.dataset.searchTag));
+      });
     }
 
     function normalizeTags(raw) {
@@ -1250,6 +1331,28 @@
         addEntryTagFromInput();
       }
     });
+
+    function compressImageFile(file, maxW, quality, callback) {
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          let { width, height } = img;
+          if (width > maxW) {
+            height = Math.round((height * maxW) / width);
+            width = maxW;
+          }
+          const canvas = document.createElement("canvas");
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, width, height);
+          callback(canvas.toDataURL("image/jpeg", quality));
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
 
     function clampRating(val) {
       let n = parseFloat(val);
@@ -1519,9 +1622,7 @@
                 )
                 .join("");
               const eTags = normalizeTags(en.tags);
-              const entryTagHtml = eTags.length
-                ? `<div class="tag-list">${eTags.map((t) => `<span class="tag-badge">${escapeHtml(t)}</span>`).join("")}</div>`
-                : "";
+              const entryTagHtml = renderSearchableTagList(eTags);
 
               return `
                 <article class="entry-item">
@@ -1555,19 +1656,22 @@
       $("detailView").innerHTML = `
         <section class="detail-shop-banner">
           <div class="detail-shop-top">
-            <div>
-              <div class="shop-title-row">
-                <h2 class="detail-shop-title">${escapeHtml(shop.name)}</h2>
-                ${renderExtLinkIconHtml(shop.url)}
+            <div class="shop-main-info">
+              <div class="shop-three-lines">
+                <div class="shop-title-row">
+                  <h2 class="detail-shop-title">${escapeHtml(shop.name)}</h2>
+                  ${renderExtLinkIconHtml(shop.url)}
+                </div>
+                ${renderAddressHtml(shop.area)}
+                ${renderSearchableTagList(sTags)}
               </div>
-              ${renderAddressHtml(shop.area)}
+              ${renderShopSidePhotoHtml(shop.photo, shop.name)}
             </div>
             <div class="shop-score-box">
               <div class="shop-score">${avg !== null ? `${avg}点` : "—"}</div>
               <div class="shop-count">${sEntries.length}杯記録</div>
             </div>
           </div>
-          ${sTags.length ? `<div class="tag-list">${sTags.map((t) => `<span class="tag-badge">${escapeHtml(t)}</span>`).join("")}</div>` : ""}
           ${shop.memo ? `<div class="shop-memo">${escapeHtml(shop.memo)}</div>` : ""}
           <div class="shop-actions">
             <button type="button" class="btn-primary" id="bannerAddEntryBtn">＋ ラーメンを記録</button>
@@ -1580,6 +1684,7 @@
         <section class="entries">${entriesHtml}</section>
       `;
 
+      bindSearchableTagButtons($("detailView"));
       $("bannerAddEntryBtn").addEventListener("click", () => openEntryModal(shop.id, null));
       $("bannerEditShopBtn").addEventListener("click", () => openShopModal(shop));
       $("bannerDelShopBtn").addEventListener("click", () => deleteShop(shop.id));
@@ -1702,29 +1807,29 @@
           const sEntries = getShopEntries(shop.id);
           const avg = getShopAvgScore(shop.id);
           const listTags = getCombinedShopListTags(shop);
-          const tagHtml = listTags.length
-            ? `<div class="tag-list">${listTags.map((t) => `<span class="tag-badge">${escapeHtml(t)}</span>`).join("")}</div>`
-            : "";
 
           return `
             <article class="shop-card">
               <div class="shop-header">
-                <div>
-                  <div class="shop-title-row">
-                    <button type="button" class="shop-name-btn" data-open-shop="${shop.id}">
-                      <span>${escapeHtml(shop.name)}</span>
-                      <span class="shop-name-arrow">›</span>
-                    </button>
-                    ${renderExtLinkIconHtml(shop.url)}
+                <div class="shop-main-info">
+                  <div class="shop-three-lines">
+                    <div class="shop-title-row">
+                      <button type="button" class="shop-name-btn" data-open-shop="${shop.id}">
+                        <span>${escapeHtml(shop.name)}</span>
+                        <span class="shop-name-arrow">›</span>
+                      </button>
+                      ${renderExtLinkIconHtml(shop.url)}
+                    </div>
+                    ${renderAddressHtml(shop.area)}
+                    ${renderSearchableTagList(listTags)}
                   </div>
-                  ${renderAddressHtml(shop.area)}
+                  ${renderShopSidePhotoHtml(shop.photo, shop.name)}
                 </div>
                 <div class="shop-score-box">
                   <div class="shop-score">${avg !== null ? `${avg}点` : "—"}</div>
                   <div class="shop-count">${sEntries.length}杯記録</div>
                 </div>
               </div>
-              ${tagHtml}
               ${shop.memo ? `<div class="shop-memo">${escapeHtml(shop.memo)}</div>` : ""}
               <div class="shop-actions">
                 <button type="button" class="btn-secondary" data-open-shop="${shop.id}">ラーメン一覧（${sEntries.length}）</button>
@@ -1737,6 +1842,7 @@
         })
         .join("")}</div>`;
 
+      bindSearchableTagButtons(area);
       area.querySelectorAll("[data-open-shop]").forEach((btn) =>
         btn.addEventListener("click", () => openShopDetail(btn.dataset.openShop))
       );
@@ -1770,6 +1876,32 @@
       })
     );
 
+    function setShopPhotoPreview(dataUrl) {
+      currentShopPhotoData = dataUrl || "";
+      const img = $("shopPhotoPreview");
+      const clr = $("clearShopPhotoBtn");
+      if (currentShopPhotoData) {
+        img.src = currentShopPhotoData;
+        img.style.display = "block";
+        clr.style.display = "inline-block";
+      } else {
+        img.src = "";
+        img.style.display = "none";
+        clr.style.display = "none";
+      }
+    }
+
+    $("clearShopPhotoBtn").addEventListener("click", () => {
+      $("shopPhoto").value = "";
+      setShopPhotoPreview("");
+    });
+
+    $("shopPhoto").addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      compressImageFile(file, 400, 0.75, (dataUrl) => setShopPhotoPreview(dataUrl));
+    });
+
     function openShopModal(shop = null) {
       $("shopModalTitle").textContent = shop ? "ラーメン屋を編集" : "ラーメン屋を登録";
       $("shopEditId").value = shop ? shop.id : "";
@@ -1779,6 +1911,8 @@
       currentShopTags = shop ? normalizeTags(shop.tags) : [];
       $("shopTagInput").value = "";
       renderShopTagEditor();
+      $("shopPhoto").value = "";
+      setShopPhotoPreview(shop?.photo || "");
       $("shopMemo").value = shop ? shop.memo || "" : "";
       openModal("shopModal");
     }
@@ -1800,6 +1934,7 @@
         area: $("shopArea").value.trim(),
         url: $("shopUrl").value.trim(),
         tags: [...currentShopTags],
+        photo: currentShopPhotoData || "",
         memo: $("shopMemo").value.trim(),
         createdAt: existing?.createdAt || Date.now(),
         updatedAt: Date.now()
@@ -1935,26 +2070,7 @@
     $("entryPhoto").addEventListener("change", (e) => {
       const file = e.target.files?.[0];
       if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (ev) => {
-        const img = new Image();
-        img.onload = () => {
-          const maxW = 900;
-          let { width, height } = img;
-          if (width > maxW) {
-            height = Math.round((height * maxW) / width);
-            width = maxW;
-          }
-          const canvas = document.createElement("canvas");
-          canvas.width = width;
-          canvas.height = height;
-          const ctx = canvas.getContext("2d");
-          ctx.drawImage(img, 0, 0, width, height);
-          setPhotoPreview(canvas.toDataURL("image/jpeg", 0.72));
-        };
-        img.src = ev.target.result;
-      };
-      reader.readAsDataURL(file);
+      compressImageFile(file, 900, 0.72, (dataUrl) => setPhotoPreview(dataUrl));
     });
 
     $("entryForm").addEventListener("submit", async (e) => {
@@ -2029,6 +2145,7 @@
           area: "神奈川県鎌倉市小町",
           url: "",
           tags: ["神奈川県", "鎌倉駅"],
+          photo: "",
           memo: "煮干しと鶏のWスープ。昼時は回転が速い。",
           createdAt: Date.now() - 20000,
           updatedAt: Date.now()
@@ -2039,6 +2156,7 @@
           area: "神奈川県鎌倉市大船",
           url: "",
           tags: ["神奈川県", "大船駅"],
+          photo: "",
           memo: "自家製中太麺。味玉トッピングが好相性。",
           createdAt: Date.now() - 10000,
           updatedAt: Date.now()
