@@ -396,6 +396,49 @@
       white-space: pre-wrap;
     }
 
+    .tag-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .tag-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      background: #f5f0e8;
+      border: 1px solid #dfd6c7;
+      color: #44403c;
+      padding: 2px 9px;
+      border-radius: 999px;
+    }
+
+    .tag-remove-btn {
+      padding: 0 2px;
+      font-size: 0.82rem;
+      line-height: 1;
+      color: var(--muted);
+    }
+
+    .tag-remove-btn:hover {
+      color: var(--accent);
+    }
+
+    .tag-input-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      min-width: 0;
+    }
+
+    .tag-input-row input {
+      flex: 1;
+      min-width: 0;
+    }
+
     .shop-actions {
       display: flex;
       flex-wrap: wrap;
@@ -828,7 +871,7 @@
 
     <div id="listView">
       <section class="toolbar">
-        <input type="search" class="search-input" id="searchInput" placeholder="店名・場所・ラーメン名で検索..." />
+        <input type="search" class="search-input" id="searchInput" placeholder="店名・場所・ラーメン名・タグで検索..." />
         <div class="toolbar-meta">
           <span id="filteredCount">全 0 店舗</span>
           <div>
@@ -865,6 +908,14 @@
         <div class="field">
           <label for="shopArea">エリア・最寄駅</label>
           <input type="text" id="shopArea" placeholder="例: 鎌倉駅 / 大船駅" />
+        </div>
+        <div class="field">
+          <label for="shopTagInput">タグ（都道府県・エリアなど）</label>
+          <div class="tag-input-row">
+            <input type="text" id="shopTagInput" placeholder="例: 神奈川県、鎌倉、横浜駅" />
+            <button type="button" class="btn-secondary" id="addShopTagBtn">追加</button>
+          </div>
+          <div class="tag-list" id="shopTagList" style="margin-top:8px; margin-bottom:0;"></div>
         </div>
         <div class="field">
           <label for="shopMemo">メモ（行列・スープ傾向など）</label>
@@ -931,6 +982,16 @@
           </div>
         </div>
 
+        <!-- タグ（ラーメンの種類） -->
+        <div class="field">
+          <label for="entryTagInput">タグ（ラーメンの種類）</label>
+          <div class="tag-input-row">
+            <input type="text" id="entryTagInput" placeholder="例: 家系、醤油、つけ麺、二郎系" />
+            <button type="button" class="btn-secondary" id="addEntryTagBtn">追加</button>
+          </div>
+          <div class="tag-list" id="entryTagList" style="margin-top:8px; margin-bottom:0;"></div>
+        </div>
+
         <div class="field">
           <label for="entryPhoto">写真（任意・自動縮小して保存）</label>
           <input type="file" id="entryPhoto" accept="image/*" />
@@ -986,6 +1047,8 @@
     let selectedShopId = null;
     let currentPhotoData = "";
     let currentRatings = [];
+    let currentShopTags = [];
+    let currentEntryTags = [];
 
     const $ = (id) => document.getElementById(id);
 
@@ -1010,6 +1073,93 @@
         .replace(/"/g, "&quot;")
         .replace(/'/g, "&#39;");
     }
+
+    function normalizeTags(raw) {
+      if (!Array.isArray(raw)) return [];
+      const seen = new Set();
+      const out = [];
+      for (const item of raw) {
+        const t = String(item ?? "").trim();
+        if (!t || seen.has(t)) continue;
+        seen.add(t);
+        out.push(t);
+      }
+      return out;
+    }
+
+    function renderTagChips(wrap, list, onRemove) {
+      wrap.innerHTML = list
+        .map(
+          (tag, idx) => `
+            <span class="tag-badge">
+              <span>${escapeHtml(tag)}</span>
+              <button type="button" class="tag-remove-btn" data-del-tag="${idx}" aria-label="${escapeHtml(tag)}を削除">✕</button>
+            </span>
+          `
+        )
+        .join("");
+
+      wrap.querySelectorAll("[data-del-tag]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          onRemove(Number(btn.dataset.delTag));
+        });
+      });
+    }
+
+    function parseTagInput(rawVal) {
+      return String(rawVal || "")
+        .split(/[、,，]/)
+        .map((s) => s.trim())
+        .filter(Boolean);
+    }
+
+    function renderShopTagEditor() {
+      renderTagChips($("shopTagList"), currentShopTags, (idx) => {
+        currentShopTags.splice(idx, 1);
+        renderShopTagEditor();
+      });
+    }
+
+    function addShopTagFromInput() {
+      const inp = $("shopTagInput");
+      const parts = parseTagInput(inp.value);
+      if (!parts.length) return;
+      currentShopTags = normalizeTags([...currentShopTags, ...parts]);
+      inp.value = "";
+      renderShopTagEditor();
+    }
+
+    $("addShopTagBtn").addEventListener("click", addShopTagFromInput);
+    $("shopTagInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        addShopTagFromInput();
+      }
+    });
+
+    function renderEntryTagEditor() {
+      renderTagChips($("entryTagList"), currentEntryTags, (idx) => {
+        currentEntryTags.splice(idx, 1);
+        renderEntryTagEditor();
+      });
+    }
+
+    function addEntryTagFromInput() {
+      const inp = $("entryTagInput");
+      const parts = parseTagInput(inp.value);
+      if (!parts.length) return;
+      currentEntryTags = normalizeTags([...currentEntryTags, ...parts]);
+      inp.value = "";
+      renderEntryTagEditor();
+    }
+
+    $("addEntryTagBtn").addEventListener("click", addEntryTagFromInput);
+    $("entryTagInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        addEntryTagFromInput();
+      }
+    });
 
     function clampRating(val) {
       let n = parseFloat(val);
@@ -1266,6 +1416,7 @@
     function renderDetailView(shop) {
       const sEntries = getShopEntries(shop.id);
       const avg = getShopAvgScore(shop.id);
+      const sTags = normalizeTags(shop.tags);
 
       const entriesHtml = sEntries.length
         ? sEntries
@@ -1277,6 +1428,10 @@
                     `<span class="rating-chip">${escapeHtml(r.label)} ${renderStarMeterHtml(r.value, "sm")} <strong>${formatRating(r.value)}</strong></span>`
                 )
                 .join("");
+              const eTags = normalizeTags(en.tags);
+              const entryTagHtml = eTags.length
+                ? `<div class="tag-list">${eTags.map((t) => `<span class="tag-badge">${escapeHtml(t)}</span>`).join("")}</div>`
+                : "";
 
               return `
                 <article class="entry-item">
@@ -1285,6 +1440,7 @@
                     <span class="entry-score">${escapeHtml(en.score)}点</span>
                   </div>
                   <div class="entry-meta">${escapeHtml(en.date || "")}</div>
+                  ${entryTagHtml}
                   <div class="entry-ratings">${ratingChips}</div>
                   ${en.photo ? `<img src="${en.photo}" class="entry-photo" alt="${escapeHtml(en.ramenName)}" />` : ""}
                   ${en.memo ? `<div class="entry-memo">${escapeHtml(en.memo)}</div>` : ""}
@@ -1318,6 +1474,7 @@
               <div class="shop-count">${sEntries.length}杯記録</div>
             </div>
           </div>
+          ${sTags.length ? `<div class="tag-list">${sTags.map((t) => `<span class="tag-badge">${escapeHtml(t)}</span>`).join("")}</div>` : ""}
           ${shop.memo ? `<div class="shop-memo">${escapeHtml(shop.memo)}</div>` : ""}
           <div class="shop-actions">
             <button type="button" class="btn-primary" id="bannerAddEntryBtn">＋ ラーメンを記録</button>
@@ -1383,12 +1540,14 @@
         const shopMatch =
           (shop.name || "").toLowerCase().includes(q) ||
           (shop.area || "").toLowerCase().includes(q) ||
-          (shop.memo || "").toLowerCase().includes(q);
+          (shop.memo || "").toLowerCase().includes(q) ||
+          normalizeTags(shop.tags).some((t) => t.toLowerCase().includes(q));
         const entryMatch = entries.some(
           (e) =>
             e.shopId === shop.id &&
             ((e.ramenName || "").toLowerCase().includes(q) ||
-              (e.memo || "").toLowerCase().includes(q))
+              (e.memo || "").toLowerCase().includes(q) ||
+              normalizeTags(e.tags).some((t) => t.toLowerCase().includes(q)))
         );
         return shopMatch || entryMatch;
       });
@@ -1439,7 +1598,7 @@
         area.innerHTML = `
           <div class="empty-box">
             <div class="empty-title">一致するラーメン屋が見つかりません</div>
-            <div class="empty-desc">検索キーワードを変えてみてください。</div>
+            <div class="empty-desc">検索キーワードやタグを変えてみてください。</div>
           </div>
         `;
         return;
@@ -1449,6 +1608,10 @@
         .map((shop) => {
           const sEntries = getShopEntries(shop.id);
           const avg = getShopAvgScore(shop.id);
+          const sTags = normalizeTags(shop.tags);
+          const tagHtml = sTags.length
+            ? `<div class="tag-list">${sTags.map((t) => `<span class="tag-badge">${escapeHtml(t)}</span>`).join("")}</div>`
+            : "";
 
           return `
             <article class="shop-card">
@@ -1465,6 +1628,7 @@
                   <div class="shop-count">${sEntries.length}杯記録</div>
                 </div>
               </div>
+              ${tagHtml}
               ${shop.memo ? `<div class="shop-memo">${escapeHtml(shop.memo)}</div>` : ""}
               <div class="shop-actions">
                 <button type="button" class="btn-secondary" data-open-shop="${shop.id}">ラーメン一覧（${sEntries.length}）</button>
@@ -1515,6 +1679,9 @@
       $("shopEditId").value = shop ? shop.id : "";
       $("shopName").value = shop ? shop.name || "" : "";
       $("shopArea").value = shop ? shop.area || "" : "";
+      currentShopTags = shop ? normalizeTags(shop.tags) : [];
+      $("shopTagInput").value = "";
+      renderShopTagEditor();
       $("shopMemo").value = shop ? shop.memo || "" : "";
       openModal("shopModal");
     }
@@ -1524,6 +1691,8 @@
       const name = $("shopName").value.trim();
       if (!name) return;
 
+      addShopTagFromInput();
+
       const editId = $("shopEditId").value;
       const existing = shops.find((s) => s.id === editId);
       const id = editId || `shop_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
@@ -1532,6 +1701,7 @@
         id,
         name,
         area: $("shopArea").value.trim(),
+        tags: [...currentShopTags],
         memo: $("shopMemo").value.trim(),
         createdAt: existing?.createdAt || Date.now(),
         updatedAt: Date.now()
@@ -1603,6 +1773,10 @@
       currentRatings = entry ? normalizeEntryRatings(entry) : defaultRatings();
       buildRatingInputsUI();
 
+      currentEntryTags = entry ? normalizeTags(entry.tags) : [];
+      $("entryTagInput").value = "";
+      renderEntryTagEditor();
+
       $("entryMemo").value = entry ? entry.memo || "" : "";
       $("entryPhoto").value = "";
       setPhotoPreview(entry?.photo || "");
@@ -1636,6 +1810,9 @@
       $("entryScoreRange").value = sc;
       currentRatings = normalizeEntryRatings(src);
       buildRatingInputsUI();
+      currentEntryTags = normalizeTags(src.tags);
+      $("entryTagInput").value = "";
+      renderEntryTagEditor();
       $("entryMemo").value = src.memo || "";
       setPhotoPreview(src.photo || "");
       showToast("日付以外の内容をコピーしました");
@@ -1687,6 +1864,8 @@
       const ramenName = $("entryRamenName").value.trim();
       if (!ramenName) return;
 
+      addEntryTagFromInput();
+
       const shopId = $("entryShopId").value;
       const editId = $("entryEditId").value;
       const id = editId || `entry_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
@@ -1711,6 +1890,7 @@
         date: $("entryDate").value,
         score,
         ratings: cleanedRatings,
+        tags: [...currentEntryTags],
         memo: $("entryMemo").value.trim(),
         photo: currentPhotoData || "",
         updatedAt: Date.now()
@@ -1749,6 +1929,7 @@
           id: s1,
           name: "中華そば 鎌倉亭",
           area: "鎌倉駅",
+          tags: ["神奈川県", "鎌倉駅"],
           memo: "煮干しと鶏のWスープ。昼時は回転が速い。",
           createdAt: Date.now() - 20000,
           updatedAt: Date.now()
@@ -1757,6 +1938,7 @@
           id: s2,
           name: "麺処 大船軒",
           area: "大船駅",
+          tags: ["神奈川県", "大船駅"],
           memo: "自家製中太麺。味玉トッピングが好相性。",
           createdAt: Date.now() - 10000,
           updatedAt: Date.now()
@@ -1772,6 +1954,7 @@
             { id: "noodle", label: "麺", value: 4.2, fixed: true },
             { id: "c1", label: "チャーシュー", value: 4.6, fixed: false }
           ],
+          tags: ["醤油", "中華そば"],
           memo: "後味すっきりなのに旨味がしっかり残る。",
           photo: "",
           updatedAt: Date.now()
@@ -1787,6 +1970,7 @@
             { id: "noodle", label: "麺", value: 4.7, fixed: true },
             { id: "c2", label: "味玉", value: 4.4, fixed: false }
           ],
+          tags: ["醤油"],
           memo: "もちもちした麺の食感が心地よい。",
           photo: "",
           updatedAt: Date.now()
