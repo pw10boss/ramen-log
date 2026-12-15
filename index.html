@@ -1,36 +1,30 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <title>ラーメン帳 | 個人用ラーメン評価・記録</title>
-
-  <!-- iOS Safari「ホーム画面に追加」用PWA設定 -->
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="ラーメン帳">
-  <meta name="theme-color" content="#1c1917">
-
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="ラーメン帳" />
+  <meta name="theme-color" content="#1c1917" />
+  <title>ラーメン帳</title>
   <style>
     :root {
-      --bg-cream: #FAF7F2;
-      --surface: #FFFFFF;
-      --surface-soft: #F5F1EA;
-      --ink-900: #1C1917;
-      --ink-700: #44403C;
-      --ink-500: #78716C;
-      --ink-400: #A8A29E;
-      --border: #E7E2D8;
-      --crimson: #C83E2B;
-      --crimson-dark: #A52F1F;
-      --amber: #E09F3E;
-      --amber-bg: #FEF6E7;
-      --amber-border: #F5D9A6;
-      --sat: env(safe-area-inset-top, 0px);
-      --sab: env(safe-area-inset-bottom, 0px);
-      --radius-lg: 20px;
-      --radius-md: 14px;
-      --radius-sm: 10px;
+      --bg: #f6f3ee;
+      --surface: #ffffff;
+      --surface-2: #faf8f5;
+      --ink: #1c1917;
+      --muted: #6b645e;
+      --line: #e5dfd7;
+      --accent: #c83e2b;
+      --accent-ink: #ffffff;
+      --gold: #d97706;
+      --ok: #15803d;
+      --ok-bg: #dcfce7;
+      --sync-bg: #fef3c7;
+      --sync-ink: #92400e;
+      --radius: 14px;
+      --shadow: 0 2px 10px rgba(28, 25, 23, 0.06);
     }
 
     * {
@@ -38,2856 +32,1274 @@
       -webkit-tap-highlight-color: transparent;
     }
 
-    html, body {
-      margin: 0;
-      padding: 0;
-      background-color: var(--bg-cream);
-      color: var(--ink-900);
-      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", Meiryo, sans-serif;
-      line-height: 1.5;
-      overflow-x: hidden;
-    }
-
     body {
-      padding-top: calc(58px + var(--sat));
-      padding-bottom: calc(82px + var(--sab));
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic UI", "Meiryo", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+      padding-bottom: max(32px, env(safe-area-inset-bottom));
     }
 
-    .num {
-      font-variant-numeric: tabular-nums;
+    button, input, select, textarea {
+      font: inherit;
+      color: inherit;
     }
 
-    /* ==================== ヘッダー ==================== */
-    .app-header {
-      position: fixed;
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+    }
+
+    .topbar {
+      position: sticky;
       top: 0;
-      left: 0;
-      right: 0;
-      z-index: 30;
-      background: var(--ink-900);
+      z-index: 20;
+      background: #1c1917;
       color: #fff;
-      padding-top: var(--sat);
-      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.16);
+      padding: max(12px, env(safe-area-inset-top)) 16px 12px;
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.16);
     }
 
-    .header-inner {
-      max-width: 560px;
+    .topbar-inner {
+      max-width: 860px;
       margin: 0 auto;
-      height: 58px;
-      padding: 0 16px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
     }
 
-    .header-left {
+    .brand {
       display: flex;
       align-items: center;
       gap: 10px;
-      min-width: 0;
-      flex: 1;
+      font-weight: 700;
+      font-size: 1.1rem;
     }
 
     .brand-badge {
-      width: 34px;
-      height: 34px;
-      border-radius: 11px;
-      background: var(--crimson);
-      color: #fff;
-      font-weight: 900;
-      font-size: 16px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-      box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.2);
-    }
-
-    .header-title {
-      margin: 0;
-      font-size: 17px;
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: var(--accent);
+      display: grid;
+      place-items: center;
+      font-size: 0.95rem;
       font-weight: 800;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
     }
 
-    .icon-btn-dark {
-      background: rgba(255, 255, 255, 0.12);
-      border: none;
-      color: #fff;
-      width: 36px;
-      height: 36px;
-      border-radius: 50%;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      flex-shrink: 0;
-    }
-
-    .icon-btn-dark:active {
-      background: rgba(255, 255, 255, 0.24);
-    }
-
-    .btn-header-add {
-      background: var(--amber);
-      color: var(--ink-900);
-      border: none;
-      border-radius: 999px;
+    .btn-primary {
+      background: #e09f3e;
+      color: #1c1917;
+      font-weight: 700;
       padding: 8px 14px;
-      font-size: 13px;
-      font-weight: 800;
+      border-radius: 10px;
+      font-size: 0.9rem;
       display: inline-flex;
       align-items: center;
-      gap: 4px;
-      cursor: pointer;
-      flex-shrink: 0;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+      gap: 6px;
+      white-space: nowrap;
     }
 
-    .btn-header-add:active {
-      transform: scale(0.96);
+    .btn-primary:hover {
+      filter: brightness(1.04);
     }
 
-    /* ==================== メインコンテナ ==================== */
+    .btn-danger-solid {
+      background: var(--accent);
+      color: var(--accent-ink);
+      font-weight: 700;
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-size: 0.95rem;
+    }
+
+    .btn-secondary {
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      color: var(--ink);
+      font-weight: 600;
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+    }
+
+    .btn-ghost {
+      background: transparent;
+      border: 1px solid var(--line);
+      color: var(--muted);
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+    }
+
+    .btn-ghost:hover {
+      color: var(--ink);
+      background: var(--surface-2);
+    }
+
     .container {
-      max-width: 560px;
+      max-width: 860px;
       margin: 0 auto;
       padding: 16px;
     }
 
-    .hidden {
-      display: none !important;
-    }
-
-    /* ==================== サマリーバナー ==================== */
-    .summary-banner {
-      background: linear-gradient(135deg, #292524 0%, #1C1917 100%);
+    .stats-card {
+      background: #1c1917;
       color: #fff;
-      border-radius: var(--radius-lg);
-      padding: 16px 18px;
+      border-radius: var(--radius);
+      padding: 16px 20px;
       display: flex;
       align-items: center;
       justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
       margin-bottom: 14px;
-      box-shadow: 0 4px 14px rgba(28, 25, 23, 0.12);
+      box-shadow: var(--shadow);
     }
 
-    .summary-label {
-      font-size: 11px;
-      color: #D6D3D1;
-      font-weight: 700;
-      margin: 0 0 4px 0;
+    .stats-label {
+      font-size: 0.8rem;
+      color: #d6d3d1;
+      margin-bottom: 2px;
     }
 
-    .summary-stats {
+    .stats-nums {
       display: flex;
       align-items: baseline;
-      gap: 14px;
+      gap: 16px;
     }
 
-    .summary-num {
-      font-size: 24px;
-      font-weight: 900;
-      color: var(--amber);
+    .stat-num {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: #fbbf24;
     }
 
-    .summary-num.white {
-      color: #fff;
-    }
-
-    .summary-unit {
-      font-size: 12px;
-      color: #D6D3D1;
-      font-weight: 700;
+    .stat-unit {
+      font-size: 0.85rem;
+      color: #e7e5e4;
       margin-left: 3px;
+      font-weight: 500;
     }
 
-    .storage-pill {
-      font-size: 10px;
-      font-weight: 700;
-      background: rgba(255, 255, 255, 0.12);
-      color: #E7E5E4;
+    .sync-pill {
+      font-size: 0.75rem;
       padding: 5px 10px;
       border-radius: 999px;
+      background: var(--ok-bg);
+      color: var(--ok);
+      font-weight: 700;
     }
 
-    /* ==================== 検索＆ソートカード ==================== */
-    .filter-card {
+    .sync-pill.syncing {
+      background: var(--sync-bg);
+      color: var(--sync-ink);
+    }
+
+    .toolbar {
       background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
       padding: 12px;
-      margin-bottom: 14px;
-    }
-
-    .search-box {
-      position: relative;
-      display: flex;
-      align-items: center;
-      margin-bottom: 10px;
-    }
-
-    .search-icon {
-      position: absolute;
-      left: 12px;
-      color: var(--ink-400);
-      pointer-events: none;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
     }
 
     .search-input {
       width: 100%;
-      background: var(--surface-soft);
-      border: 1px solid transparent;
-      border-radius: var(--radius-md);
-      padding: 10px 34px 10px 36px;
-      font-size: 14px;
-      color: var(--ink-900);
-      outline: none;
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--surface-2);
+      font-size: 0.95rem;
+      margin-bottom: 10px;
     }
 
-    .search-input:focus {
-      border-color: var(--amber);
-      background: #fff;
-    }
-
-    .clear-search-btn {
-      position: absolute;
-      right: 8px;
-      background: none;
-      border: none;
-      color: var(--ink-500);
-      padding: 6px;
-      cursor: pointer;
-    }
-
-    .filter-meta {
+    .toolbar-meta {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      font-size: 12px;
-      color: var(--ink-500);
-      padding: 0 2px;
+      gap: 10px;
+      font-size: 0.85rem;
+      color: var(--muted);
     }
 
     .sort-select {
-      background: var(--surface-soft);
-      border: 1px solid var(--border);
+      padding: 6px 10px;
       border-radius: 8px;
-      padding: 5px 8px;
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--ink-700);
-      outline: none;
-    }
-
-    /* ==================== 店舗カード ==================== */
-    .shop-list {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .shop-card {
+      border: 1px solid var(--line);
       background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 14px;
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      cursor: pointer;
-      transition: transform 0.12s ease, box-shadow 0.12s ease;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
+      color: var(--ink);
+      font-size: 0.85rem;
     }
 
-    .shop-card:active {
-      transform: scale(0.985);
-    }
-
-    .shop-thumb {
-      width: 76px;
-      height: 76px;
-      border-radius: 16px;
-      object-fit: cover;
-      flex-shrink: 0;
-      border: 1px solid var(--border);
-    }
-
-    .shop-thumb-placeholder {
-      width: 76px;
-      height: 76px;
-      border-radius: 16px;
-      background: var(--amber-bg);
-      border: 1px solid var(--amber-border);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 30px;
-      flex-shrink: 0;
-    }
-
-    .shop-info {
-      flex: 1;
-      min-width: 0;
-    }
-
-    .shop-top-row {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 4px;
-    }
-
-    .shop-name {
-      margin: 0;
-      font-size: 16px;
-      font-weight: 800;
-      color: var(--ink-900);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .score-badge {
-      background: var(--crimson);
-      color: #fff;
-      font-size: 14px;
-      font-weight: 900;
-      padding: 3px 9px;
-      border-radius: 9px;
-      flex-shrink: 0;
-      display: inline-flex;
-      align-items: baseline;
-      gap: 2px;
-    }
-
-    .score-badge small {
-      font-size: 10px;
-      font-weight: 700;
-      color: #FDE68A;
-    }
-
-    .score-badge.unrated {
-      background: var(--surface-soft);
-      color: var(--ink-500);
-      font-size: 11px;
-      font-weight: 700;
-    }
-
-    .shop-loc {
-      font-size: 12px;
-      color: var(--ink-500);
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      margin-bottom: 8px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .shop-bottom-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 11px;
-      color: var(--ink-500);
-    }
-
-    .count-chip {
-      background: var(--surface-soft);
-      color: var(--ink-700);
-      font-weight: 700;
-      padding: 3px 8px;
-      border-radius: 6px;
-    }
-
-    .count-chip strong {
-      color: var(--crimson);
-    }
-
-    /* ==================== 空状態 ==================== */
     .empty-box {
       background: var(--surface);
-      border: 2px dashed var(--border);
-      border-radius: 24px;
-      padding: 36px 20px;
+      border: 2px dashed var(--line);
+      border-radius: var(--radius);
+      padding: 40px 20px;
       text-align: center;
     }
 
-    .empty-emoji {
-      width: 64px;
-      height: 64px;
+    .empty-icon {
+      width: 56px;
+      height: 56px;
       margin: 0 auto 12px;
-      border-radius: 50%;
-      background: var(--amber-bg);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 32px;
-    }
-
-    .empty-title {
-      margin: 0 0 6px;
-      font-size: 16px;
+      border-radius: 16px;
+      background: #fef2f2;
+      color: var(--accent);
+      display: grid;
+      place-items: center;
+      font-size: 1.6rem;
       font-weight: 800;
     }
 
+    .empty-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
     .empty-desc {
-      margin: 0 0 20px;
-      font-size: 12px;
-      color: var(--ink-500);
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin-bottom: 20px;
     }
 
     .empty-actions {
       display: flex;
       flex-direction: column;
+      align-items: center;
       gap: 10px;
-      max-width: 260px;
+      max-width: 280px;
       margin: 0 auto;
     }
 
-    /* ==================== 汎用ボタン ==================== */
-    .btn {
-      border: none;
-      border-radius: var(--radius-md);
-      padding: 12px 16px;
-      font-size: 14px;
-      font-weight: 800;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      transition: transform 0.1s ease, opacity 0.15s ease;
-    }
-
-    .btn:active {
-      transform: scale(0.97);
-    }
-
-    .btn-primary {
-      background: var(--crimson);
-      color: #fff;
-      box-shadow: 0 3px 10px rgba(200, 62, 43, 0.25);
-    }
-
-    .btn-secondary {
-      background: var(--surface-soft);
-      color: var(--ink-700);
-      border: 1px solid var(--border);
-    }
-
-    .btn-dark {
-      background: var(--ink-900);
-      color: #fff;
-    }
-
-    .btn-amber-soft {
-      background: var(--amber-bg);
-      color: #92400E;
-      border: 1px solid var(--amber-border);
-    }
-
-    .btn-danger-soft {
-      background: #FEF2F2;
-      color: #DC2626;
-      border: 1px solid #FECACA;
-    }
-
-    .btn-sm {
-      padding: 8px 12px;
-      font-size: 12px;
-      border-radius: 10px;
-    }
-
-    .btn-full {
+    .empty-actions .btn-danger-solid,
+    .empty-actions .btn-secondary {
       width: 100%;
     }
 
-    /* ==================== 店舗詳細 ==================== */
-    .detail-hero {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 24px;
-      overflow: hidden;
-      margin-bottom: 18px;
-      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.04);
-    }
-
-    .detail-hero-img {
-      width: 100%;
-      height: 185px;
-      object-fit: cover;
-      display: block;
-      background: var(--surface-soft);
-    }
-
-    .detail-hero-body {
-      padding: 16px;
-    }
-
-    .detail-title-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 10px;
-    }
-
-    .detail-shop-name {
-      margin: 0;
-      font-size: 20px;
-      font-weight: 900;
-    }
-
-    .detail-actions {
-      display: flex;
-      gap: 6px;
-      flex-shrink: 0;
-    }
-
-    .icon-action-btn {
-      width: 36px;
-      height: 36px;
-      border-radius: 11px;
-      border: 1px solid var(--border);
-      background: var(--surface-soft);
-      color: var(--ink-700);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-    }
-
-    .icon-action-btn.danger {
-      background: #FEF2F2;
-      border-color: #FECACA;
-      color: #DC2626;
-    }
-
-    .detail-memo {
-      margin-top: 10px;
-      background: var(--bg-cream);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px 12px;
-      font-size: 12px;
-      color: var(--ink-700);
-    }
-
-    .detail-metrics {
-      margin-top: 14px;
-      padding-top: 14px;
-      border-top: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .metric-group {
-      display: flex;
-      align-items: center;
-      gap: 16px;
-    }
-
-    .metric-label {
-      display: block;
-      font-size: 10px;
-      font-weight: 700;
-      color: var(--ink-500);
-    }
-
-    .metric-value-main {
-      font-size: 22px;
-      font-weight: 900;
-      color: var(--crimson);
-    }
-
-    .metric-value-sub {
-      font-size: 17px;
-      font-weight: 800;
-      color: var(--ink-900);
-    }
-
-    .section-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 12px;
-    }
-
-    .section-heading {
-      margin: 0;
-      font-size: 15px;
-      font-weight: 800;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .pill-count {
-      background: var(--border);
-      color: var(--ink-700);
-      font-size: 11px;
-      font-weight: 800;
-      padding: 2px 8px;
-      border-radius: 999px;
-    }
-
-    /* ==================== ラーメン記録カード ==================== */
-    .ramen-list {
-      display: flex;
-      flex-direction: column;
+    .shop-list {
+      display: grid;
       gap: 14px;
     }
 
-    .ramen-card {
+    .shop-card {
       background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 22px;
-      overflow: hidden;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
     }
 
-    .ramen-photo-wrap {
-      position: relative;
-      width: 100%;
-      height: 205px;
-      background: var(--surface-soft);
-    }
-
-    .ramen-photo-wrap img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-
-    .ramen-photo-score {
-      position: absolute;
-      bottom: 12px;
-      right: 12px;
-      background: rgba(28, 25, 23, 0.9);
-      color: #fff;
-      padding: 5px 12px;
-      border-radius: 14px;
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      display: flex;
-      align-items: baseline;
-      gap: 3px;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
-    }
-
-    .ramen-photo-score strong {
-      font-size: 20px;
-      font-weight: 900;
-      color: var(--amber);
-    }
-
-    .ramen-photo-score span {
-      font-size: 11px;
-      color: #D6D3D1;
-      font-weight: 700;
-    }
-
-    .ramen-body {
-      padding: 15px;
-    }
-
-    .ramen-header {
+    .shop-header {
       display: flex;
       align-items: flex-start;
       justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .shop-name {
+      font-size: 1.12rem;
+      font-weight: 700;
+      margin: 0 0 2px;
+    }
+
+    .shop-area {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .shop-score-box {
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    .shop-score {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--accent);
+      line-height: 1.1;
+    }
+
+    .shop-count {
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    .shop-memo {
+      font-size: 0.86rem;
+      color: #44403c;
+      background: var(--surface-2);
+      padding: 8px 10px;
+      border-radius: 8px;
+      margin-bottom: 12px;
+      white-space: pre-wrap;
+    }
+
+    .shop-actions {
+      display: flex;
+      flex-wrap: wrap;
       gap: 8px;
       margin-bottom: 12px;
     }
 
-    .ramen-shop-link {
-      background: none;
-      border: none;
-      padding: 0;
-      margin: 0 0 3px;
-      color: var(--crimson);
-      font-size: 12px;
-      font-weight: 800;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-    }
-
-    .ramen-title {
-      margin: 0;
-      font-size: 17px;
-      font-weight: 900;
-      color: var(--ink-900);
-    }
-
-    .ramen-date {
-      font-size: 12px;
-      color: var(--ink-500);
-      margin-top: 2px;
-      display: block;
-    }
-
-    .core-ratings-grid {
+    .entries {
+      border-top: 1px solid var(--line);
+      padding-top: 10px;
       display: grid;
-      grid-template-columns: 1fr 1fr;
       gap: 10px;
-      margin-bottom: 12px;
     }
 
-    .core-rating-box {
-      background: var(--bg-cream);
-      border: 1px solid var(--amber-border);
-      border-radius: 14px;
+    .entry-item {
+      background: var(--surface-2);
+      border: 1px solid #ede7df;
+      border-radius: 10px;
       padding: 10px 12px;
+    }
+
+    .entry-top {
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 4px;
     }
 
-    .core-rating-label {
-      font-size: 12px;
-      font-weight: 800;
-      color: var(--ink-700);
-    }
-
-    .core-rating-val {
-      font-size: 16px;
-      font-weight: 900;
-      color: #C27803;
-    }
-
-    .toppings-wrap {
-      margin-bottom: 12px;
-    }
-
-    .toppings-label {
-      font-size: 11px;
+    .entry-title {
       font-weight: 700;
-      color: var(--ink-500);
-      display: block;
+      font-size: 0.96rem;
+    }
+
+    .entry-score {
+      font-weight: 800;
+      color: var(--accent);
+      font-size: 0.95rem;
+    }
+
+    .entry-meta {
+      font-size: 0.78rem;
+      color: var(--muted);
       margin-bottom: 6px;
     }
 
-    .toppings-chips {
+    .entry-stars {
+      font-size: 0.82rem;
+      color: #44403c;
       display: flex;
       flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+
+    .star-on {
+      color: var(--gold);
+    }
+
+    .entry-memo {
+      font-size: 0.85rem;
+      color: #292524;
+      white-space: pre-wrap;
+      margin-bottom: 6px;
+    }
+
+    .entry-photo {
+      max-width: 100%;
+      max-height: 200px;
+      border-radius: 8px;
+      display: block;
+      margin-bottom: 6px;
+      object-fit: cover;
+    }
+
+    .entry-foot {
+      display: flex;
+      justify-content: flex-end;
       gap: 6px;
     }
 
-    .topping-tag {
-      background: var(--surface-soft);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 4px 9px;
-      font-size: 12px;
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-    }
-
-    .topping-tag strong {
-      color: #C27803;
-      font-weight: 800;
-    }
-
-    .ramen-review-text {
-      background: var(--surface-soft);
-      border-radius: 14px;
-      padding: 11px 13px;
-      font-size: 13px;
-      color: var(--ink-700);
-      white-space: pre-wrap;
-      line-height: 1.55;
-    }
-
-    /* ==================== ボトムナビゲーション ==================== */
-    .bottom-nav {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      z-index: 30;
-      background: rgba(255, 255, 255, 0.96);
-      backdrop-filter: blur(10px);
-      border-top: 1px solid var(--border);
-      padding-bottom: var(--sab);
-    }
-
-    .bottom-nav-inner {
-      max-width: 560px;
-      margin: 0 auto;
-      height: 58px;
-      display: flex;
-    }
-
-    .nav-btn {
-      flex: 1;
-      background: none;
-      border: none;
-      color: var(--ink-400);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 3px;
-      font-size: 10px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .nav-btn.active {
-      color: var(--crimson);
-      font-weight: 800;
-    }
-
-    /* ==================== モーダル ==================== */
+    /* Modal */
     .modal-backdrop {
       position: fixed;
       inset: 0;
       z-index: 50;
-      background: rgba(0, 0, 0, 0.62);
-      display: flex;
+      background: rgba(0, 0, 0, 0.52);
+      display: none;
       align-items: flex-end;
       justify-content: center;
+      padding: 12px;
     }
 
-    @media (min-width: 600px) {
+    @media (min-width: 640px) {
       .modal-backdrop {
         align-items: center;
-        padding: 16px;
       }
     }
 
-    .modal-sheet {
-      background: var(--surface);
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
       width: 100%;
       max-width: 540px;
-      max-height: 92vh;
+      max-height: 90vh;
       overflow-y: auto;
-      border-radius: 26px 26px 0 0;
-      padding-bottom: calc(18px + var(--sab));
-      box-shadow: 0 -8px 30px rgba(0, 0, 0, 0.25);
+      background: var(--surface);
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.28);
     }
 
-    @media (min-width: 600px) {
-      .modal-sheet {
-        border-radius: 26px;
-        padding-bottom: 18px;
-      }
-    }
-
-    .modal-header {
-      position: sticky;
-      top: 0;
-      z-index: 10;
-      background: rgba(255, 255, 255, 0.96);
-      backdrop-filter: blur(8px);
-      padding: 14px 18px;
-      border-bottom: 1px solid var(--border);
+    .modal-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      margin-bottom: 14px;
     }
 
     .modal-title {
-      margin: 0;
-      font-size: 17px;
-      font-weight: 900;
-    }
-
-    .modal-shop-pill {
-      display: inline-block;
-      background: var(--amber-bg);
-      color: #92400E;
-      border: 1px solid var(--amber-border);
-      font-size: 11px;
-      font-weight: 800;
-      padding: 2px 8px;
-      border-radius: 6px;
-      margin-bottom: 3px;
-    }
-
-    .modal-close-btn {
-      width: 34px;
-      height: 34px;
-      border-radius: 50%;
-      border: none;
-      background: var(--surface-soft);
-      color: var(--ink-700);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      flex-shrink: 0;
-    }
-
-    .modal-form {
-      padding: 16px 18px;
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-    }
-
-    .form-group {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .form-label {
-      font-size: 12px;
-      font-weight: 800;
-      color: var(--ink-700);
-    }
-
-    .req {
-      color: var(--crimson);
-    }
-
-    .form-input, .form-textarea, .form-select {
-      width: 100%;
-      background: var(--surface-soft);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 11px 13px;
-      font-size: 14px;
-      color: var(--ink-900);
-      font-family: inherit;
-      outline: none;
-    }
-
-    .form-input:focus, .form-textarea:focus, .form-select:focus {
-      border-color: var(--amber);
-      background: #fff;
-    }
-
-    /* 過去ラーメン引用パネル */
-    .reuse-box {
-      background: var(--amber-bg);
-      border: 1.5px solid var(--amber-border);
-      border-radius: 18px;
-      padding: 13px;
-    }
-
-    .reuse-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 8px;
-    }
-
-    .reuse-title {
-      font-size: 12px;
-      font-weight: 900;
-      color: #92400E;
-      display: flex;
-      align-items: center;
-      gap: 5px;
-    }
-
-    .reuse-note {
-      font-size: 10px;
+      font-size: 1.05rem;
       font-weight: 700;
-      color: #B45309;
-      background: rgba(255, 255, 255, 0.7);
-      padding: 2px 7px;
-      border-radius: 999px;
+      margin: 0;
     }
 
-    .reuse-chips {
-      display: flex;
-      gap: 6px;
-      overflow-x: auto;
-      padding-bottom: 6px;
-      margin-bottom: 8px;
-    }
-
-    .reuse-chip {
-      background: #fff;
-      border: 1px solid var(--amber-border);
-      border-radius: 999px;
-      padding: 6px 11px;
-      font-size: 12px;
-      font-weight: 800;
-      color: var(--ink-900);
-      white-space: nowrap;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      flex-shrink: 0;
-    }
-
-    .reuse-chip:active {
-      background: var(--amber);
-      color: #fff;
-    }
-
-    .reuse-chip span {
-      color: var(--crimson);
-      font-weight: 900;
-    }
-
-    /* 総合スコア入力カード */
-    .total-score-card {
-      background: linear-gradient(135deg, var(--crimson) 0%, #9A2C1D 100%);
-      color: #fff;
-      border-radius: 18px;
-      padding: 15px;
-    }
-
-    .total-score-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
+    .field {
       margin-bottom: 12px;
     }
 
-    .total-score-sub {
-      font-size: 11px;
-      color: #FDE68A;
-      font-weight: 700;
+    .field label {
       display: block;
+      font-size: 0.84rem;
+      font-weight: 700;
+      margin-bottom: 4px;
     }
 
-    .total-score-label {
-      font-size: 14px;
-      font-weight: 900;
+    .field input[type="text"],
+    .field input[type="date"],
+    .field input[type="number"],
+    .field select,
+    .field textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--surface-2);
+      font-size: 0.92rem;
     }
 
-    .total-score-input-wrap {
-      background: rgba(255, 255, 255, 0.16);
-      border: 1px solid rgba(255, 255, 255, 0.3);
-      border-radius: 12px;
-      padding: 4px 10px;
-      display: flex;
-      align-items: baseline;
-      gap: 3px;
+    .field textarea {
+      min-height: 72px;
+      resize: vertical;
     }
 
-    .total-score-num-input {
-      width: 52px;
-      background: transparent;
-      border: none;
-      color: #fff;
-      font-size: 24px;
-      font-weight: 900;
-      text-align: right;
-      outline: none;
-    }
-
-    .slider-row {
+    .score-row {
       display: flex;
       align-items: center;
       gap: 10px;
     }
 
-    .step-btn {
-      width: 32px;
-      height: 32px;
-      border-radius: 9px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--ink-900);
-      font-weight: 900;
-      font-size: 13px;
-      cursor: pointer;
-      flex-shrink: 0;
+    .score-row input[type="range"] {
+      flex: 1;
+      accent-color: var(--accent);
     }
 
-    .step-btn.light {
-      background: rgba(255, 255, 255, 0.22);
-      border-color: rgba(255, 255, 255, 0.3);
-      color: #fff;
-    }
-
-    input[type="range"] {
-      -webkit-appearance: none;
-      appearance: none;
-      width: 100%;
-      height: 8px;
-      border-radius: 999px;
-      background: #E7E2D8;
-      outline: none;
-    }
-
-    input[type="range"]::-webkit-slider-thumb {
-      -webkit-appearance: none;
-      appearance: none;
-      width: 24px;
-      height: 24px;
-      border-radius: 50%;
-      background: var(--amber);
-      border: 3px solid #fff;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.28);
-      cursor: pointer;
-    }
-
-    input[type="range"].score-range {
-      background: rgba(255, 255, 255, 0.35);
-    }
-
-    input[type="range"].score-range::-webkit-slider-thumb {
-      background: #fff;
-      border-color: var(--crimson);
-    }
-
-    /* パーツ別評価 */
-    .parts-box {
-      background: var(--bg-cream);
-      border: 1px solid var(--amber-border);
-      border-radius: 18px;
-      padding: 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .part-item {
-      background: #fff;
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 11px 12px;
-    }
-
-    .part-item-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 8px;
-    }
-
-    .star-readout {
-      font-size: 16px;
-      font-weight: 900;
-      color: #C27803;
-      min-width: 56px;
+    .score-num-input {
+      width: 72px !important;
       text-align: center;
-    }
-
-    /* トッピング候補＆追加行 */
-    .preset-scroll {
-      display: flex;
-      gap: 6px;
-      overflow-x: auto;
-      padding-bottom: 4px;
-    }
-
-    .preset-chip {
-      background: var(--surface-soft);
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 5px 11px;
-      font-size: 12px;
       font-weight: 700;
-      color: var(--ink-700);
-      white-space: nowrap;
-      cursor: pointer;
-      flex-shrink: 0;
     }
 
-    .preset-chip:active {
-      background: var(--amber-bg);
-      border-color: var(--amber);
-    }
-
-    .custom-top-row {
-      display: flex;
+    .star-group {
+      display: grid;
       gap: 8px;
-    }
-
-    .topping-editor-card {
-      background: var(--bg-cream);
-      border: 1px solid var(--border);
-      border-radius: 14px;
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      border-radius: 10px;
       padding: 10px 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
+      margin-bottom: 12px;
     }
 
-    .topping-editor-top {
+    .star-line {
       display: flex;
       align-items: center;
-      gap: 6px;
-    }
-
-    .topping-name-input {
-      flex: 1;
-      min-width: 0;
-      background: #fff;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 6px 9px;
-      font-size: 13px;
-      font-weight: 700;
-    }
-
-    /* 写真アップロード */
-    .photo-upload-row {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .photo-drop-label {
-      flex: 1;
-      border: 2px dashed var(--border);
-      border-radius: 14px;
-      background: var(--surface-soft);
-      padding: 14px;
-      text-align: center;
-      font-size: 12px;
-      font-weight: 800;
-      color: var(--ink-700);
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 4px;
-    }
-
-    .photo-preview-box {
-      position: relative;
-      width: 76px;
-      height: 76px;
-      border-radius: 14px;
-      overflow: hidden;
-      border: 1px solid var(--border);
-      flex-shrink: 0;
-    }
-
-    .photo-preview-box img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-
-    .photo-remove-btn {
-      position: absolute;
-      top: 4px;
-      right: 4px;
-      width: 22px;
-      height: 22px;
-      border-radius: 50%;
-      border: none;
-      background: rgba(0, 0, 0, 0.72);
-      color: #fff;
-      font-size: 12px;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .modal-footer-btns {
-      display: flex;
-      gap: 10px;
-      margin-top: 4px;
-    }
-
-    /* 設定カード */
-    .settings-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 18px;
-      margin-bottom: 14px;
-    }
-
-    .settings-title {
-      margin: 0 0 6px;
-      font-size: 15px;
-      font-weight: 900;
-    }
-
-    .settings-sub {
-      margin: 0 0 14px;
-      font-size: 12px;
-      color: var(--ink-500);
-    }
-
-    .stat-table {
-      background: var(--bg-cream);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
-      margin-bottom: 14px;
-      font-size: 13px;
-    }
-
-    .stat-row {
-      display: flex;
       justify-content: space-between;
-      padding: 3px 0;
+      gap: 8px;
+      font-size: 0.88rem;
     }
 
-    /* 確認ダイアログ */
-    .confirm-backdrop {
-      position: fixed;
-      inset: 0;
-      z-index: 60;
-      background: rgba(0, 0, 0, 0.65);
+    .stars-btn-row {
+      display: inline-flex;
+      gap: 2px;
+    }
+
+    .star-btn {
+      font-size: 1.25rem;
+      line-height: 1;
+      padding: 2px;
+      color: #d6d3d1;
+    }
+
+    .star-btn.active {
+      color: var(--gold);
+    }
+
+    .modal-foot {
       display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 16px;
     }
 
-    .confirm-box {
-      background: #fff;
-      border-radius: 20px;
-      max-width: 340px;
-      width: 100%;
-      padding: 20px;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
-    }
-
-    /* トースト */
     .toast {
       position: fixed;
-      top: calc(68px + var(--sat));
+      bottom: 20px;
       left: 50%;
-      transform: translateX(-50%);
-      z-index: 70;
-      background: rgba(28, 25, 23, 0.94);
+      transform: translateX(-50%) translateY(20px);
+      background: #1c1917;
       color: #fff;
-      font-size: 12px;
-      font-weight: 800;
-      padding: 10px 18px;
+      padding: 9px 16px;
       border-radius: 999px;
-      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+      font-size: 0.85rem;
       opacity: 0;
       pointer-events: none;
-      transition: opacity 0.2s ease;
-      white-space: nowrap;
-      max-width: 92vw;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      transition: opacity 0.2s, transform 0.2s;
+      z-index: 80;
     }
 
     .toast.show {
       opacity: 1;
+      transform: translateX(-50%) translateY(0);
     }
   </style>
 </head>
 <body>
-
-  <!-- ==================== トップヘッダー ==================== -->
-  <header class="app-header">
-    <div class="header-inner">
-      <div class="header-left">
-        <button id="btn-back" type="button" class="icon-btn-dark hidden" onclick="navigateBack()" aria-label="戻る">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
-        </button>
-        <div onclick="switchTab('shops')" style="display:flex;align-items:center;gap:9px;min-width:0;cursor:pointer;">
-          <span class="brand-badge">麺</span>
-          <h1 id="header-title" class="header-title">ラーメン帳</h1>
-        </div>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-badge">麺</span>
+        <span>ラーメン帳</span>
       </div>
-
-      <button id="header-action-btn" type="button" class="btn-header-add" onclick="openShopModal()">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-        <span>店を登録</span>
-      </button>
+      <button type="button" class="btn-primary" id="openAddShopBtn">＋ 店を登録</button>
     </div>
   </header>
 
-  <!-- ==================== メインコンテンツ ==================== -->
   <main class="container">
+    <section class="stats-card">
+      <div>
+        <div class="stats-label">マイラーメン記録</div>
+        <div class="stats-nums">
+          <div><span class="stat-num" id="totalShops">0</span><span class="stat-unit">店舗</span></div>
+          <div><span class="stat-num" id="totalEntries">0</span><span class="stat-unit">杯</span></div>
+        </div>
+      </div>
+      <span class="sync-pill syncing" id="syncStatus">Firestore接続中...</span>
+    </section>
 
-    <!-- 1. 店舗一覧ビュー -->
-    <section id="view-shops">
-      <div class="summary-banner">
+    <section class="toolbar">
+      <input type="search" class="search-input" id="searchInput" placeholder="店名・場所・ラーメン名で検索..." />
+      <div class="toolbar-meta">
+        <span id="filteredCount">全 0 店舗</span>
         <div>
-          <p class="summary-label">マイラーメン記録</p>
-          <div class="summary-stats">
-            <div>
-              <span id="summary-total-shops" class="summary-num num">0</span><span class="summary-unit">店舗</span>
-            </div>
-            <div>
-              <span id="summary-total-ramens" class="summary-num white num">0</span><span class="summary-unit">杯</span>
-            </div>
-          </div>
-        </div>
-        <span id="storage-mode-badge" class="storage-pill">保存準備中</span>
-      </div>
-
-      <div class="filter-card">
-        <div class="search-box">
-          <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-          <input type="text" id="search-input" class="search-input" placeholder="店名・場所・ラーメン名で検索..." oninput="renderShops()">
-          <button type="button" id="btn-clear-search" class="clear-search-btn hidden" onclick="clearSearch()" aria-label="検索クリア">✕</button>
-        </div>
-        <div class="filter-meta">
-          <span id="shop-count-label" style="font-weight:700;">全 0 店舗</span>
-          <div>
-            <span>並び替え: </span>
-            <select id="sort-select" class="sort-select" onchange="renderShops()">
-              <option value="rating">総合評価が高い順</option>
-              <option value="visited">訪問日が新しい順</option>
-              <option value="newest">登録順</option>
-              <option value="count">杯数が多い順</option>
-            </select>
-          </div>
-        </div>
-      </div>
-
-      <div id="shop-list" class="shop-list"></div>
-
-      <div id="empty-shops" class="empty-box hidden">
-        <div class="empty-emoji">🍜</div>
-        <h3 class="empty-title">まだラーメン屋が登録されていません</h3>
-        <p class="empty-desc">行ったお店を登録して、0〜100点の総合評価や<br>麺・スープ・トッピングの星評価を記録しましょう。</p>
-        <div class="empty-actions">
-          <button type="button" class="btn btn-primary" onclick="openShopModal()">＋ 最初のラーメン屋を登録</button>
-          <button type="button" class="btn btn-secondary" onclick="insertSampleData()">サンプルデータを試す</button>
+          <label for="sortSelect">並び替え: </label>
+          <select id="sortSelect" class="sort-select">
+            <option value="scoreDesc">総合評価が高い順</option>
+            <option value="recentDesc">最近食べた順</option>
+            <option value="countDesc">訪問回数が多い順</option>
+            <option value="nameAsc">店名順</option>
+          </select>
         </div>
       </div>
     </section>
 
-    <!-- 2. 店舗詳細ビュー -->
-    <section id="view-shop-detail" class="hidden">
-      <div id="shop-detail-header"></div>
-
-      <div class="section-bar">
-        <h3 class="section-heading">
-          <span>食べたラーメン</span>
-          <span id="detail-ramen-count" class="pill-count num">0</span>
-        </h3>
-        <button type="button" class="btn btn-primary btn-sm" onclick="openRamenModal()">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-          <span>ラーメンを追加</span>
-        </button>
-      </div>
-
-      <div id="ramen-list" class="ramen-list"></div>
-    </section>
-
-    <!-- 3. 一杯タイムラインビュー -->
-    <section id="view-timeline" class="hidden">
-      <div class="section-bar">
-        <h2 class="section-heading">一杯タイムライン（新しい順）</h2>
-        <span id="timeline-count" class="pill-count num">0 杯</span>
-      </div>
-      <div id="timeline-list" class="ramen-list"></div>
-    </section>
-
-    <!-- 4. データ管理ビュー -->
-    <section id="view-settings" class="hidden">
-      <div class="settings-card">
-        <h2 class="settings-title">データのバックアップと復元</h2>
-        <p id="storage-detail-text" class="settings-sub">端末内に自動保存されています</p>
-
-        <div class="stat-table">
-          <div class="stat-row">
-            <span>登録店舗数</span>
-            <strong id="stat-shops" class="num">0 店舗</strong>
-          </div>
-          <div class="stat-row">
-            <span>記録したラーメン総数</span>
-            <strong id="stat-ramens" class="num">0 杯</strong>
-          </div>
-        </div>
-
-        <div style="display:flex;flex-direction:column;gap:10px;">
-          <button type="button" class="btn btn-dark btn-full" onclick="exportBackupJSON()">
-            バックアップファイル (JSON) を書き出し
-          </button>
-          <label class="btn btn-secondary btn-full" style="cursor:pointer;">
-            <span>JSONファイルから復元する</span>
-            <input type="file" id="import-file-input" accept=".json,application/json" class="hidden" onchange="importBackupJSON(event)">
-          </label>
-        </div>
-
-        <p style="font-size:11px;color:var(--ink-500);margin:12px 0 0;">
-          ※iPhoneのSafariで履歴やWebサイトデータを消去すると記録が消える場合があります。定期的にJSONファイルを「ファイル」アプリへ保存することをおすすめします。
-        </p>
-      </div>
-
-      <div class="settings-card">
-        <h3 class="settings-title">iPhoneでアプリのように使う方法</h3>
-        <ol style="margin:8px 0 0;padding-left:18px;font-size:12px;color:var(--ink-700);line-height:1.7;">
-          <li>Safariでこのページを開きます</li>
-          <li>画面下の共有ボタン（四角から上矢印）をタップします</li>
-          <li><strong>「ホーム画面に追加」</strong>を選ぶと、ホーム画面にアイコンが作成され全画面で起動できます</li>
-        </ol>
-      </div>
-
-      <div class="settings-card">
-        <h3 class="settings-title">サンプルデータ・初期化</h3>
-        <div style="display:flex;flex-direction:column;gap:10px;margin-top:10px;">
-          <button type="button" class="btn btn-amber-soft btn-full btn-sm" onclick="insertSampleData()">サンプル店舗・ラーメンデータを追加</button>
-          <button type="button" class="btn btn-danger-soft btn-full btn-sm" onclick="confirmClearAllData()">すべてのデータを削除して初期化</button>
-        </div>
-      </div>
-    </section>
-
+    <section id="contentArea"></section>
   </main>
 
-  <!-- ==================== ボトムナビゲーション ==================== -->
-  <nav class="bottom-nav">
-    <div class="bottom-nav-inner">
-      <button type="button" id="nav-shops" class="nav-btn active" onclick="switchTab('shops')">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
-        <span>店舗一覧</span>
-      </button>
-      <button type="button" id="nav-timeline" class="nav-btn" onclick="switchTab('timeline')">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
-        <span>一杯タイムライン</span>
-      </button>
-      <button type="button" id="nav-settings" class="nav-btn" onclick="switchTab('settings')">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
-        <span>データ管理</span>
-      </button>
-    </div>
-  </nav>
-
-  <!-- ==================== モーダル1：店舗登録・編集 ==================== -->
-  <div id="modal-shop" class="modal-backdrop hidden">
-    <div class="modal-sheet">
-      <div class="modal-header">
-        <h2 id="modal-shop-title" class="modal-title">ラーメン屋を登録</h2>
-        <button type="button" class="modal-close-btn" onclick="closeModal('modal-shop')" aria-label="閉じる">✕</button>
+  <!-- Shop Modal -->
+  <div class="modal-backdrop" id="shopModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 class="modal-title" id="shopModalTitle">ラーメン屋を登録</h2>
+        <button type="button" class="btn-ghost" data-close="shopModal">✕</button>
       </div>
-
-      <form id="form-shop" class="modal-form" onsubmit="saveShop(event)">
-        <input type="hidden" id="shop-id">
-
-        <div class="form-group">
-          <label class="form-label">店名 <span class="req">*</span></label>
-          <input type="text" id="shop-name" class="form-input" required placeholder="例：中華そば 〇〇">
+      <form id="shopForm">
+        <input type="hidden" id="shopEditId" />
+        <div class="field">
+          <label for="shopName">店名 *</label>
+          <input type="text" id="shopName" required placeholder="例: 中華そば 〇〇" />
         </div>
-
-        <div class="form-group">
-          <label class="form-label">場所（エリア・最寄駅・住所）</label>
-          <input type="text" id="shop-location" class="form-input" placeholder="例：鎌倉駅 東口 / 東京都新宿区...">
+        <div class="field">
+          <label for="shopArea">エリア・最寄駅</label>
+          <input type="text" id="shopArea" placeholder="例: 鎌倉駅 / 大船駅" />
         </div>
-
-        <div class="form-group">
-          <label class="form-label">メモ（任意）</label>
-          <input type="text" id="shop-memo" class="form-input" placeholder="例：食券制、営業時間、行列状況など">
+        <div class="field">
+          <label for="shopMemo">メモ（行列・スープ傾向など）</label>
+          <textarea id="shopMemo" placeholder="例: 平日昼は並び少なめ。淡麗系。"></textarea>
         </div>
-
-        <div class="form-group">
-          <label class="form-label">みせの写真（外観・看板など）</label>
-          <div class="photo-upload-row">
-            <label class="photo-drop-label">
-              <span>📷 写真を選ぶ / 撮る</span>
-              <input type="file" id="shop-photo-input" accept="image/*" class="hidden" onchange="handleImageUpload(event, 'shop')">
-            </label>
-            <div id="shop-photo-preview-wrap" class="photo-preview-box hidden">
-              <img id="shop-photo-preview" src="" alt="店舗写真プレビュー">
-              <button type="button" class="photo-remove-btn" onclick="clearImage('shop')" aria-label="削除">✕</button>
-            </div>
-          </div>
-        </div>
-
-        <div class="modal-footer-btns">
-          <button type="button" class="btn btn-secondary" style="flex:1;" onclick="closeModal('modal-shop')">キャンセル</button>
-          <button type="submit" class="btn btn-primary" style="flex:2;">保存する</button>
+        <div class="modal-foot">
+          <button type="button" class="btn-secondary" data-close="shopModal">キャンセル</button>
+          <button type="submit" class="btn-danger-solid">保存する</button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- ==================== モーダル2：ラーメン登録・レビュー編集 ==================== -->
-  <div id="modal-ramen" class="modal-backdrop hidden">
-    <div class="modal-sheet">
-      <div class="modal-header">
-        <div style="min-width:0;">
-          <span id="modal-ramen-shop-badge" class="modal-shop-pill">店名</span>
-          <h2 id="modal-ramen-title" class="modal-title">ラーメンを記録</h2>
-        </div>
-        <button type="button" class="modal-close-btn" onclick="closeModal('modal-ramen')" aria-label="閉じる">✕</button>
+  <!-- Entry Modal -->
+  <div class="modal-backdrop" id="entryModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 class="modal-title" id="entryModalTitle">ラーメンを記録</h2>
+        <button type="button" class="btn-ghost" data-close="entryModal">✕</button>
       </div>
+      <form id="entryForm">
+        <input type="hidden" id="entryShopId" />
+        <input type="hidden" id="entryEditId" />
 
-      <form id="form-ramen" class="modal-form" onsubmit="saveRamen(event)">
-        <input type="hidden" id="ramen-id">
-        <input type="hidden" id="ramen-shop-id">
-
-        <!-- 過去のラーメンから引用（同じお店に登録履歴がある場合のみ表示） -->
-        <div id="past-ramen-reuse-box" class="reuse-box hidden">
-          <div class="reuse-header">
-            <span class="reuse-title">📋 過去のラーメンから引用</span>
-            <span class="reuse-note">日付以外は引き継ぎ</span>
-          </div>
-          <div id="past-ramen-chips" class="reuse-chips"></div>
-          <select id="past-ramen-select" class="form-select" style="background:#fff;font-size:13px;font-weight:700;" onchange="applyPastRamenFromSelect(this.value)">
-            <option value="">リストから選択して内容を引き継ぐ...</option>
+        <div class="field" id="reuseFieldWrap" style="display:none;">
+          <label for="reuseSelect">過去の記録から引用（日付以外をコピー）</label>
+          <select id="reuseSelect">
+            <option value="">-- 選択しない --</option>
           </select>
         </div>
 
-        <!-- ラーメン名 -->
-        <div class="form-group">
-          <label class="form-label">ラーメン名 <span class="req">*</span></label>
-          <input type="text" id="ramen-name" class="form-input" required placeholder="例：特製醤油ラーメン、味玉つけ麺">
+        <div class="field">
+          <label for="entryRamenName">ラーメン・メニュー名 *</label>
+          <input type="text" id="entryRamenName" required placeholder="例: 特製醤油らーめん" />
         </div>
-
-        <!-- ラーメン自体の総合評価（0〜100点） -->
-        <div class="total-score-card">
-          <div class="total-score-top">
-            <div>
-              <span class="total-score-sub">店舗平均点に反映されます</span>
-              <span class="total-score-label">🏆 ラーメン総合評価（0〜100点）</span>
-            </div>
-            <div class="total-score-input-wrap">
-              <input type="number" id="input-total-score" class="total-score-num-input num" min="0" max="100" step="1" value="80" oninput="updateTotalScore(this.value)">
-              <span style="font-size:12px;font-weight:800;color:#FDE68A;">点</span>
-            </div>
-          </div>
-          <div class="slider-row">
-            <button type="button" class="step-btn light" onclick="stepTotalScore(-1)">-1</button>
-            <input type="range" id="slider-total-score" class="score-range" min="0" max="100" step="1" value="80" oninput="updateTotalScore(this.value)">
-            <button type="button" class="step-btn light" onclick="stepTotalScore(1)">+1</button>
+        <div class="field">
+          <label for="entryDate">食べた日 *</label>
+          <input type="date" id="entryDate" required />
+        </div>
+        <div class="field">
+          <label for="entryScore">総合評価（0〜100点）</label>
+          <div class="score-row">
+            <input type="range" id="entryScoreRange" min="0" max="100" value="80" />
+            <input type="number" id="entryScore" class="score-num-input" min="0" max="100" value="80" />
           </div>
         </div>
 
-        <!-- 行った日付 & 写真 -->
-        <div class="form-group">
-          <label class="form-label">行った日付 <span class="req">*</span></label>
-          <input type="date" id="ramen-date" class="form-input num" required>
+        <div class="star-group" id="starInputs"></div>
+
+        <div class="field">
+          <label for="entryPhoto">写真（任意・自動縮小して保存）</label>
+          <input type="file" id="entryPhoto" accept="image/*" />
+          <img id="entryPhotoPreview" class="entry-photo" style="display:none; margin-top:8px;" alt="プレビュー" />
+          <button type="button" class="btn-ghost" id="clearPhotoBtn" style="display:none; margin-top:6px;">写真を削除</button>
         </div>
 
-        <div class="form-group">
-          <label class="form-label">ラーメンの写真</label>
-          <div class="photo-upload-row">
-            <label class="photo-drop-label">
-              <span>📷 写真を選ぶ / 撮る</span>
-              <input type="file" id="ramen-photo-input" accept="image/*" class="hidden" onchange="handleImageUpload(event, 'ramen')">
-            </label>
-            <div id="ramen-photo-preview-wrap" class="photo-preview-box hidden">
-              <img id="ramen-photo-preview" src="" alt="ラーメンプレビュー">
-              <button type="button" class="photo-remove-btn" onclick="clearImage('ramen')" aria-label="削除">✕</button>
-            </div>
-          </div>
+        <div class="field">
+          <label for="entryMemo">感想・メモ</label>
+          <textarea id="entryMemo" placeholder="麺のコシ、スープの塩味、トッピングの印象など"></textarea>
         </div>
 
-        <!-- 麺・スープ 評価 -->
-        <div class="parts-box">
-          <div style="display:flex;justify-content:space-between;align-items:center;">
-            <span style="font-size:12px;font-weight:900;">パーツ別星評価（★0.0 〜 5.0）</span>
-            <span style="font-size:11px;color:var(--ink-500);font-weight:700;">0.1刻み</span>
-          </div>
-
-          <div class="part-item">
-            <div class="part-item-top">
-              <span style="font-size:14px;font-weight:800;">🍜 麺</span>
-              <div style="display:flex;align-items:center;gap:6px;">
-                <button type="button" class="step-btn" onclick="stepRating('noodle', -0.1)">-</button>
-                <span class="star-readout num">★<span id="val-noodle">3.5</span></span>
-                <button type="button" class="step-btn" onclick="stepRating('noodle', 0.1)">+</button>
-              </div>
-            </div>
-            <input type="range" id="slider-noodle" min="0" max="5" step="0.1" value="3.5" oninput="updateCoreRating('noodle', this.value)">
-          </div>
-
-          <div class="part-item">
-            <div class="part-item-top">
-              <span style="font-size:14px;font-weight:800;">🥣 スープ</span>
-              <div style="display:flex;align-items:center;gap:6px;">
-                <button type="button" class="step-btn" onclick="stepRating('soup', -0.1)">-</button>
-                <span class="star-readout num">★<span id="val-soup">3.5</span></span>
-                <button type="button" class="step-btn" onclick="stepRating('soup', 0.1)">+</button>
-              </div>
-            </div>
-            <input type="range" id="slider-soup" min="0" max="5" step="0.1" value="3.5" oninput="updateCoreRating('soup', this.value)">
-          </div>
-        </div>
-
-        <!-- その他のトッピング評価 -->
-        <div class="form-group">
-          <label class="form-label">その他のトッピング評価（任意）</label>
-          <div class="preset-scroll">
-            <button type="button" class="preset-chip" onclick="addToppingRow('チャーシュー')">+ チャーシュー</button>
-            <button type="button" class="preset-chip" onclick="addToppingRow('味玉')">+ 味玉</button>
-            <button type="button" class="preset-chip" onclick="addToppingRow('ノリ')">+ ノリ</button>
-            <button type="button" class="preset-chip" onclick="addToppingRow('メンマ')">+ メンマ</button>
-            <button type="button" class="preset-chip" onclick="addToppingRow('ネギ')">+ ネギ</button>
-            <button type="button" class="preset-chip" onclick="addToppingRow('ほうれん草')">+ ほうれん草</button>
-            <button type="button" class="preset-chip" onclick="addToppingRow('ワンタン')">+ ワンタン</button>
-            <button type="button" class="preset-chip" onclick="addToppingRow('辛ネギ')">+ 辛ネギ</button>
-          </div>
-
-          <div class="custom-top-row">
-            <input type="text" id="custom-topping-input" class="form-input" style="padding:9px 12px;font-size:13px;"
-                   placeholder="自由入力（例：角煮、背脂）"
-                   onkeydown="if(event.key==='Enter'){event.preventDefault();addCustomToppingFromInput();}">
-            <button type="button" class="btn btn-dark btn-sm" onclick="addCustomToppingFromInput()">追加</button>
-          </div>
-
-          <div id="topping-inputs-container" style="display:flex;flex-direction:column;gap:8px;margin-top:4px;"></div>
-        </div>
-
-        <!-- テキストレビュー -->
-        <div class="form-group">
-          <label class="form-label">テキストレビュー（感想・メモ）</label>
-          <textarea id="ramen-review" class="form-textarea" rows="3" placeholder="スープの濃厚さ、麺の硬さ、また食べたいかなどの感想..."></textarea>
-        </div>
-
-        <div class="modal-footer-btns">
-          <button type="button" class="btn btn-secondary" style="flex:1;" onclick="closeModal('modal-ramen')">キャンセル</button>
-          <button type="submit" class="btn btn-primary" style="flex:2;">この評価を保存</button>
+        <div class="modal-foot">
+          <button type="button" class="btn-secondary" data-close="entryModal">キャンセル</button>
+          <button type="submit" class="btn-danger-solid">記録を保存</button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- ==================== 確認ダイアログ ==================== -->
-  <div id="modal-confirm" class="confirm-backdrop hidden">
-    <div class="confirm-box">
-      <h3 id="confirm-title" style="margin:0 0 8px;font-size:16px;font-weight:900;">確認</h3>
-      <p id="confirm-message" style="margin:0 0 18px;font-size:13px;color:var(--ink-700);"></p>
-      <div style="display:flex;gap:10px;">
-        <button type="button" class="btn btn-secondary btn-sm" style="flex:1;" onclick="closeConfirm(false)">キャンセル</button>
-        <button type="button" id="confirm-ok-btn" class="btn btn-primary btn-sm" style="flex:1;" onclick="closeConfirm(true)">削除する</button>
-      </div>
-    </div>
-  </div>
+  <div class="toast" id="toast"></div>
 
-  <!-- ==================== トースト通知 ==================== -->
-  <div id="toast" class="toast">保存しました</div>
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+    import {
+      getFirestore,
+      collection,
+      doc,
+      setDoc,
+      deleteDoc,
+      onSnapshot,
+      writeBatch
+    } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
 
-  <!-- ==================== JavaScript ロジック ==================== -->
-  <script>
-    // ==========================================
-    // 1. ストレージ層（IndexedDB + localStorage + インメモリ自動フォールバック）
-    // ==========================================
-    const DB_NAME = 'RamenLogDB_v3';
-    const DB_VERSION = 1;
-    const LS_SHOPS_KEY = 'ramen_log_v3_shops';
-    const LS_RAMENS_KEY = 'ramen_log_v3_ramens';
-
-    let db = null;
-    let storageMode = 'memory';
-    let memoryBackup = { shops: [], ramens: [] };
-
-    const appState = {
-      shops: [],
-      ramens: [],
-      currentTab: 'shops',
-      selectedShopId: null,
-      tempShopPhoto: '',
-      tempRamenPhoto: '',
-      toppingsDraft: []
+    const firebaseConfig = {
+      apiKey: "AIzaSyDzs2Lrcsfzsn-lWa6vBMGjOOfbxSdLX-w",
+      authDomain: "ramen-log-sync.firebaseapp.com",
+      projectId: "ramen-log-sync",
+      storageBucket: "ramen-log-sync.firebasestorage.app",
+      messagingSenderId: "314024116439",
+      appId: "1:314024116439:web:c40cec24d4cf535ab0f092",
+      measurementId: "G-J0PQXG53GT"
     };
 
-    function updateStorageBadge() {
-      const badge = document.getElementById('storage-mode-badge');
-      const detail = document.getElementById('storage-detail-text');
-      if (storageMode === 'indexeddb') {
-        if (badge) badge.textContent = 'IndexedDB保存';
-        if (detail) detail.textContent = '端末内のIndexedDBに自動保存されています';
-      } else if (storageMode === 'localstorage') {
-        if (badge) badge.textContent = 'ローカル保存';
-        if (detail) detail.textContent = 'ブラウザのローカルストレージに自動保存されています';
-      } else {
-        if (badge) badge.textContent = '一時メモリ保存';
-        if (detail) detail.textContent = 'プレビュー環境のため一時メモリに保存中です（JSON書き出し推奨）';
-      }
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    const SHOPS_COL = "ramen_shops";
+    const ENTRIES_COL = "ramen_entries";
+
+    const CRITERIA = [
+      { key: "soup", label: "スープ" },
+      { key: "noodle", label: "麺" },
+      { key: "topping", label: "トッピング" },
+      { key: "balance", label: "バランス" }
+    ];
+
+    let shops = [];
+    let entries = [];
+    let currentPhotoData = "";
+    let currentStarValues = { soup: 4, noodle: 4, topping: 4, balance: 4 };
+
+    const $ = (id) => document.getElementById(id);
+
+    function showToast(msg) {
+      const el = $("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      setTimeout(() => el.classList.remove("show"), 2200);
     }
 
-    function fallbackToLocalStorage() {
-      try {
-        const key = '__ramen_storage_check__';
-        window.localStorage.setItem(key, '1');
-        window.localStorage.removeItem(key);
-        storageMode = 'localstorage';
-      } catch (e) {
-        storageMode = 'memory';
-      }
-      updateStorageBadge();
-    }
-
-    function initStorage() {
-      return new Promise((resolve) => {
-        try {
-          if (typeof window === 'undefined' || !window.indexedDB) {
-            throw new Error('IndexedDB not supported');
-          }
-          const req = window.indexedDB.open(DB_NAME, DB_VERSION);
-
-          req.onupgradeneeded = (e) => {
-            try {
-              const database = e.target.result;
-              if (!database.objectStoreNames.contains('shops')) {
-                database.createObjectStore('shops', { keyPath: 'id' });
-              }
-              if (!database.objectStoreNames.contains('ramens')) {
-                const store = database.createObjectStore('ramens', { keyPath: 'id' });
-                store.createIndex('shopId', 'shopId', { unique: false });
-              }
-            } catch (upErr) {
-              console.warn('Upgrade warning:', upErr);
-            }
-          };
-
-          req.onsuccess = (e) => {
-            db = e.target.result;
-            storageMode = 'indexeddb';
-            updateStorageBadge();
-            resolve();
-          };
-
-          req.onerror = () => {
-            fallbackToLocalStorage();
-            resolve();
-          };
-        } catch (err) {
-          fallbackToLocalStorage();
-          resolve();
-        }
-      });
-    }
-
-    function dbGetAll(storeName) {
-      return new Promise((resolve) => {
-        if (storageMode === 'indexeddb' && db) {
-          try {
-            const tx = db.transaction(storeName, 'readonly');
-            const req = tx.objectStore(storeName).getAll();
-            req.onsuccess = () => resolve(req.result || []);
-            req.onerror = () => resolve([]);
-            return;
-          } catch (e) {
-            fallbackToLocalStorage();
-          }
-        }
-        if (storageMode === 'localstorage') {
-          try {
-            const key = storeName === 'shops' ? LS_SHOPS_KEY : LS_RAMENS_KEY;
-            const raw = window.localStorage.getItem(key);
-            resolve(raw ? JSON.parse(raw) : []);
-            return;
-          } catch (e) {
-            storageMode = 'memory';
-            updateStorageBadge();
-          }
-        }
-        resolve([...(memoryBackup[storeName] || [])]);
-      });
-    }
-
-    function dbPut(storeName, item) {
-      return new Promise((resolve) => {
-        if (storageMode === 'indexeddb' && db) {
-          try {
-            const tx = db.transaction(storeName, 'readwrite');
-            const req = tx.objectStore(storeName).put(item);
-            req.onsuccess = () => resolve();
-            req.onerror = () => resolve();
-            return;
-          } catch (e) {
-            fallbackToLocalStorage();
-          }
-        }
-        if (storageMode === 'localstorage') {
-          try {
-            const key = storeName === 'shops' ? LS_SHOPS_KEY : LS_RAMENS_KEY;
-            const list = JSON.parse(window.localStorage.getItem(key) || '[]');
-            const idx = list.findIndex(x => x.id === item.id);
-            if (idx >= 0) list[idx] = item;
-            else list.push(item);
-            window.localStorage.setItem(key, JSON.stringify(list));
-            resolve();
-            return;
-          } catch (e) {
-            storageMode = 'memory';
-            updateStorageBadge();
-          }
-        }
-        const memList = memoryBackup[storeName];
-        const idx = memList.findIndex(x => x.id === item.id);
-        if (idx >= 0) memList[idx] = item;
-        else memList.push(item);
-        resolve();
-      });
-    }
-
-    function dbDelete(storeName, id) {
-      return new Promise((resolve) => {
-        if (storageMode === 'indexeddb' && db) {
-          try {
-            const tx = db.transaction(storeName, 'readwrite');
-            const req = tx.objectStore(storeName).delete(id);
-            req.onsuccess = () => resolve();
-            req.onerror = () => resolve();
-            return;
-          } catch (e) {
-            fallbackToLocalStorage();
-          }
-        }
-        if (storageMode === 'localstorage') {
-          try {
-            const key = storeName === 'shops' ? LS_SHOPS_KEY : LS_RAMENS_KEY;
-            const list = JSON.parse(window.localStorage.getItem(key) || '[]');
-            window.localStorage.setItem(key, JSON.stringify(list.filter(x => x.id !== id)));
-            resolve();
-            return;
-          } catch (e) {
-            storageMode = 'memory';
-            updateStorageBadge();
-          }
-        }
-        memoryBackup[storeName] = memoryBackup[storeName].filter(x => x.id !== id);
-        resolve();
-      });
-    }
-
-    async function loadAllData() {
-      try {
-        appState.shops = await dbGetAll('shops');
-        appState.ramens = await dbGetAll('ramens');
-        document.getElementById('summary-total-shops').textContent = appState.shops.length;
-        document.getElementById('summary-total-ramens').textContent = appState.ramens.length;
-        renderCurrentView();
-      } catch (err) {
-        console.error('Load failed:', err);
-      }
-    }
-
-    // ==========================================
-    // 2. 画像リサイズ・圧縮処理 (Canvas max 800px, JPEG 0.7)
-    // ==========================================
-    function handleImageUpload(event, targetType) {
-      try {
-        const file = event.target.files && event.target.files[0];
-        if (!file) return;
-
-        const reader = new FileReader();
-        reader.onload = (e) => {
-          const img = new Image();
-          img.onload = () => {
-            const MAX_SIZE = 800;
-            let width = img.width;
-            let height = img.height;
-
-            if (width > height && width > MAX_SIZE) {
-              height = Math.round((height * MAX_SIZE) / width);
-              width = MAX_SIZE;
-            } else if (height > MAX_SIZE) {
-              width = Math.round((width * MAX_SIZE) / height);
-              height = MAX_SIZE;
-            }
-
-            const canvas = document.createElement('canvas');
-            canvas.width = width;
-            canvas.height = height;
-            const ctx = canvas.getContext('2d');
-            ctx.drawImage(img, 0, 0, width, height);
-
-            const compressed = canvas.toDataURL('image/jpeg', 0.7);
-            setPhotoPreview(targetType, compressed);
-          };
-          img.src = e.target.result;
-        };
-        reader.readAsDataURL(file);
-      } catch (err) {
-        showToast('画像の読み込みに失敗しました');
-      }
-    }
-
-    function setPhotoPreview(targetType, dataUrl) {
-      if (targetType === 'shop') {
-        appState.tempShopPhoto = dataUrl || '';
-        const wrap = document.getElementById('shop-photo-preview-wrap');
-        const img = document.getElementById('shop-photo-preview');
-        if (dataUrl) {
-          img.src = dataUrl;
-          wrap.classList.remove('hidden');
-        } else {
-          img.src = '';
-          wrap.classList.add('hidden');
-        }
-      } else {
-        appState.tempRamenPhoto = dataUrl || '';
-        const wrap = document.getElementById('ramen-photo-preview-wrap');
-        const img = document.getElementById('ramen-photo-preview');
-        if (dataUrl) {
-          img.src = dataUrl;
-          wrap.classList.remove('hidden');
-        } else {
-          img.src = '';
-          wrap.classList.add('hidden');
-        }
-      }
-    }
-
-    function clearImage(targetType) {
-      const input = document.getElementById(`${targetType}-photo-input`);
-      if (input) input.value = '';
-      setPhotoPreview(targetType, '');
-    }
-
-    // ==========================================
-    // 3. 評価計算（0〜100点＆店舗平均）
-    // ==========================================
-    function getRamenTotalScore(ramen) {
-      if (ramen && ramen.totalScore !== undefined && ramen.totalScore !== null && !isNaN(Number(ramen.totalScore))) {
-        return Math.max(0, Math.min(100, Math.round(Number(ramen.totalScore))));
-      }
-      return 80;
-    }
-
-    function calcShopStats(shopId) {
-      const list = appState.ramens.filter(r => r.shopId === shopId);
-      if (list.length === 0) {
-        return { count: 0, avg: null, latestDate: '' };
-      }
-      const sum = list.reduce((acc, r) => acc + getRamenTotalScore(r), 0);
-      const avg = sum / list.length;
-      const sorted = [...list].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
-      return {
-        count: list.length,
-        avg: avg.toFixed(1),
-        latestDate: sorted[0]?.date || ''
-      };
-    }
-
-    // ==========================================
-    // 4. ナビゲーション＆画面描画
-    // ==========================================
-    function renderCurrentView() {
-      if (appState.currentTab === 'shops') renderShops();
-      else if (appState.currentTab === 'shop-detail') renderShopDetail();
-      else if (appState.currentTab === 'timeline') renderTimeline();
-      else if (appState.currentTab === 'settings') renderSettingsStats();
-    }
-
-    function switchTab(tabName) {
-      appState.currentTab = tabName;
-      if (tabName !== 'shop-detail') {
-        appState.selectedShopId = null;
-      }
-
-      ['shops', 'shop-detail', 'timeline', 'settings'].forEach(key => {
-        const el = document.getElementById(`view-${key}`);
-        if (el) el.classList.toggle('hidden', key !== tabName);
-      });
-
-      const btnBack = document.getElementById('btn-back');
-      const headerTitle = document.getElementById('header-title');
-      const headerActionBtn = document.getElementById('header-action-btn');
-
-      if (tabName === 'shop-detail') {
-        btnBack.classList.remove('hidden');
-        headerActionBtn.classList.add('hidden');
-        const shop = appState.shops.find(s => s.id === appState.selectedShopId);
-        headerTitle.textContent = shop ? shop.name : '店舗詳細';
-      } else {
-        btnBack.classList.add('hidden');
-        headerActionBtn.classList.remove('hidden');
-        if (tabName === 'shops') headerTitle.textContent = 'ラーメン帳';
-        else if (tabName === 'timeline') headerTitle.textContent = '一杯タイムライン';
-        else if (tabName === 'settings') headerTitle.textContent = 'データ管理';
-      }
-
-      ['shops', 'timeline', 'settings'].forEach(id => {
-        const navBtn = document.getElementById(`nav-${id}`);
-        if (navBtn) navBtn.classList.toggle('active', id === tabName);
-      });
-
-      renderCurrentView();
-      window.scrollTo(0, 0);
-    }
-
-    function navigateBack() {
-      if (appState.currentTab === 'shop-detail') {
-        switchTab('shops');
-      }
-    }
-
-    function openShopDetail(shopId) {
-      if (!shopId) return;
-      appState.selectedShopId = shopId;
-      switchTab('shop-detail');
-    }
-
-    function clearSearch() {
-      const input = document.getElementById('search-input');
-      if (input) input.value = '';
-      renderShops();
-    }
-
-    function renderShops() {
-      const searchInput = document.getElementById('search-input');
-      const clearBtn = document.getElementById('btn-clear-search');
-      const sortSelect = document.getElementById('sort-select');
-      const listEl = document.getElementById('shop-list');
-      const emptyEl = document.getElementById('empty-shops');
-      const countLabel = document.getElementById('shop-count-label');
-
-      const query = (searchInput ? searchInput.value : '').trim().toLowerCase();
-      if (clearBtn) clearBtn.classList.toggle('hidden', query.length === 0);
-
-      const filtered = appState.shops.filter(shop => {
-        if (!query) return true;
-        const shopHit =
-          (shop.name || '').toLowerCase().includes(query) ||
-          (shop.location || '').toLowerCase().includes(query) ||
-          (shop.memo || '').toLowerCase().includes(query);
-        const ramenHit = appState.ramens.some(r =>
-          r.shopId === shop.id && (
-            (r.name || '').toLowerCase().includes(query) ||
-            (r.review || '').toLowerCase().includes(query)
-          )
-        );
-        return shopHit || ramenHit;
-      });
-
-      const sortMode = sortSelect ? sortSelect.value : 'rating';
-      const sorted = [...filtered].sort((a, b) => {
-        const stA = calcShopStats(a.id);
-        const stB = calcShopStats(b.id);
-        if (sortMode === 'rating') {
-          const sA = stA.avg !== null ? parseFloat(stA.avg) : -1;
-          const sB = stB.avg !== null ? parseFloat(stB.avg) : -1;
-          if (sB !== sA) return sB - sA;
-          return (b.updatedAt || 0) - (a.updatedAt || 0);
-        }
-        if (sortMode === 'visited') {
-          return (stB.latestDate || '').localeCompare(stA.latestDate || '');
-        }
-        if (sortMode === 'count') {
-          return stB.count - stA.count;
-        }
-        return (b.createdAt || 0) - (a.createdAt || 0);
-      });
-
-      countLabel.textContent = `全 ${sorted.length} 店舗`;
-
-      if (appState.shops.length === 0 && !query) {
-        listEl.innerHTML = '';
-        emptyEl.classList.remove('hidden');
-        return;
-      }
-
-      emptyEl.classList.add('hidden');
-
-      if (sorted.length === 0) {
-        listEl.innerHTML = `<div class="empty-box" style="padding:28px 16px;"><p style="margin:0;font-size:13px;color:var(--ink-500);">「${escapeHtml(query)}」に一致するお店は見つかりませんでした。</p></div>`;
-        return;
-      }
-
-      listEl.innerHTML = sorted.map(shop => {
-        const stats = calcShopStats(shop.id);
-        const photoHtml = shop.photo
-          ? `<img src="${shop.photo}" alt="${escapeHtml(shop.name)}" class="shop-thumb">`
-          : `<div class="shop-thumb-placeholder">🍜</div>`;
-
-        const badgeHtml = stats.avg !== null
-          ? `<span class="score-badge num">${stats.avg}<small>点</small></span>`
-          : `<span class="score-badge unrated">未評価</span>`;
-
-        return `
-          <div class="shop-card" onclick="openShopDetail('${shop.id}')">
-            ${photoHtml}
-            <div class="shop-info">
-              <div class="shop-top-row">
-                <h3 class="shop-name">${escapeHtml(shop.name)}</h3>
-                ${badgeHtml}
-              </div>
-              <div class="shop-loc">
-                <span>📍</span>
-                <span>${escapeHtml(shop.location || '場所未登録')}</span>
-              </div>
-              <div class="shop-bottom-row">
-                <span class="count-chip">記録: <strong class="num">${stats.count}</strong> 杯</span>
-                ${stats.latestDate ? `<span class="num">最終: ${escapeHtml(stats.latestDate)}</span>` : ''}
-              </div>
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    // ==========================================
-    // 5. 店舗詳細＆ラーメン一覧の描画
-    // ==========================================
-    function renderShopDetail() {
-      const shop = appState.shops.find(s => s.id === appState.selectedShopId);
-      if (!shop) return;
-
-      const stats = calcShopStats(shop.id);
-      const ramens = appState.ramens
-        .filter(r => r.shopId === shop.id)
-        .sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.createdAt || 0) - (a.createdAt || 0));
-
-      const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(shop.name + ' ' + (shop.location || ''))}`;
-
-      document.getElementById('shop-detail-header').innerHTML = `
-        <div class="detail-hero">
-          ${shop.photo ? `<img src="${shop.photo}" alt="${escapeHtml(shop.name)}" class="detail-hero-img">` : ''}
-          <div class="detail-hero-body">
-            <div class="detail-title-row">
-              <div style="min-width:0;">
-                <h2 class="detail-shop-name">${escapeHtml(shop.name)}</h2>
-                <div style="font-size:12px;color:var(--ink-500);margin-top:4px;">📍 ${escapeHtml(shop.location || '場所未設定')}</div>
-              </div>
-              <div class="detail-actions">
-                <button type="button" class="icon-action-btn" onclick="openShopModal('${shop.id}')" title="編集" aria-label="編集">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
-                </button>
-                <button type="button" class="icon-action-btn danger" onclick="deleteShopConfirm('${shop.id}')" title="削除" aria-label="削除">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
-                </button>
-              </div>
-            </div>
-
-            ${shop.memo ? `<div class="detail-memo">${escapeHtml(shop.memo)}</div>` : ''}
-
-            <div class="detail-metrics">
-              <div class="metric-group">
-                <div>
-                  <span class="metric-label">店舗平均 (100点満点)</span>
-                  <span class="metric-value-main num">${stats.avg !== null ? `${stats.avg}<small style="font-size:12px;color:var(--ink-500);margin-left:2px;">点</small>` : '<span style="font-size:14px;color:var(--ink-400);">未評価</span>'}</span>
-                </div>
-                <div style="width:1px;height:26px;background:var(--border);"></div>
-                <div>
-                  <span class="metric-label">食べた杯数</span>
-                  <span class="metric-value-sub num">${stats.count} 杯</span>
-                </div>
-              </div>
-
-              <a href="${mapUrl}" target="_blank" rel="noopener" class="btn btn-secondary btn-sm" style="text-decoration:none;">
-                🗺️ マップ
-              </a>
-            </div>
-          </div>
-        </div>
-      `;
-
-      document.getElementById('detail-ramen-count').textContent = ramens.length;
-
-      const listEl = document.getElementById('ramen-list');
-      if (ramens.length === 0) {
-        listEl.innerHTML = `
-          <div class="empty-box" style="padding:28px 16px;">
-            <p style="margin:0 0 4px;font-size:14px;font-weight:800;">このお店のラーメンはまだ未登録です</p>
-            <p style="margin:0;font-size:12px;color:var(--ink-500);">右上の「＋ ラーメンを追加」から記録しましょう</p>
-          </div>
-        `;
-      } else {
-        listEl.innerHTML = ramens.map(r => buildRamenCardHtml(r, false)).join('');
-      }
-    }
-
-    function buildRamenCardHtml(ramen, showShopName) {
-      const score = getRamenTotalScore(ramen);
-      const shop = showShopName ? appState.shops.find(s => s.id === ramen.shopId) : null;
-
-      const toppingsHtml = (ramen.toppings || [])
-        .filter(t => t.name && t.name.trim() !== '')
-        .map(t => `<span class="topping-tag"><span>${escapeHtml(t.name)}</span><strong class="num">★${Number(t.rating).toFixed(1)}</strong></span>`)
-        .join('');
-
-      return `
-        <article class="ramen-card">
-          ${ramen.photo ? `
-            <div class="ramen-photo-wrap">
-              <img src="${ramen.photo}" alt="${escapeHtml(ramen.name)}">
-              <div class="ramen-photo-score num">
-                <strong>${score}</strong><span>/ 100点</span>
-              </div>
-            </div>
-          ` : ''}
-
-          <div class="ramen-body">
-            <div class="ramen-header">
-              <div style="min-width:0;">
-                ${showShopName && shop ? `<button type="button" class="ramen-shop-link" onclick="openShopDetail('${shop.id}')">🏠 ${escapeHtml(shop.name)}</button>` : ''}
-                <h4 class="ramen-title">${escapeHtml(ramen.name)}</h4>
-                <span class="ramen-date num">${escapeHtml(ramen.date || '')}</span>
-              </div>
-
-              <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
-                ${!ramen.photo ? `<span class="score-badge num" style="margin-right:2px;">${score}<small>点</small></span>` : ''}
-                <button type="button" class="icon-action-btn" onclick="openRamenModal('${ramen.id}', '${ramen.shopId}')" aria-label="編集">
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
-                </button>
-                <button type="button" class="icon-action-btn danger" onclick="deleteRamenConfirm('${ramen.id}')" aria-label="削除">
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
-                </button>
-              </div>
-            </div>
-
-            <div class="core-ratings-grid">
-              <div class="core-rating-box">
-                <span class="core-rating-label">🍜 麺</span>
-                <span class="core-rating-val num">★${Number(ramen.noodleRating).toFixed(1)}</span>
-              </div>
-              <div class="core-rating-box">
-                <span class="core-rating-label">🥣 スープ</span>
-                <span class="core-rating-val num">★${Number(ramen.soupRating).toFixed(1)}</span>
-              </div>
-            </div>
-
-            ${toppingsHtml ? `
-              <div class="toppings-wrap">
-                <span class="toppings-label">トッピング・その他</span>
-                <div class="toppings-chips">${toppingsHtml}</div>
-              </div>
-            ` : ''}
-
-            ${ramen.review ? `<div class="ramen-review-text">${escapeHtml(ramen.review)}</div>` : ''}
-          </div>
-        </article>
-      `;
-    }
-
-    function renderTimeline() {
-      const sorted = [...appState.ramens].sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.createdAt || 0) - (a.createdAt || 0));
-      document.getElementById('timeline-count').textContent = `${sorted.length} 杯`;
-
-      const container = document.getElementById('timeline-list');
-      if (sorted.length === 0) {
-        container.innerHTML = `<div class="empty-box" style="padding:32px 16px;"><p style="margin:0;font-size:13px;color:var(--ink-500);">まだラーメンの記録がありません</p></div>`;
-        return;
-      }
-      container.innerHTML = sorted.map(r => buildRamenCardHtml(r, true)).join('');
-    }
-
-    function renderSettingsStats() {
-      document.getElementById('stat-shops').textContent = `${appState.shops.length} 店舗`;
-      document.getElementById('stat-ramens').textContent = `${appState.ramens.length} 杯`;
-      updateStorageBadge();
-    }
-
-    // ==========================================
-    // 6. 店舗登録・編集モーダル操作
-    // ==========================================
-    function openShopModal(shopId = null) {
-      document.getElementById('form-shop').reset();
-      clearImage('shop');
-
-      if (shopId) {
-        const shop = appState.shops.find(s => s.id === shopId);
-        if (!shop) return;
-        document.getElementById('modal-shop-title').textContent = '店舗情報を編集';
-        document.getElementById('shop-id').value = shop.id;
-        document.getElementById('shop-name').value = shop.name || '';
-        document.getElementById('shop-location').value = shop.location || '';
-        document.getElementById('shop-memo').value = shop.memo || '';
-        if (shop.photo) {
-          setPhotoPreview('shop', shop.photo);
-        }
-      } else {
-        document.getElementById('modal-shop-title').textContent = 'ラーメン屋を登録';
-        document.getElementById('shop-id').value = '';
-      }
-
-      document.getElementById('modal-shop').classList.remove('hidden');
-    }
-
-    async function saveShop(e) {
-      e.preventDefault();
-      const id = document.getElementById('shop-id').value || ('shop_' + Date.now());
-      const existing = appState.shops.find(s => s.id === id);
-
-      const shopObj = {
-        id,
-        name: document.getElementById('shop-name').value.trim(),
-        location: document.getElementById('shop-location').value.trim(),
-        memo: document.getElementById('shop-memo').value.trim(),
-        photo: appState.tempShopPhoto,
-        createdAt: existing ? existing.createdAt : Date.now(),
-        updatedAt: Date.now()
-      };
-
-      await dbPut('shops', shopObj);
-      closeModal('modal-shop');
-      await loadAllData();
-      showToast(existing ? '店舗情報を更新しました' : 'ラーメン屋を登録しました');
-
-      if (!existing) {
-        openShopDetail(id);
-      }
-    }
-
-    // ==========================================
-    // 7. ラーメン登録・編集モーダル操作（過去ラーメン引用機能付き）
-    // ==========================================
-    function populatePastRamenSelector(shopId) {
-      const box = document.getElementById('past-ramen-reuse-box');
-      const chipsEl = document.getElementById('past-ramen-chips');
-      const selectEl = document.getElementById('past-ramen-select');
-
-      const shopRamens = appState.ramens
-        .filter(r => r.shopId === shopId)
-        .sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.createdAt || 0) - (a.createdAt || 0));
-
-      if (shopRamens.length === 0) {
-        box.classList.add('hidden');
-        chipsEl.innerHTML = '';
-        selectEl.innerHTML = '<option value="">リストから選択して内容を引き継ぐ...</option>';
-        return;
-      }
-
-      box.classList.remove('hidden');
-
-      // ラーメン名ごとに最新の1件を抽出したクイックチップ
-      const seenNames = new Set();
-      const uniqueRecent = [];
-      for (const r of shopRamens) {
-        const key = (r.name || '').trim();
-        if (key && !seenNames.has(key)) {
-          seenNames.add(key);
-          uniqueRecent.push(r);
-        }
-      }
-
-      chipsEl.innerHTML = uniqueRecent.map(r => `
-        <button type="button" class="reuse-chip" onclick="applyPastRamen('${r.id}')">
-          <span>${getRamenTotalScore(r)}点</span>
-          ${escapeHtml(r.name)}
-        </button>
-      `).join('');
-
-      selectEl.innerHTML = `<option value="">リストから選択して内容を引き継ぐ（全${shopRamens.length}件）...</option>` +
-        shopRamens.map(r => `
-          <option value="${r.id}">${escapeHtml(r.name)}（${getRamenTotalScore(r)}点 / ${escapeHtml(r.date || '日付なし')}）</option>
-        `).join('');
-    }
-
-    function applyPastRamenFromSelect(ramenId) {
-      if (!ramenId) return;
-      applyPastRamen(ramenId);
-    }
-
-    function applyPastRamen(ramenId) {
-      const source = appState.ramens.find(r => r.id === ramenId);
-      if (!source) return;
-
-      // 日付以外のすべての項目を引き継ぐ（日付は今日の日付を維持）
-      document.getElementById('ramen-name').value = source.name || '';
-      updateTotalScore(getRamenTotalScore(source));
-      updateCoreRating('noodle', source.noodleRating ?? 3.5);
-      updateCoreRating('soup', source.soupRating ?? 3.5);
-      document.getElementById('ramen-review').value = source.review || '';
-
-      // 写真の引き継ぎ
-      const photoInput = document.getElementById('ramen-photo-input');
-      if (photoInput) photoInput.value = '';
-      setPhotoPreview('ramen', source.photo || '');
-
-      // トッピングの引き継ぎ
-      appState.toppingsDraft = (source.toppings || []).map((t, idx) => ({
-        id: 'top_' + idx + '_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
-        name: t.name,
-        rating: Number(t.rating ?? 3.5)
-      }));
-      renderToppingInputs();
-
-      // セレクトボックスの表示も同期
-      const selectEl = document.getElementById('past-ramen-select');
-      if (selectEl) selectEl.value = ramenId;
-
-      showToast(`「${source.name}」の内容を引き継ぎました（日付は今日）`);
-    }
-
-    function openRamenModal(ramenId = null, overrideShopId = null) {
-      const targetShopId = overrideShopId || appState.selectedShopId;
-      const shop = appState.shops.find(s => s.id === targetShopId);
-      if (!shop) return;
-
-      document.getElementById('form-ramen').reset();
-      clearImage('ramen');
-      document.getElementById('ramen-shop-id').value = shop.id;
-      document.getElementById('modal-ramen-shop-badge').textContent = shop.name;
-
-      if (ramenId) {
-        // 既存レコードの編集時は引用ボックスを隠す
-        document.getElementById('past-ramen-reuse-box').classList.add('hidden');
-        const ramen = appState.ramens.find(r => r.id === ramenId);
-        if (!ramen) return;
-
-        document.getElementById('modal-ramen-title').textContent = 'ラーメン記録を編集';
-        document.getElementById('ramen-id').value = ramen.id;
-        document.getElementById('ramen-name').value = ramen.name || '';
-        document.getElementById('ramen-date').value = ramen.date || todayISO();
-        document.getElementById('ramen-review').value = ramen.review || '';
-
-        updateTotalScore(getRamenTotalScore(ramen));
-        updateCoreRating('noodle', ramen.noodleRating ?? 3.5);
-        updateCoreRating('soup', ramen.soupRating ?? 3.5);
-
-        if (ramen.photo) {
-          setPhotoPreview('ramen', ramen.photo);
-        }
-
-        appState.toppingsDraft = (ramen.toppings || []).map((t, idx) => ({
-          id: 'top_' + idx + '_' + Date.now(),
-          name: t.name,
-          rating: Number(t.rating ?? 3.5)
-        }));
-      } else {
-        // 新規追加時は過去のラーメン引用リストを準備
-        document.getElementById('modal-ramen-title').textContent = 'ラーメンを記録';
-        document.getElementById('ramen-id').value = '';
-        document.getElementById('ramen-date').value = todayISO();
-        updateTotalScore(80);
-        updateCoreRating('noodle', 3.5);
-        updateCoreRating('soup', 3.5);
-        appState.toppingsDraft = [];
-        populatePastRamenSelector(shop.id);
-      }
-
-      renderToppingInputs();
-      document.getElementById('modal-ramen').classList.remove('hidden');
-    }
-
-    function updateTotalScore(val) {
-      let num = parseInt(val, 10);
-      if (isNaN(num)) num = 0;
-      const clamped = Math.max(0, Math.min(100, num));
-      document.getElementById('slider-total-score').value = clamped;
-      document.getElementById('input-total-score').value = clamped;
-    }
-
-    function stepTotalScore(delta) {
-      const current = parseInt(document.getElementById('slider-total-score').value, 10) || 0;
-      updateTotalScore(current + delta);
-    }
-
-    function updateCoreRating(type, val) {
-      const clamped = Math.max(0, Math.min(5, Math.round(parseFloat(val) * 10) / 10));
-      document.getElementById(`slider-${type}`).value = clamped;
-      document.getElementById(`val-${type}`).textContent = clamped.toFixed(1);
-    }
-
-    function stepRating(type, delta) {
-      const current = parseFloat(document.getElementById(`slider-${type}`).value) || 0;
-      updateCoreRating(type, current + delta);
-    }
-
-    function addToppingRow(defaultName = '') {
-      appState.toppingsDraft.push({
-        id: 'top_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-        name: defaultName,
-        rating: 3.5
-      });
-      renderToppingInputs();
-    }
-
-    function addCustomToppingFromInput() {
-      const input = document.getElementById('custom-topping-input');
-      if (!input) return;
-      const val = input.value.trim();
-      addToppingRow(val);
-      input.value = '';
-    }
-
-    function removeToppingRow(id) {
-      appState.toppingsDraft = appState.toppingsDraft.filter(t => t.id !== id);
-      renderToppingInputs();
-    }
-
-    function updateToppingName(id, name) {
-      const item = appState.toppingsDraft.find(t => t.id === id);
-      if (item) item.name = name;
-    }
-
-    function updateToppingRating(id, val) {
-      const item = appState.toppingsDraft.find(t => t.id === id);
-      if (!item) return;
-      const clamped = Math.max(0, Math.min(5, Math.round(parseFloat(val) * 10) / 10));
-      item.rating = clamped;
-      const labelEl = document.getElementById(`top-val-${id}`);
-      const sliderEl = document.getElementById(`top-slider-${id}`);
-      if (labelEl) labelEl.textContent = clamped.toFixed(1);
-      if (sliderEl) sliderEl.value = clamped;
-    }
-
-    function stepToppingRating(id, delta) {
-      const item = appState.toppingsDraft.find(t => t.id === id);
-      if (!item) return;
-      updateToppingRating(id, item.rating + delta);
-    }
-
-    function renderToppingInputs() {
-      const container = document.getElementById('topping-inputs-container');
-      container.innerHTML = appState.toppingsDraft.map(t => `
-        <div class="topping-editor-card">
-          <div class="topping-editor-top">
-            <input type="text" class="topping-name-input" value="${escapeHtml(t.name)}" placeholder="トッピング名（例：チャーシュー）" oninput="updateToppingName('${t.id}', this.value)">
-            <button type="button" class="step-btn" style="width:26px;height:26px;" onclick="stepToppingRating('${t.id}', -0.1)">-</button>
-            <span class="star-readout num" style="font-size:14px;min-width:48px;">★<span id="top-val-${t.id}">${t.rating.toFixed(1)}</span></span>
-            <button type="button" class="step-btn" style="width:26px;height:26px;" onclick="stepToppingRating('${t.id}', 0.1)">+</button>
-            <button type="button" onclick="removeToppingRow('${t.id}')" style="background:none;border:none;color:var(--ink-500);padding:4px;cursor:pointer;" aria-label="削除">✕</button>
-          </div>
-          <input type="range" id="top-slider-${t.id}" min="0" max="5" step="0.1" value="${t.rating}" oninput="updateToppingRating('${t.id}', this.value)">
-        </div>
-      `).join('');
-    }
-
-    async function saveRamen(e) {
-      e.preventDefault();
-      const id = document.getElementById('ramen-id').value || ('ramen_' + Date.now());
-      const shopId = document.getElementById('ramen-shop-id').value;
-      const existing = appState.ramens.find(r => r.id === id);
-
-      const cleanedToppings = appState.toppingsDraft
-        .filter(t => t.name && t.name.trim() !== '')
-        .map(t => ({
-          name: t.name.trim(),
-          rating: Number(t.rating)
-        }));
-
-      const ramenObj = {
-        id,
-        shopId,
-        name: document.getElementById('ramen-name').value.trim(),
-        date: document.getElementById('ramen-date').value,
-        photo: appState.tempRamenPhoto,
-        totalScore: Math.max(0, Math.min(100, parseInt(document.getElementById('slider-total-score').value, 10) || 0)),
-        noodleRating: parseFloat(document.getElementById('slider-noodle').value),
-        soupRating: parseFloat(document.getElementById('slider-soup').value),
-        toppings: cleanedToppings,
-        review: document.getElementById('ramen-review').value.trim(),
-        createdAt: existing ? existing.createdAt : Date.now()
-      };
-
-      await dbPut('ramens', ramenObj);
-
-      const shop = appState.shops.find(s => s.id === shopId);
-      if (shop) {
-        shop.updatedAt = Date.now();
-        await dbPut('shops', shop);
-      }
-
-      closeModal('modal-ramen');
-      await loadAllData();
-      showToast(existing ? 'ラーメン評価を更新しました' : 'ラーメンを記録しました');
-    }
-
-    // ==========================================
-    // 8. 削除・確認ダイアログ
-    // ==========================================
-    let confirmCallback = null;
-
-    function openConfirm(title, message, okLabel, callback) {
-      document.getElementById('confirm-title').textContent = title;
-      document.getElementById('confirm-message').textContent = message;
-      document.getElementById('confirm-ok-btn').textContent = okLabel;
-      confirmCallback = callback;
-      document.getElementById('modal-confirm').classList.remove('hidden');
-    }
-
-    function closeConfirm(result) {
-      document.getElementById('modal-confirm').classList.add('hidden');
-      if (result && confirmCallback) confirmCallback();
-      confirmCallback = null;
-    }
-
-    function deleteShopConfirm(shopId) {
-      const shop = appState.shops.find(s => s.id === shopId);
-      if (!shop) return;
-      openConfirm(
-        '店舗を削除しますか？',
-        `「${shop.name}」と、このお店に紐づくすべてのラーメン記録が削除されます。`,
-        '削除する',
-        async () => {
-          const related = appState.ramens.filter(r => r.shopId === shopId);
-          for (const r of related) await dbDelete('ramens', r.id);
-          await dbDelete('shops', shopId);
-          appState.selectedShopId = null;
-          await loadAllData();
-          switchTab('shops');
-          showToast('店舗を削除しました');
-        }
-      );
-    }
-
-    function deleteRamenConfirm(ramenId) {
-      const ramen = appState.ramens.find(r => r.id === ramenId);
-      if (!ramen) return;
-      openConfirm(
-        '記録を削除しますか？',
-        `「${ramen.name}」の記録を削除します。`,
-        '削除する',
-        async () => {
-          await dbDelete('ramens', ramenId);
-          await loadAllData();
-          showToast('ラーメン記録を削除しました');
-        }
-      );
-    }
-
-    // ==========================================
-    // 9. バックアップ (JSON) & サンプルデータ
-    // ==========================================
-    function exportBackupJSON() {
-      try {
-        const payload = {
-          app: 'RamenLog',
-          version: 3,
-          exportedAt: new Date().toISOString(),
-          shops: appState.shops,
-          ramens: appState.ramens
-        };
-        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `ramen-log-backup-${todayISO()}.json`;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        URL.revokeObjectURL(url);
-        showToast('バックアップファイルを書き出しました');
-      } catch (err) {
-        showToast('書き出しに失敗しました');
-      }
-    }
-
-    function importBackupJSON(event) {
-      const file = event.target.files && event.target.files[0];
-      if (!file) return;
-
-      const reader = new FileReader();
-      reader.onload = async (e) => {
-        try {
-          const data = JSON.parse(e.target.result);
-          if (!Array.isArray(data.shops) || !Array.isArray(data.ramens)) {
-            throw new Error('Invalid JSON');
-          }
-          for (const shop of data.shops) await dbPut('shops', shop);
-          for (const ramen of data.ramens) await dbPut('ramens', ramen);
-          await loadAllData();
-          showToast(`${data.shops.length}店舗・${data.ramens.length}杯を復元しました`);
-        } catch (err) {
-          showToast('JSONファイルの読み込みに失敗しました');
-        } finally {
-          event.target.value = '';
-        }
-      };
-      reader.readAsText(file);
-    }
-
-    async function insertSampleData() {
-      const now = Date.now();
-      const shopId = 'shop_sample_' + now;
-      const sampleShop = {
-        id: shopId,
-        name: '麺屋 琥珀（サンプル）',
-        location: '神奈川県鎌倉市小町',
-        memo: 'サンプル店舗です。「＋ ラーメンを追加」から過去のラーメン引用機能も試せます。',
-        photo: '',
-        createdAt: now,
-        updatedAt: now
-      };
-
-      const r1 = {
-        id: 'ramen_sample_1_' + now,
-        shopId,
-        name: '特製煮干し醤油ラーメン',
-        date: '2026-12-10',
-        photo: '',
-        totalScore: 92,
-        noodleRating: 4.5,
-        soupRating: 4.7,
-        toppings: [
-          { name: 'チャーシュー', rating: 4.6 },
-          { name: '味玉', rating: 4.3 },
-          { name: 'ノリ', rating: 4.0 }
-        ],
-        review: 'パツッとした細ストレート麺と、エグみのない芳醇な煮干しスープの相性が抜群。',
-        createdAt: now
-      };
-
-      const r2 = {
-        id: 'ramen_sample_2_' + (now + 1),
-        shopId,
-        name: '濃厚昆布水つけ麺',
-        date: '2026-12-14',
-        photo: '',
-        totalScore: 86,
-        noodleRating: 4.8,
-        soupRating: 4.2,
-        toppings: [
-          { name: 'メンマ', rating: 4.1 },
-          { name: 'ネギ', rating: 4.0 }
-        ],
-        review: 'まずは藻塩だけで麺を味わうのが最高。店舗平均は2杯の平均（89.0点）になります。',
-        createdAt: now + 1
-      };
-
-      await dbPut('shops', sampleShop);
-      await dbPut('ramens', r1);
-      await dbPut('ramens', r2);
-      await loadAllData();
-      showToast('サンプルデータ（1店舗・2杯）を追加しました');
-      if (appState.currentTab === 'settings') switchTab('shops');
-    }
-
-    function confirmClearAllData() {
-      openConfirm(
-        '全データを初期化しますか？',
-        '登録したすべての店舗とラーメンの記録・写真が完全に消去されます。',
-        'すべて消去',
-        async () => {
-          for (const r of appState.ramens) await dbDelete('ramens', r.id);
-          for (const s of appState.shops) await dbDelete('shops', s.id);
-          await loadAllData();
-          showToast('すべてのデータを削除しました');
-        }
-      );
-    }
-
-    // ==========================================
-    // 10. ユーティリティ
-    // ==========================================
-    function closeModal(modalId) {
-      document.getElementById(modalId).classList.add('hidden');
-    }
-
-    function todayISO() {
-      const d = new Date();
-      const y = d.getFullYear();
-      const m = String(d.getMonth() + 1).padStart(2, '0');
-      const day = String(d.getDate()).padStart(2, '0');
-      return `${y}-${m}-${day}`;
+    function setSyncState(text, isSyncing = false) {
+      const pill = $("syncStatus");
+      pill.textContent = text;
+      pill.classList.toggle("syncing", isSyncing);
     }
 
     function escapeHtml(str) {
-      if (!str) return '';
-      return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#039;');
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
     }
 
-    let toastTimer = null;
-    function showToast(msg) {
-      const toast = document.getElementById('toast');
-      toast.textContent = msg;
-      toast.classList.add('show');
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => {
-        toast.classList.remove('show');
-      }, 2400);
+    function renderStarsText(val) {
+      const n = Number(val) || 0;
+      return `<span class="star-on">${"★".repeat(n)}</span>${"☆".repeat(Math.max(0, 5 - n))}`;
     }
 
-    window.addEventListener('DOMContentLoaded', async () => {
+    function buildStarInputUI() {
+      const wrap = $("starInputs");
+      wrap.innerHTML = CRITERIA.map((c) => {
+        const val = currentStarValues[c.key] || 0;
+        const btns = [1, 2, 3, 4, 5]
+          .map(
+            (num) =>
+              `<button type="button" class="star-btn ${num <= val ? "active" : ""}" data-crit="${c.key}" data-val="${num}" aria-label="${c.label} ${num}">★</button>`
+          )
+          .join("");
+        return `
+          <div class="star-line">
+            <span>${c.label}</span>
+            <div class="stars-btn-row">${btns}</div>
+          </div>
+        `;
+      }).join("");
+
+      wrap.querySelectorAll(".star-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const crit = btn.dataset.crit;
+          const val = Number(btn.dataset.val);
+          currentStarValues[crit] = currentStarValues[crit] === val ? 0 : val;
+          buildStarInputUI();
+        });
+      });
+    }
+
+    function getShopEntries(shopId) {
+      return entries
+        .filter((e) => e.shopId === shopId)
+        .sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+    }
+
+    function getShopAvgScore(shopId) {
+      const list = entries.filter((e) => e.shopId === shopId && typeof e.score === "number");
+      if (!list.length) return null;
+      const sum = list.reduce((acc, cur) => acc + cur.score, 0);
+      return Math.round((sum / list.length) * 10) / 10;
+    }
+
+    function getShopLatestDate(shopId) {
+      const list = getShopEntries(shopId);
+      return list.length ? list[0].date || "" : "";
+    }
+
+    function render() {
+      $("totalShops").textContent = String(shops.length);
+      $("totalEntries").textContent = String(entries.length);
+
+      const q = ($("searchInput").value || "").trim().toLowerCase();
+      const sortMode = $("sortSelect").value;
+
+      let filtered = shops.filter((shop) => {
+        if (!q) return true;
+        const shopMatch =
+          (shop.name || "").toLowerCase().includes(q) ||
+          (shop.area || "").toLowerCase().includes(q) ||
+          (shop.memo || "").toLowerCase().includes(q);
+        const entryMatch = entries.some(
+          (e) =>
+            e.shopId === shop.id &&
+            ((e.ramenName || "").toLowerCase().includes(q) ||
+              (e.memo || "").toLowerCase().includes(q))
+        );
+        return shopMatch || entryMatch;
+      });
+
+      filtered.sort((a, b) => {
+        if (sortMode === "scoreDesc") {
+          const sa = getShopAvgScore(a.id) ?? -1;
+          const sb = getShopAvgScore(b.id) ?? -1;
+          if (sb !== sa) return sb - sa;
+          return (a.name || "").localeCompare(b.name || "", "ja");
+        }
+        if (sortMode === "recentDesc") {
+          const da = getShopLatestDate(a.id);
+          const db = getShopLatestDate(b.id);
+          if (db !== da) return db.localeCompare(da);
+          return (b.createdAt || 0) - (a.createdAt || 0);
+        }
+        if (sortMode === "countDesc") {
+          const ca = getShopEntries(a.id).length;
+          const cb = getShopEntries(b.id).length;
+          if (cb !== ca) return cb - ca;
+          return (a.name || "").localeCompare(b.name || "", "ja");
+        }
+        return (a.name || "").localeCompare(b.name || "", "ja");
+      });
+
+      $("filteredCount").textContent = `全 ${filtered.length} 店舗`;
+
+      const area = $("contentArea");
+      if (!shops.length) {
+        area.innerHTML = `
+          <div class="empty-box">
+            <div class="empty-icon">麺</div>
+            <div class="empty-title">まだラーメン屋が登録されていません</div>
+            <div class="empty-desc">行ったお店を登録して、0〜100点の総合評価や麺・スープ・トッピングの評価を記録しましょう。</div>
+            <div class="empty-actions">
+              <button type="button" class="btn-danger-solid" id="emptyAddShopBtn">＋ 最初のラーメン屋を登録</button>
+              <button type="button" class="btn-secondary" id="sampleDataBtn">サンプルデータを試す</button>
+            </div>
+          </div>
+        `;
+        $("emptyAddShopBtn").addEventListener("click", () => openShopModal());
+        $("sampleDataBtn").addEventListener("click", insertSampleData);
+        return;
+      }
+
+      if (!filtered.length) {
+        area.innerHTML = `
+          <div class="empty-box">
+            <div class="empty-title">一致するラーメン屋が見つかりません</div>
+            <div class="empty-desc">検索キーワードを変えてみてください。</div>
+          </div>
+        `;
+        return;
+      }
+
+      area.innerHTML = `<div class="shop-list">${filtered
+        .map((shop) => {
+          const sEntries = getShopEntries(shop.id);
+          const avg = getShopAvgScore(shop.id);
+          const entryHtml = sEntries.length
+            ? `<div class="entries">${sEntries
+                .map((en) => {
+                  const stars = en.stars || {};
+                  const starLine = CRITERIA.map(
+                    (c) => `<span>${c.label} ${renderStarsText(stars[c.key] || 0)}</span>`
+                  ).join("");
+                  return `
+                    <div class="entry-item">
+                      <div class="entry-top">
+                        <span class="entry-title">${escapeHtml(en.ramenName)}</span>
+                        <span class="entry-score">${escapeHtml(en.score)}点</span>
+                      </div>
+                      <div class="entry-meta">${escapeHtml(en.date || "")}</div>
+                      <div class="entry-stars">${starLine}</div>
+                      ${en.photo ? `<img src="${en.photo}" class="entry-photo" alt="${escapeHtml(en.ramenName)}" />` : ""}
+                      ${en.memo ? `<div class="entry-memo">${escapeHtml(en.memo)}</div>` : ""}
+                      <div class="entry-foot">
+                        <button type="button" class="btn-ghost" data-edit-entry="${en.id}">編集</button>
+                        <button type="button" class="btn-ghost" data-del-entry="${en.id}">削除</button>
+                      </div>
+                    </div>
+                  `;
+                })
+                .join("")}</div>`
+            : "";
+
+          return `
+            <article class="shop-card">
+              <div class="shop-header">
+                <div>
+                  <h2 class="shop-name">${escapeHtml(shop.name)}</h2>
+                  ${shop.area ? `<div class="shop-area">${escapeHtml(shop.area)}</div>` : ""}
+                </div>
+                <div class="shop-score-box">
+                  <div class="shop-score">${avg !== null ? `${avg}点` : "—"}</div>
+                  <div class="shop-count">${sEntries.length}杯記録</div>
+                </div>
+              </div>
+              ${shop.memo ? `<div class="shop-memo">${escapeHtml(shop.memo)}</div>` : ""}
+              <div class="shop-actions">
+                <button type="button" class="btn-primary" data-add-entry="${shop.id}">＋ ラーメンを記録</button>
+                <button type="button" class="btn-ghost" data-edit-shop="${shop.id}">店を編集</button>
+                <button type="button" class="btn-ghost" data-del-shop="${shop.id}">削除</button>
+              </div>
+              ${entryHtml}
+            </article>
+          `;
+        })
+        .join("")}</div>`;
+
+      area.querySelectorAll("[data-add-entry]").forEach((btn) =>
+        btn.addEventListener("click", () => openEntryModal(btn.dataset.addEntry, null))
+      );
+      area.querySelectorAll("[data-edit-shop]").forEach((btn) => {
+        const shop = shops.find((s) => s.id === btn.dataset.editShop);
+        btn.addEventListener("click", () => openShopModal(shop));
+      });
+      area.querySelectorAll("[data-del-shop]").forEach((btn) =>
+        btn.addEventListener("click", () => deleteShop(btn.dataset.delShop))
+      );
+      area.querySelectorAll("[data-edit-entry]").forEach((btn) => {
+        const en = entries.find((e) => e.id === btn.dataset.editEntry);
+        if (en) openEntryModal(en.shopId, en);
+      });
+      area.querySelectorAll("[data-del-entry]").forEach((btn) =>
+        btn.addEventListener("click", () => deleteEntry(btn.dataset.delEntry))
+      );
+    }
+
+    function openModal(id) {
+      $(id).classList.add("open");
+    }
+
+    function closeModal(id) {
+      $(id).classList.remove("open");
+    }
+
+    document.querySelectorAll("[data-close]").forEach((btn) =>
+      btn.addEventListener("click", () => closeModal(btn.dataset.close))
+    );
+
+    document.querySelectorAll(".modal-backdrop").forEach((backdrop) =>
+      backdrop.addEventListener("click", (e) => {
+        if (e.target === backdrop) backdrop.classList.remove("open");
+      })
+    );
+
+    function openShopModal(shop = null) {
+      $("shopModalTitle").textContent = shop ? "ラーメン屋を編集" : "ラーメン屋を登録";
+      $("shopEditId").value = shop ? shop.id : "";
+      $("shopName").value = shop ? shop.name || "" : "";
+      $("shopArea").value = shop ? shop.area || "" : "";
+      $("shopMemo").value = shop ? shop.memo || "" : "";
+      openModal("shopModal");
+      setTimeout(() => $("shopName").focus(), 50);
+    }
+
+    $("openAddShopBtn").addEventListener("click", () => openShopModal());
+
+    $("shopForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const name = $("shopName").value.trim();
+      if (!name) return;
+
+      const editId = $("shopEditId").value;
+      const existing = shops.find((s) => s.id === editId);
+      const id = editId || `shop_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+
+      const payload = {
+        id,
+        name,
+        area: $("shopArea").value.trim(),
+        memo: $("shopMemo").value.trim(),
+        createdAt: existing?.createdAt || Date.now(),
+        updatedAt: Date.now()
+      };
+
+      closeModal("shopModal");
+      setSyncState("同期中...", true);
       try {
-        await initStorage();
-        await loadAllData();
+        await setDoc(doc(db, SHOPS_COL, id), payload);
+        showToast(editId ? "店舗情報を更新しました" : "店舗を登録しました");
       } catch (err) {
-        console.error('Init error:', err);
+        console.error(err);
+        showToast("保存に失敗しました");
       }
     });
+
+    async function deleteShop(shopId) {
+      const shop = shops.find((s) => s.id === shopId);
+      if (!shop) return;
+      if (!confirm(`「${shop.name}」と紐づく記録を削除しますか？`)) return;
+
+      setSyncState("同期中...", true);
+      try {
+        const batch = writeBatch(db);
+        batch.delete(doc(db, SHOPS_COL, shopId));
+        entries
+          .filter((e) => e.shopId === shopId)
+          .forEach((en) => batch.delete(doc(db, ENTRIES_COL, en.id)));
+        await batch.commit();
+        showToast("削除しました");
+      } catch (err) {
+        console.error(err);
+        showToast("削除に失敗しました");
+      }
+    }
+
+    function setPhotoPreview(dataUrl) {
+      currentPhotoData = dataUrl || "";
+      const img = $("entryPhotoPreview");
+      const clr = $("clearPhotoBtn");
+      if (currentPhotoData) {
+        img.src = currentPhotoData;
+        img.style.display = "block";
+        clr.style.display = "inline-block";
+      } else {
+        img.src = "";
+        img.style.display = "none";
+        clr.style.display = "none";
+      }
+    }
+
+    function openEntryModal(shopId, entry = null) {
+      $("entryModalTitle").textContent = entry ? "ラーメン記録を編集" : "ラーメンを記録";
+      $("entryShopId").value = shopId;
+      $("entryEditId").value = entry ? entry.id : "";
+      $("entryRamenName").value = entry ? entry.ramenName || "" : "";
+
+      const today = new Date().toISOString().slice(0, 10);
+      $("entryDate").value = entry ? entry.date || today : today;
+
+      const scoreVal = entry && typeof entry.score === "number" ? entry.score : 80;
+      $("entryScore").value = scoreVal;
+      $("entryScoreRange").value = scoreVal;
+
+      currentStarValues = entry?.stars
+        ? {
+            soup: Number(entry.stars.soup) || 0,
+            noodle: Number(entry.stars.noodle) || 0,
+            topping: Number(entry.stars.topping) || 0,
+            balance: Number(entry.stars.balance) || 0
+          }
+        : { soup: 4, noodle: 4, topping: 4, balance: 4 };
+
+      buildStarInputUI();
+      $("entryMemo").value = entry ? entry.memo || "" : "";
+      $("entryPhoto").value = "";
+      setPhotoPreview(entry?.photo || "");
+
+      const pastList = entries.filter((e) => e.shopId === shopId && (!entry || e.id !== entry.id));
+      const reuseWrap = $("reuseFieldWrap");
+      const reuseSel = $("reuseSelect");
+      if (!entry && pastList.length > 0) {
+        reuseWrap.style.display = "block";
+        reuseSel.innerHTML =
+          `<option value="">-- 選択しない --</option>` +
+          pastList
+            .map((p) => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.date || "")} ${escapeHtml(p.ramenName)} (${escapeHtml(p.score)}点)</option>`)
+            .join("");
+      } else {
+        reuseWrap.style.display = "none";
+        reuseSel.value = "";
+      }
+
+      openModal("entryModal");
+    }
+
+    $("reuseSelect").addEventListener("change", () => {
+      const id = $("reuseSelect").value;
+      if (!id) return;
+      const src = entries.find((e) => e.id === id);
+      if (!src) return;
+      $("entryRamenName").value = src.ramenName || "";
+      const sc = typeof src.score === "number" ? src.score : 80;
+      $("entryScore").value = sc;
+      $("entryScoreRange").value = sc;
+      currentStarValues = {
+        soup: Number(src.stars?.soup) || 0,
+        noodle: Number(src.stars?.noodle) || 0,
+        topping: Number(src.stars?.topping) || 0,
+        balance: Number(src.stars?.balance) || 0
+      };
+      buildStarInputUI();
+      $("entryMemo").value = src.memo || "";
+      setPhotoPreview(src.photo || "");
+      showToast("日付以外の内容をコピーしました");
+    });
+
+    $("entryScoreRange").addEventListener("input", () => {
+      $("entryScore").value = $("entryScoreRange").value;
+    });
+
+    $("entryScore").addEventListener("input", () => {
+      let v = Number($("entryScore").value);
+      if (Number.isNaN(v)) v = 0;
+      v = Math.max(0, Math.min(100, v));
+      $("entryScoreRange").value = v;
+    });
+
+    $("clearPhotoBtn").addEventListener("click", () => {
+      $("entryPhoto").value = "";
+      setPhotoPreview("");
+    });
+
+    $("entryPhoto").addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          const maxW = 900;
+          let { width, height } = img;
+          if (width > maxW) {
+            height = Math.round((height * maxW) / width);
+            width = maxW;
+          }
+          const canvas = document.createElement("canvas");
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, width, height);
+          setPhotoPreview(canvas.toDataURL("image/jpeg", 0.72));
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    $("entryForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const ramenName = $("entryRamenName").value.trim();
+      if (!ramenName) return;
+
+      const shopId = $("entryShopId").value;
+      const editId = $("entryEditId").value;
+      const id = editId || `entry_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+
+      let score = Number($("entryScore").value);
+      if (Number.isNaN(score)) score = 0;
+      score = Math.max(0, Math.min(100, Math.round(score)));
+
+      const payload = {
+        id,
+        shopId,
+        ramenName,
+        date: $("entryDate").value,
+        score,
+        stars: { ...currentStarValues },
+        memo: $("entryMemo").value.trim(),
+        photo: currentPhotoData || "",
+        updatedAt: Date.now()
+      };
+
+      closeModal("entryModal");
+      setSyncState("同期中...", true);
+      try {
+        await setDoc(doc(db, ENTRIES_COL, id), payload);
+        showToast(editId ? "記録を更新しました" : "ラーメンを記録しました");
+      } catch (err) {
+        console.error(err);
+        showToast("保存に失敗しました");
+      }
+    });
+
+    async function deleteEntry(entryId) {
+      if (!confirm("このラーメン記録を削除しますか？")) return;
+      setSyncState("同期中...", true);
+      try {
+        await deleteDoc(doc(db, ENTRIES_COL, entryId));
+        showToast("記録を削除しました");
+      } catch (err) {
+        console.error(err);
+        showToast("削除に失敗しました");
+      }
+    }
+
+    async function insertSampleData() {
+      setSyncState("同期中...", true);
+      try {
+        const batch = writeBatch(db);
+        const s1 = "sample_shop_1";
+        const s2 = "sample_shop_2";
+        batch.set(doc(db, SHOPS_COL, s1), {
+          id: s1,
+          name: "中華そば 鎌倉亭",
+          area: "鎌倉駅",
+          memo: "煮干しと鶏のWスープ。昼時は回転が速い。",
+          createdAt: Date.now() - 20000,
+          updatedAt: Date.now()
+        });
+        batch.set(doc(db, SHOPS_COL, s2), {
+          id: s2,
+          name: "麺処 大船軒",
+          area: "大船駅",
+          memo: "自家製中太麺。味玉トッピングが好相性。",
+          createdAt: Date.now() - 10000,
+          updatedAt: Date.now()
+        });
+        batch.set(doc(db, ENTRIES_COL, "sample_entry_1"), {
+          id: "sample_entry_1",
+          shopId: s1,
+          ramenName: "特製中華そば",
+          date: new Date().toISOString().slice(0, 10),
+          score: 88,
+          stars: { soup: 5, noodle: 4, topping: 4, balance: 5 },
+          memo: "後味すっきりなのに旨味がしっかり残る。",
+          photo: "",
+          updatedAt: Date.now()
+        });
+        batch.set(doc(db, ENTRIES_COL, "sample_entry_2"), {
+          id: "sample_entry_2",
+          shopId: s2,
+          ramenName: "味玉醤油らーめん",
+          date: new Date().toISOString().slice(0, 10),
+          score: 84,
+          stars: { soup: 4, noodle: 5, topping: 4, balance: 4 },
+          memo: "もちもちした麺の食感が心地よい。",
+          photo: "",
+          updatedAt: Date.now()
+        });
+        await batch.commit();
+        showToast("サンプルデータを追加しました");
+      } catch (err) {
+        console.error(err);
+        showToast("追加に失敗しました");
+      }
+    }
+
+    $("searchInput").addEventListener("input", render);
+    $("sortSelect").addEventListener("change", render);
+
+    onSnapshot(
+      collection(db, SHOPS_COL),
+      (snap) => {
+        shops = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        setSyncState("Firestore同期済み", false);
+        render();
+      },
+      (err) => {
+        console.error(err);
+        setSyncState("同期エラー", true);
+      }
+    );
+
+    onSnapshot(
+      collection(db, ENTRIES_COL),
+      (snap) => {
+        entries = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        setSyncState("Firestore同期済み", false);
+        render();
+      },
+      (err) => {
+        console.error(err);
+        setSyncState("同期エラー", true);
+      }
+    );
   </script>
 </body>
 </html>
