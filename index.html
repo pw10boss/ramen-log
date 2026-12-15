@@ -18,7 +18,9 @@
       --line: #e5dfd7;
       --accent: #c83e2b;
       --accent-ink: #ffffff;
-      --gold: #d97706;
+      --gold: #e09f3e;
+      --gold-dark: #d97706;
+      --star-empty: #d6d3d1;
       --ok: #15803d;
       --ok-bg: #dcfce7;
       --sync-bg: #fef3c7;
@@ -415,7 +417,7 @@
     .rating-chip {
       display: inline-flex;
       align-items: center;
-      gap: 4px;
+      gap: 5px;
       font-size: 0.8rem;
       background: #ffffff;
       border: 1px solid #e7e0d6;
@@ -425,8 +427,43 @@
     }
 
     .rating-chip strong {
-      color: var(--gold);
+      color: var(--gold-dark);
       font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* 部分塗り対応の星メーター */
+    .star-meter {
+      position: relative;
+      display: inline-block;
+      line-height: 1;
+      letter-spacing: 1px;
+      user-select: none;
+    }
+
+    .star-meter-bg {
+      color: var(--star-empty);
+    }
+
+    .star-meter-fill {
+      position: absolute;
+      top: 0;
+      left: 0;
+      overflow: hidden;
+      white-space: nowrap;
+      color: var(--gold);
+      pointer-events: none;
+    }
+
+    .star-meter.sm {
+      font-size: 0.92rem;
+    }
+
+    .star-meter.lg {
+      font-size: 1.48rem;
+      cursor: pointer;
+      touch-action: none;
+      padding: 2px 0;
     }
 
     .entry-memo {
@@ -584,9 +621,9 @@
       background: #fff;
       border: 1px solid #ebe4db;
       border-radius: 9px;
-      padding: 8px 10px;
+      padding: 9px 11px;
       display: grid;
-      gap: 6px;
+      gap: 7px;
     }
 
     .rating-row-top {
@@ -598,7 +635,7 @@
 
     .rating-label-fixed {
       font-weight: 700;
-      font-size: 0.9rem;
+      font-size: 0.92rem;
     }
 
     .rating-label-input {
@@ -607,6 +644,13 @@
       font-size: 0.88rem !important;
       font-weight: 600;
       background: var(--surface-2) !important;
+    }
+
+    .rating-star-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
     }
 
     .rating-row-controls {
@@ -625,8 +669,9 @@
       padding: 5px 6px !important;
       text-align: center;
       font-weight: 800;
-      color: var(--gold);
+      color: var(--gold-dark);
       background: var(--surface-2) !important;
+      font-variant-numeric: tabular-nums;
     }
 
     .quick-chips {
@@ -785,10 +830,10 @@
           </div>
         </div>
 
-        <!-- 0.0 - 5.0 項目別評価 -->
+        <!-- 0.0 - 5.0 項目別評価（星表示＋数値入力） -->
         <div class="rating-group">
           <div class="rating-group-head">
-            <span>項目別評価（0.0 〜 5.0）</span>
+            <span>項目別評価（0.0 〜 5.0 / 星タップ可）</span>
             <button type="button" class="btn-ghost" id="addCustomRatingBtn">＋ 項目を追記</button>
           </div>
 
@@ -858,7 +903,6 @@
     let entries = [];
     let expandedShops = new Set();
     let currentPhotoData = "";
-    // 項目リスト: [{ id, label, value, fixed }]
     let currentRatings = [];
 
     const $ = (id) => document.getElementById(id);
@@ -896,6 +940,21 @@
       return clampRating(val).toFixed(1);
     }
 
+    function ratingToPercent(val) {
+      return Math.max(0, Math.min(100, (clampRating(val) / 5) * 100));
+    }
+
+    function renderStarMeterHtml(val, sizeClass = "sm", idxAttr = "") {
+      const pct = ratingToPercent(val);
+      const attr = idxAttr !== "" ? `data-r-stars="${idxAttr}"` : "";
+      return `
+        <span class="star-meter ${sizeClass}" ${attr} aria-label="${formatRating(val)} / 5.0">
+          <span class="star-meter-bg">★★★★★</span>
+          <span class="star-meter-fill" style="width:${pct}%">★★★★★</span>
+        </span>
+      `;
+    }
+
     function defaultRatings() {
       return [
         { id: "soup", label: "スープ", value: 4.0, fixed: true },
@@ -903,7 +962,6 @@
       ];
     }
 
-    // 既存データ(stars形式)と新形式(ratings配列)の両方を正規化して読み出す
     function normalizeEntryRatings(entry) {
       if (Array.isArray(entry?.ratings) && entry.ratings.length > 0) {
         return entry.ratings.map((r, idx) => ({
@@ -927,6 +985,16 @@
       return list;
     }
 
+    function syncRowUI(wrap, idx) {
+      const v = currentRatings[idx].value;
+      const fillEl = wrap.querySelector(`[data-r-stars="${idx}"] .star-meter-fill`);
+      if (fillEl) fillEl.style.width = `${ratingToPercent(v)}%`;
+      const numEl = wrap.querySelector(`[data-r-num="${idx}"]`);
+      if (numEl && document.activeElement !== numEl) numEl.value = v.toFixed(1);
+      const rngEl = wrap.querySelector(`[data-r-range="${idx}"]`);
+      if (rngEl && document.activeElement !== rngEl) rngEl.value = v;
+    }
+
     function buildRatingInputsUI() {
       const wrap = $("ratingInputs");
       wrap.innerHTML = currentRatings
@@ -938,9 +1006,16 @@
                 ${
                   item.fixed
                     ? `<span class="rating-label-fixed">${escapeHtml(item.label)}</span>`
-                    : `<input type="text" class="rating-label-input" data-r-label="${idx}" value="${escapeHtml(item.label)}" placeholder="項目名（例: チャーシュー、ノリ）" />
-                       <button type="button" class="btn-ghost" data-r-del="${idx}" title="削除">✕</button>`
+                    : `<input type="text" class="rating-label-input" data-r-label="${idx}" value="${escapeHtml(item.label)}" placeholder="項目名（例: チャーシュー、ノリ）" />`
                 }
+                <div class="rating-star-wrap">
+                  ${renderStarMeterHtml(item.value, "lg", idx)}
+                  ${
+                    item.fixed
+                      ? ""
+                      : `<button type="button" class="btn-ghost" data-r-del="${idx}" title="削除">✕</button>`
+                  }
+                </div>
               </div>
               <div class="rating-row-controls">
                 <input type="range" min="0" max="5" step="0.1" value="${valStr}" data-r-range="${idx}" />
@@ -958,27 +1033,56 @@
         });
       });
 
+      // 星ゲージのタップ・ドラッグで 0.0〜5.0 を指定
+      wrap.querySelectorAll("[data-r-stars]").forEach((starBox) => {
+        const i = Number(starBox.dataset.rStars);
+        const updateFromPointer = (clientX) => {
+          const rect = starBox.getBoundingClientRect();
+          if (rect.width <= 0) return;
+          const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+          currentRatings[i].value = clampRating(ratio * 5);
+          syncRowUI(wrap, i);
+        };
+
+        let dragging = false;
+        starBox.addEventListener("pointerdown", (e) => {
+          dragging = true;
+          starBox.setPointerCapture(e.pointerId);
+          updateFromPointer(e.clientX);
+        });
+        starBox.addEventListener("pointermove", (e) => {
+          if (!dragging) return;
+          updateFromPointer(e.clientX);
+        });
+        starBox.addEventListener("pointerup", (e) => {
+          dragging = false;
+          if (starBox.hasPointerCapture(e.pointerId)) {
+            starBox.releasePointerCapture(e.pointerId);
+          }
+        });
+        starBox.addEventListener("pointercancel", () => {
+          dragging = false;
+        });
+      });
+
       wrap.querySelectorAll("[data-r-range]").forEach((rng) => {
         rng.addEventListener("input", () => {
           const i = Number(rng.dataset.rRange);
-          const v = clampRating(rng.value);
-          currentRatings[i].value = v;
-          const numEl = wrap.querySelector(`[data-r-num="${i}"]`);
-          if (numEl) numEl.value = v.toFixed(1);
+          currentRatings[i].value = clampRating(rng.value);
+          syncRowUI(wrap, i);
         });
       });
 
       wrap.querySelectorAll("[data-r-num]").forEach((num) => {
         num.addEventListener("input", () => {
           const i = Number(num.dataset.rNum);
-          const v = clampRating(num.value);
-          currentRatings[i].value = v;
-          const rngEl = wrap.querySelector(`[data-r-range="${i}"]`);
-          if (rngEl) rngEl.value = v;
+          currentRatings[i].value = clampRating(num.value);
+          syncRowUI(wrap, i);
         });
         num.addEventListener("blur", () => {
           const i = Number(num.dataset.rNum);
           num.value = formatRating(currentRatings[i].value);
+          syncRowUI(wrap, i);
         });
       });
 
@@ -1046,7 +1150,7 @@
       const ratingChips = rList
         .map(
           (r) =>
-            `<span class="rating-chip">${escapeHtml(r.label)} <strong>${formatRating(r.value)}</strong></span>`
+            `<span class="rating-chip">${escapeHtml(r.label)} ${renderStarMeterHtml(r.value, "sm")} <strong>${formatRating(r.value)}</strong></span>`
         )
         .join("");
 
@@ -1150,7 +1254,6 @@
           const sEntries = getShopEntries(shop.id);
           const avg = getShopAvgScore(shop.id);
           const isExpanded = expandedShops.has(shop.id);
-          // 普段は最新1件のみ表示、展開時のみ全履歴表示
           const visibleEntries = isExpanded ? sEntries : sEntries.slice(0, 1);
           const hiddenCount = sEntries.length - 1;
 
