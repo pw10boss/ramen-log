@@ -372,6 +372,22 @@
       margin-bottom: 4px;
     }
 
+    .entry-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .latest-badge {
+      font-size: 0.7rem;
+      font-weight: 700;
+      background: #fef3c7;
+      color: #92400e;
+      padding: 2px 7px;
+      border-radius: 6px;
+    }
+
     .entry-title {
       font-weight: 700;
       font-size: 0.96rem;
@@ -389,17 +405,28 @@
       margin-bottom: 6px;
     }
 
-    .entry-stars {
-      font-size: 0.82rem;
-      color: #44403c;
+    .entry-ratings {
       display: flex;
       flex-wrap: wrap;
-      gap: 10px;
+      gap: 6px 10px;
       margin-bottom: 6px;
     }
 
-    .star-on {
+    .rating-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.8rem;
+      background: #ffffff;
+      border: 1px solid #e7e0d6;
+      padding: 3px 8px;
+      border-radius: 7px;
+      color: #44403c;
+    }
+
+    .rating-chip strong {
       color: var(--gold);
+      font-weight: 800;
     }
 
     .entry-memo {
@@ -422,6 +449,23 @@
       display: flex;
       justify-content: flex-end;
       gap: 6px;
+    }
+
+    .toggle-history-btn {
+      width: 100%;
+      text-align: center;
+      padding: 7px 10px;
+      border-radius: 8px;
+      border: 1px dashed var(--line);
+      background: #fcfaf7;
+      color: var(--muted);
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .toggle-history-btn:hover {
+      color: var(--ink);
+      background: var(--surface-2);
     }
 
     /* Modal */
@@ -511,43 +555,100 @@
     }
 
     .score-num-input {
-      width: 72px !important;
+      width: 76px !important;
       text-align: center;
       font-weight: 700;
     }
 
-    .star-group {
+    /* Rating 0.0 - 5.0 Group */
+    .rating-group {
       display: grid;
-      gap: 8px;
+      gap: 10px;
       background: var(--surface-2);
       border: 1px solid var(--line);
       border-radius: 10px;
-      padding: 10px 12px;
+      padding: 12px;
       margin-bottom: 12px;
     }
 
-    .star-line {
+    .rating-group-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .rating-row {
+      background: #fff;
+      border: 1px solid #ebe4db;
+      border-radius: 9px;
+      padding: 8px 10px;
+      display: grid;
+      gap: 6px;
+    }
+
+    .rating-row-top {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      font-size: 0.88rem;
     }
 
-    .stars-btn-row {
-      display: inline-flex;
-      gap: 2px;
+    .rating-label-fixed {
+      font-weight: 700;
+      font-size: 0.9rem;
     }
 
-    .star-btn {
-      font-size: 1.25rem;
-      line-height: 1;
-      padding: 2px;
-      color: #d6d3d1;
+    .rating-label-input {
+      flex: 1;
+      padding: 5px 8px !important;
+      font-size: 0.88rem !important;
+      font-weight: 600;
+      background: var(--surface-2) !important;
     }
 
-    .star-btn.active {
+    .rating-row-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .rating-row-controls input[type="range"] {
+      flex: 1;
+      accent-color: var(--gold);
+    }
+
+    .rating-val-input {
+      width: 68px !important;
+      padding: 5px 6px !important;
+      text-align: center;
+      font-weight: 800;
       color: var(--gold);
+      background: var(--surface-2) !important;
+    }
+
+    .quick-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .quick-chip {
+      font-size: 0.76rem;
+      padding: 4px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    .quick-chip:hover {
+      background: #fef3c7;
+      border-color: #f59e0b;
     }
 
     .modal-foot {
@@ -684,7 +785,24 @@
           </div>
         </div>
 
-        <div class="star-group" id="starInputs"></div>
+        <!-- 0.0 - 5.0 項目別評価 -->
+        <div class="rating-group">
+          <div class="rating-group-head">
+            <span>項目別評価（0.0 〜 5.0）</span>
+            <button type="button" class="btn-ghost" id="addCustomRatingBtn">＋ 項目を追記</button>
+          </div>
+
+          <div id="ratingInputs"></div>
+
+          <div class="quick-chips">
+            <span style="font-size:0.75rem; color:var(--muted);">クイック追記:</span>
+            <button type="button" class="quick-chip" data-quick-label="チャーシュー">＋ チャーシュー</button>
+            <button type="button" class="quick-chip" data-quick-label="ノリ">＋ ノリ</button>
+            <button type="button" class="quick-chip" data-quick-label="味玉">＋ 味玉</button>
+            <button type="button" class="quick-chip" data-quick-label="メンマ">＋ メンマ</button>
+            <button type="button" class="quick-chip" data-quick-label="ほうれん草">＋ ほうれん草</button>
+          </div>
+        </div>
 
         <div class="field">
           <label for="entryPhoto">写真（任意・自動縮小して保存）</label>
@@ -736,17 +854,12 @@
     const SHOPS_COL = "ramen_shops";
     const ENTRIES_COL = "ramen_entries";
 
-    const CRITERIA = [
-      { key: "soup", label: "スープ" },
-      { key: "noodle", label: "麺" },
-      { key: "topping", label: "トッピング" },
-      { key: "balance", label: "バランス" }
-    ];
-
     let shops = [];
     let entries = [];
+    let expandedShops = new Set();
     let currentPhotoData = "";
-    let currentStarValues = { soup: 4, noodle: 4, topping: 4, balance: 4 };
+    // 項目リスト: [{ id, label, value, fixed }]
+    let currentRatings = [];
 
     const $ = (id) => document.getElementById(id);
 
@@ -772,43 +885,148 @@
         .replace(/'/g, "&#39;");
     }
 
-    function renderStarsText(val) {
-      const n = Number(val) || 0;
-      return `<span class="star-on">${"★".repeat(n)}</span>${"☆".repeat(Math.max(0, 5 - n))}`;
+    function clampRating(val) {
+      let n = parseFloat(val);
+      if (Number.isNaN(n)) n = 0;
+      n = Math.max(0, Math.min(5, Math.round(n * 10) / 10));
+      return n;
     }
 
-    function buildStarInputUI() {
-      const wrap = $("starInputs");
-      wrap.innerHTML = CRITERIA.map((c) => {
-        const val = currentStarValues[c.key] || 0;
-        const btns = [1, 2, 3, 4, 5]
-          .map(
-            (num) =>
-              `<button type="button" class="star-btn ${num <= val ? "active" : ""}" data-crit="${c.key}" data-val="${num}" aria-label="${c.label} ${num}">★</button>`
-          )
-          .join("");
-        return `
-          <div class="star-line">
-            <span>${c.label}</span>
-            <div class="stars-btn-row">${btns}</div>
-          </div>
-        `;
-      }).join("");
+    function formatRating(val) {
+      return clampRating(val).toFixed(1);
+    }
 
-      wrap.querySelectorAll(".star-btn").forEach((btn) => {
+    function defaultRatings() {
+      return [
+        { id: "soup", label: "スープ", value: 4.0, fixed: true },
+        { id: "noodle", label: "麺", value: 4.0, fixed: true }
+      ];
+    }
+
+    // 既存データ(stars形式)と新形式(ratings配列)の両方を正規化して読み出す
+    function normalizeEntryRatings(entry) {
+      if (Array.isArray(entry?.ratings) && entry.ratings.length > 0) {
+        return entry.ratings.map((r, idx) => ({
+          id: r.id || `r_${idx}`,
+          label: r.label || "",
+          value: clampRating(r.value),
+          fixed: r.id === "soup" || r.id === "noodle" || Boolean(r.fixed)
+        }));
+      }
+      const stars = entry?.stars || {};
+      const list = [
+        { id: "soup", label: "スープ", value: clampRating(stars.soup ?? 4.0), fixed: true },
+        { id: "noodle", label: "麺", value: clampRating(stars.noodle ?? 4.0), fixed: true }
+      ];
+      if (typeof stars.topping === "number" && stars.topping > 0) {
+        list.push({ id: "topping", label: "トッピング", value: clampRating(stars.topping), fixed: false });
+      }
+      if (typeof stars.balance === "number" && stars.balance > 0) {
+        list.push({ id: "balance", label: "バランス", value: clampRating(stars.balance), fixed: false });
+      }
+      return list;
+    }
+
+    function buildRatingInputsUI() {
+      const wrap = $("ratingInputs");
+      wrap.innerHTML = currentRatings
+        .map((item, idx) => {
+          const valStr = formatRating(item.value);
+          return `
+            <div class="rating-row" data-r-idx="${idx}">
+              <div class="rating-row-top">
+                ${
+                  item.fixed
+                    ? `<span class="rating-label-fixed">${escapeHtml(item.label)}</span>`
+                    : `<input type="text" class="rating-label-input" data-r-label="${idx}" value="${escapeHtml(item.label)}" placeholder="項目名（例: チャーシュー、ノリ）" />
+                       <button type="button" class="btn-ghost" data-r-del="${idx}" title="削除">✕</button>`
+                }
+              </div>
+              <div class="rating-row-controls">
+                <input type="range" min="0" max="5" step="0.1" value="${valStr}" data-r-range="${idx}" />
+                <input type="number" class="rating-val-input" min="0" max="5" step="0.1" value="${valStr}" data-r-num="${idx}" />
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+
+      wrap.querySelectorAll("[data-r-label]").forEach((inp) => {
+        inp.addEventListener("input", () => {
+          const i = Number(inp.dataset.rLabel);
+          currentRatings[i].label = inp.value;
+        });
+      });
+
+      wrap.querySelectorAll("[data-r-range]").forEach((rng) => {
+        rng.addEventListener("input", () => {
+          const i = Number(rng.dataset.rRange);
+          const v = clampRating(rng.value);
+          currentRatings[i].value = v;
+          const numEl = wrap.querySelector(`[data-r-num="${i}"]`);
+          if (numEl) numEl.value = v.toFixed(1);
+        });
+      });
+
+      wrap.querySelectorAll("[data-r-num]").forEach((num) => {
+        num.addEventListener("input", () => {
+          const i = Number(num.dataset.rNum);
+          const v = clampRating(num.value);
+          currentRatings[i].value = v;
+          const rngEl = wrap.querySelector(`[data-r-range="${i}"]`);
+          if (rngEl) rngEl.value = v;
+        });
+        num.addEventListener("blur", () => {
+          const i = Number(num.dataset.rNum);
+          num.value = formatRating(currentRatings[i].value);
+        });
+      });
+
+      wrap.querySelectorAll("[data-r-del]").forEach((btn) => {
         btn.addEventListener("click", () => {
-          const crit = btn.dataset.crit;
-          const val = Number(btn.dataset.val);
-          currentStarValues[crit] = currentStarValues[crit] === val ? 0 : val;
-          buildStarInputUI();
+          const i = Number(btn.dataset.rDel);
+          currentRatings.splice(i, 1);
+          buildRatingInputsUI();
         });
       });
     }
 
+    function addCustomRating(label = "") {
+      currentRatings.push({
+        id: `custom_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`,
+        label,
+        value: 4.0,
+        fixed: false
+      });
+      buildRatingInputsUI();
+      if (!label) {
+        const inputs = $("ratingInputs").querySelectorAll("[data-r-label]");
+        if (inputs.length) inputs[inputs.length - 1].focus();
+      }
+    }
+
+    $("addCustomRatingBtn").addEventListener("click", () => addCustomRating(""));
+
+    document.querySelectorAll("[data-quick-label]").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        const lbl = chip.dataset.quickLabel;
+        const exists = currentRatings.some((r) => r.label.trim() === lbl);
+        if (exists) {
+          showToast(`「${lbl}」はすでに追加されています`);
+          return;
+        }
+        addCustomRating(lbl);
+      });
+    });
+
     function getShopEntries(shopId) {
       return entries
         .filter((e) => e.shopId === shopId)
-        .sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+        .sort((a, b) => {
+          const dCmp = (b.date || "").localeCompare(a.date || "");
+          if (dCmp !== 0) return dCmp;
+          return (b.updatedAt || 0) - (a.updatedAt || 0);
+        });
     }
 
     function getShopAvgScore(shopId) {
@@ -821,6 +1039,36 @@
     function getShopLatestDate(shopId) {
       const list = getShopEntries(shopId);
       return list.length ? list[0].date || "" : "";
+    }
+
+    function renderEntryCard(en, isLatest) {
+      const rList = normalizeEntryRatings(en).filter((r) => r.label.trim() !== "");
+      const ratingChips = rList
+        .map(
+          (r) =>
+            `<span class="rating-chip">${escapeHtml(r.label)} <strong>${formatRating(r.value)}</strong></span>`
+        )
+        .join("");
+
+      return `
+        <div class="entry-item">
+          <div class="entry-top">
+            <div class="entry-title-wrap">
+              ${isLatest ? `<span class="latest-badge">最新</span>` : ""}
+              <span class="entry-title">${escapeHtml(en.ramenName)}</span>
+            </div>
+            <span class="entry-score">${escapeHtml(en.score)}点</span>
+          </div>
+          <div class="entry-meta">${escapeHtml(en.date || "")}</div>
+          <div class="entry-ratings">${ratingChips}</div>
+          ${en.photo ? `<img src="${en.photo}" class="entry-photo" alt="${escapeHtml(en.ramenName)}" />` : ""}
+          ${en.memo ? `<div class="entry-memo">${escapeHtml(en.memo)}</div>` : ""}
+          <div class="entry-foot">
+            <button type="button" class="btn-ghost" data-edit-entry="${en.id}">編集</button>
+            <button type="button" class="btn-ghost" data-del-entry="${en.id}">削除</button>
+          </div>
+        </div>
+      `;
     }
 
     function render() {
@@ -901,31 +1149,22 @@
         .map((shop) => {
           const sEntries = getShopEntries(shop.id);
           const avg = getShopAvgScore(shop.id);
+          const isExpanded = expandedShops.has(shop.id);
+          // 普段は最新1件のみ表示、展開時のみ全履歴表示
+          const visibleEntries = isExpanded ? sEntries : sEntries.slice(0, 1);
+          const hiddenCount = sEntries.length - 1;
+
           const entryHtml = sEntries.length
-            ? `<div class="entries">${sEntries
-                .map((en) => {
-                  const stars = en.stars || {};
-                  const starLine = CRITERIA.map(
-                    (c) => `<span>${c.label} ${renderStarsText(stars[c.key] || 0)}</span>`
-                  ).join("");
-                  return `
-                    <div class="entry-item">
-                      <div class="entry-top">
-                        <span class="entry-title">${escapeHtml(en.ramenName)}</span>
-                        <span class="entry-score">${escapeHtml(en.score)}点</span>
-                      </div>
-                      <div class="entry-meta">${escapeHtml(en.date || "")}</div>
-                      <div class="entry-stars">${starLine}</div>
-                      ${en.photo ? `<img src="${en.photo}" class="entry-photo" alt="${escapeHtml(en.ramenName)}" />` : ""}
-                      ${en.memo ? `<div class="entry-memo">${escapeHtml(en.memo)}</div>` : ""}
-                      <div class="entry-foot">
-                        <button type="button" class="btn-ghost" data-edit-entry="${en.id}">編集</button>
-                        <button type="button" class="btn-ghost" data-del-entry="${en.id}">削除</button>
-                      </div>
-                    </div>
-                  `;
-                })
-                .join("")}</div>`
+            ? `<div class="entries">
+                ${visibleEntries.map((en, idx) => renderEntryCard(en, idx === 0)).join("")}
+                ${
+                  hiddenCount > 0
+                    ? `<button type="button" class="toggle-history-btn" data-toggle-history="${shop.id}">
+                        ${isExpanded ? "▲ 過去の記録を閉じる（最新のみ表示）" : `▼ 過去の記録を見る（残り ${hiddenCount} 件）`}
+                      </button>`
+                    : ""
+                }
+              </div>`
             : "";
 
           return `
@@ -968,6 +1207,17 @@
       });
       area.querySelectorAll("[data-del-entry]").forEach((btn) =>
         btn.addEventListener("click", () => deleteEntry(btn.dataset.delEntry))
+      );
+      area.querySelectorAll("[data-toggle-history]").forEach((btn) =>
+        btn.addEventListener("click", () => {
+          const sid = btn.dataset.toggleHistory;
+          if (expandedShops.has(sid)) {
+            expandedShops.delete(sid);
+          } else {
+            expandedShops.add(sid);
+          }
+          render();
+        })
       );
     }
 
@@ -1078,21 +1328,14 @@
       $("entryScore").value = scoreVal;
       $("entryScoreRange").value = scoreVal;
 
-      currentStarValues = entry?.stars
-        ? {
-            soup: Number(entry.stars.soup) || 0,
-            noodle: Number(entry.stars.noodle) || 0,
-            topping: Number(entry.stars.topping) || 0,
-            balance: Number(entry.stars.balance) || 0
-          }
-        : { soup: 4, noodle: 4, topping: 4, balance: 4 };
+      currentRatings = entry ? normalizeEntryRatings(entry) : defaultRatings();
+      buildRatingInputsUI();
 
-      buildStarInputUI();
       $("entryMemo").value = entry ? entry.memo || "" : "";
       $("entryPhoto").value = "";
       setPhotoPreview(entry?.photo || "");
 
-      const pastList = entries.filter((e) => e.shopId === shopId && (!entry || e.id !== entry.id));
+      const pastList = getShopEntries(shopId).filter((e) => !entry || e.id !== entry.id);
       const reuseWrap = $("reuseFieldWrap");
       const reuseSel = $("reuseSelect");
       if (!entry && pastList.length > 0) {
@@ -1119,13 +1362,8 @@
       const sc = typeof src.score === "number" ? src.score : 80;
       $("entryScore").value = sc;
       $("entryScoreRange").value = sc;
-      currentStarValues = {
-        soup: Number(src.stars?.soup) || 0,
-        noodle: Number(src.stars?.noodle) || 0,
-        topping: Number(src.stars?.topping) || 0,
-        balance: Number(src.stars?.balance) || 0
-      };
-      buildStarInputUI();
+      currentRatings = normalizeEntryRatings(src);
+      buildRatingInputsUI();
       $("entryMemo").value = src.memo || "";
       setPhotoPreview(src.photo || "");
       showToast("日付以外の内容をコピーしました");
@@ -1185,13 +1423,22 @@
       if (Number.isNaN(score)) score = 0;
       score = Math.max(0, Math.min(100, Math.round(score)));
 
+      const cleanedRatings = currentRatings
+        .map((r) => ({
+          id: r.id,
+          label: (r.label || "").trim(),
+          value: clampRating(r.value),
+          fixed: Boolean(r.fixed)
+        }))
+        .filter((r) => r.label !== "");
+
       const payload = {
         id,
         shopId,
         ramenName,
         date: $("entryDate").value,
         score,
-        stars: { ...currentStarValues },
+        ratings: cleanedRatings,
         memo: $("entryMemo").value.trim(),
         photo: currentPhotoData || "",
         updatedAt: Date.now()
@@ -1248,7 +1495,11 @@
           ramenName: "特製中華そば",
           date: new Date().toISOString().slice(0, 10),
           score: 88,
-          stars: { soup: 5, noodle: 4, topping: 4, balance: 5 },
+          ratings: [
+            { id: "soup", label: "スープ", value: 4.5, fixed: true },
+            { id: "noodle", label: "麺", value: 4.2, fixed: true },
+            { id: "c1", label: "チャーシュー", value: 4.6, fixed: false }
+          ],
           memo: "後味すっきりなのに旨味がしっかり残る。",
           photo: "",
           updatedAt: Date.now()
@@ -1259,7 +1510,11 @@
           ramenName: "味玉醤油らーめん",
           date: new Date().toISOString().slice(0, 10),
           score: 84,
-          stars: { soup: 4, noodle: 5, topping: 4, balance: 4 },
+          ratings: [
+            { id: "soup", label: "スープ", value: 4.0, fixed: true },
+            { id: "noodle", label: "麺", value: 4.7, fixed: true },
+            { id: "c2", label: "味玉", value: 4.4, fixed: false }
+          ],
           memo: "もちもちした麺の食感が心地よい。",
           photo: "",
           updatedAt: Date.now()
