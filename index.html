@@ -906,8 +906,8 @@
           <input type="text" id="shopName" required placeholder="例: 中華そば 〇〇" />
         </div>
         <div class="field">
-          <label for="shopArea">エリア・最寄駅</label>
-          <input type="text" id="shopArea" placeholder="例: 鎌倉駅 / 大船駅" />
+          <label for="shopArea">住所</label>
+          <input type="text" id="shopArea" placeholder="例: 神奈川県鎌倉市小町1-..." />
         </div>
         <div class="field">
           <label for="shopTagInput">タグ（都道府県・エリアなど）</label>
@@ -1085,6 +1085,13 @@
         out.push(t);
       }
       return out;
+    }
+
+    function getCombinedShopListTags(shop) {
+      const entryTags = entries
+        .filter((e) => e.shopId === shop.id)
+        .flatMap((e) => normalizeTags(e.tags));
+      return normalizeTags([...normalizeTags(shop?.tags), ...entryTags]);
     }
 
     function renderTagChips(wrap, list, onRemove) {
@@ -1608,9 +1615,9 @@
         .map((shop) => {
           const sEntries = getShopEntries(shop.id);
           const avg = getShopAvgScore(shop.id);
-          const sTags = normalizeTags(shop.tags);
-          const tagHtml = sTags.length
-            ? `<div class="tag-list">${sTags.map((t) => `<span class="tag-badge">${escapeHtml(t)}</span>`).join("")}</div>`
+          const listTags = getCombinedShopListTags(shop);
+          const tagHtml = listTags.length
+            ? `<div class="tag-list">${listTags.map((t) => `<span class="tag-badge">${escapeHtml(t)}</span>`).join("")}</div>`
             : "";
 
           return `
