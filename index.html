@@ -369,6 +369,30 @@
       margin-top: 2px;
     }
 
+    .shop-area-link {
+      color: var(--muted);
+      text-decoration: underline;
+      text-underline-offset: 2px;
+      overflow-wrap: anywhere;
+    }
+
+    .shop-area-link:hover {
+      color: var(--accent);
+    }
+
+    .shop-url-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--accent);
+      text-decoration: underline;
+      text-underline-offset: 2px;
+      margin-bottom: 10px;
+      overflow-wrap: anywhere;
+    }
+
     .shop-score-box {
       text-align: right;
       flex-shrink: 0;
@@ -654,6 +678,7 @@
     }
 
     .field input[type="text"],
+    .field input[type="url"],
     .field input[type="date"],
     .field input[type="number"],
     .field select,
@@ -668,6 +693,7 @@
 
     @media (min-width: 640px) {
       .field input[type="text"],
+      .field input[type="url"],
       .field input[type="date"],
       .field input[type="number"],
       .field select,
@@ -910,6 +936,10 @@
           <input type="text" id="shopArea" placeholder="例: 神奈川県鎌倉市小町1-..." />
         </div>
         <div class="field">
+          <label for="shopUrl">URL</label>
+          <input type="url" id="shopUrl" placeholder="例: https://..." />
+        </div>
+        <div class="field">
           <label for="shopTagInput">タグ（都道府県・エリアなど）</label>
           <div class="tag-input-row">
             <input type="text" id="shopTagInput" placeholder="例: 神奈川県、鎌倉、横浜駅" />
@@ -1072,6 +1102,37 @@
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;")
         .replace(/'/g, "&#39;");
+    }
+
+    function getGoogleMapsUrl(address) {
+      const q = String(address ?? "").trim();
+      if (!q) return "";
+      return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`;
+    }
+
+    function normalizeHttpUrl(raw) {
+      const trimmed = String(raw ?? "").trim();
+      if (!trimmed) return "";
+      try {
+        const parsed = new URL(trimmed);
+        if (parsed.protocol === "http:" || parsed.protocol === "https:") {
+          return parsed.href;
+        }
+      } catch (_) {}
+      return "";
+    }
+
+    function renderAddressHtml(area) {
+      const text = String(area ?? "").trim();
+      if (!text) return "";
+      const mapUrl = getGoogleMapsUrl(text);
+      return `<div class="shop-area"><a class="shop-area-link" href="${escapeHtml(mapUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(text)}</a></div>`;
+    }
+
+    function renderUrlHtml(rawUrl) {
+      const safeUrl = normalizeHttpUrl(rawUrl);
+      if (!safeUrl) return "";
+      return `<div><a class="shop-url-link" href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer">URLを開く ↗</a></div>`;
     }
 
     function normalizeTags(raw) {
@@ -1474,13 +1535,14 @@
           <div class="detail-shop-top">
             <div>
               <h2 class="detail-shop-title">${escapeHtml(shop.name)}</h2>
-              ${shop.area ? `<div class="shop-area">${escapeHtml(shop.area)}</div>` : ""}
+              ${renderAddressHtml(shop.area)}
             </div>
             <div class="shop-score-box">
               <div class="shop-score">${avg !== null ? `${avg}点` : "—"}</div>
               <div class="shop-count">${sEntries.length}杯記録</div>
             </div>
           </div>
+          ${renderUrlHtml(shop.url)}
           ${sTags.length ? `<div class="tag-list">${sTags.map((t) => `<span class="tag-badge">${escapeHtml(t)}</span>`).join("")}</div>` : ""}
           ${shop.memo ? `<div class="shop-memo">${escapeHtml(shop.memo)}</div>` : ""}
           <div class="shop-actions">
@@ -1628,13 +1690,14 @@
                     <span>${escapeHtml(shop.name)}</span>
                     <span class="shop-name-arrow">›</span>
                   </button>
-                  ${shop.area ? `<div class="shop-area">${escapeHtml(shop.area)}</div>` : ""}
+                  ${renderAddressHtml(shop.area)}
                 </div>
                 <div class="shop-score-box">
                   <div class="shop-score">${avg !== null ? `${avg}点` : "—"}</div>
                   <div class="shop-count">${sEntries.length}杯記録</div>
                 </div>
               </div>
+              ${renderUrlHtml(shop.url)}
               ${tagHtml}
               ${shop.memo ? `<div class="shop-memo">${escapeHtml(shop.memo)}</div>` : ""}
               <div class="shop-actions">
@@ -1686,6 +1749,7 @@
       $("shopEditId").value = shop ? shop.id : "";
       $("shopName").value = shop ? shop.name || "" : "";
       $("shopArea").value = shop ? shop.area || "" : "";
+      $("shopUrl").value = shop ? shop.url || "" : "";
       currentShopTags = shop ? normalizeTags(shop.tags) : [];
       $("shopTagInput").value = "";
       renderShopTagEditor();
@@ -1708,6 +1772,7 @@
         id,
         name,
         area: $("shopArea").value.trim(),
+        url: $("shopUrl").value.trim(),
         tags: [...currentShopTags],
         memo: $("shopMemo").value.trim(),
         createdAt: existing?.createdAt || Date.now(),
@@ -1935,7 +2000,8 @@
         batch.set(doc(db, SHOPS_COL, s1), {
           id: s1,
           name: "中華そば 鎌倉亭",
-          area: "鎌倉駅",
+          area: "神奈川県鎌倉市小町",
+          url: "",
           tags: ["神奈川県", "鎌倉駅"],
           memo: "煮干しと鶏のWスープ。昼時は回転が速い。",
           createdAt: Date.now() - 20000,
@@ -1944,7 +2010,8 @@
         batch.set(doc(db, SHOPS_COL, s2), {
           id: s2,
           name: "麺処 大船軒",
-          area: "大船駅",
+          area: "神奈川県鎌倉市大船",
+          url: "",
           tags: ["神奈川県", "大船駅"],
           memo: "自家製中太麺。味玉トッピングが好相性。",
           createdAt: Date.now() - 10000,
