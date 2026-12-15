@@ -34,6 +34,11 @@
       -webkit-tap-highlight-color: transparent;
     }
 
+    html, body {
+      max-width: 100%;
+      overflow-x: clip;
+    }
+
     body {
       margin: 0;
       font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic UI", "Meiryo", sans-serif;
@@ -46,6 +51,8 @@
     button, input, select, textarea {
       font: inherit;
       color: inherit;
+      max-width: 100%;
+      min-width: 0;
     }
 
     button {
@@ -90,6 +97,23 @@
       place-items: center;
       font-size: 0.95rem;
       font-weight: 800;
+    }
+
+    .btn-back {
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff;
+      font-weight: 700;
+      padding: 7px 12px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+    }
+
+    .btn-back:hover {
+      background: rgba(255, 255, 255, 0.22);
     }
 
     .btn-primary {
@@ -217,7 +241,7 @@
       border: 1px solid var(--line);
       border-radius: 10px;
       background: var(--surface-2);
-      font-size: 0.95rem;
+      font-size: 16px;
       margin-bottom: 10px;
     }
 
@@ -236,7 +260,16 @@
       border: 1px solid var(--line);
       background: var(--surface);
       color: var(--ink);
-      font-size: 0.85rem;
+      font-size: 16px;
+    }
+
+    @media (min-width: 640px) {
+      .search-input {
+        font-size: 0.95rem;
+      }
+      .sort-select {
+        font-size: 0.85rem;
+      }
     }
 
     .empty-box {
@@ -288,7 +321,7 @@
 
     .shop-list {
       display: grid;
-      gap: 14px;
+      gap: 12px;
     }
 
     .shop-card {
@@ -297,6 +330,7 @@
       border-radius: var(--radius);
       padding: 16px;
       box-shadow: var(--shadow);
+      min-width: 0;
     }
 
     .shop-header {
@@ -304,18 +338,35 @@
       align-items: flex-start;
       justify-content: space-between;
       gap: 12px;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
     }
 
-    .shop-name {
-      font-size: 1.12rem;
-      font-weight: 700;
-      margin: 0 0 2px;
+    .shop-name-btn {
+      text-align: left;
+      padding: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 1.14rem;
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    .shop-name-btn:hover {
+      color: var(--accent);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .shop-name-arrow {
+      font-size: 0.9rem;
+      color: var(--muted);
     }
 
     .shop-area {
       font-size: 0.82rem;
       color: var(--muted);
+      margin-top: 2px;
     }
 
     .shop-score-box {
@@ -324,14 +375,14 @@
     }
 
     .shop-score {
-      font-size: 1.35rem;
+      font-size: 1.4rem;
       font-weight: 800;
       color: var(--accent);
       line-height: 1.1;
     }
 
     .shop-count {
-      font-size: 0.75rem;
+      font-size: 0.76rem;
       color: var(--muted);
     }
 
@@ -341,7 +392,7 @@
       background: var(--surface-2);
       padding: 8px 10px;
       border-radius: 8px;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
       white-space: pre-wrap;
     }
 
@@ -349,21 +400,51 @@
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
-      margin-bottom: 12px;
+    }
+
+    /* 店舗詳細（登録したラーメン一覧画面） */
+    .detail-shop-banner {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .detail-shop-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 8px;
+    }
+
+    .detail-shop-title {
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: 800;
+    }
+
+    .detail-heading {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin: 0 0 10px;
     }
 
     .entries {
-      border-top: 1px solid var(--line);
-      padding-top: 10px;
       display: grid;
       gap: 10px;
     }
 
     .entry-item {
-      background: var(--surface-2);
-      border: 1px solid #ede7df;
-      border-radius: 10px;
-      padding: 10px 12px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px 14px;
+      box-shadow: var(--shadow);
+      min-width: 0;
     }
 
     .entry-top {
@@ -374,31 +455,16 @@
       margin-bottom: 4px;
     }
 
-    .entry-title-wrap {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-
-    .latest-badge {
-      font-size: 0.7rem;
-      font-weight: 700;
-      background: #fef3c7;
-      color: #92400e;
-      padding: 2px 7px;
-      border-radius: 6px;
-    }
-
     .entry-title {
       font-weight: 700;
-      font-size: 0.96rem;
+      font-size: 1rem;
     }
 
     .entry-score {
       font-weight: 800;
       color: var(--accent);
-      font-size: 0.95rem;
+      font-size: 1rem;
+      flex-shrink: 0;
     }
 
     .entry-meta {
@@ -411,7 +477,7 @@
       display: flex;
       flex-wrap: wrap;
       gap: 6px 10px;
-      margin-bottom: 6px;
+      margin-bottom: 8px;
     }
 
     .rating-chip {
@@ -419,7 +485,7 @@
       align-items: center;
       gap: 5px;
       font-size: 0.8rem;
-      background: #ffffff;
+      background: var(--surface-2);
       border: 1px solid #e7e0d6;
       padding: 3px 8px;
       border-radius: 7px;
@@ -432,7 +498,6 @@
       font-variant-numeric: tabular-nums;
     }
 
-    /* 部分塗り対応の星メーター */
     .star-meter {
       position: relative;
       display: inline-block;
@@ -460,25 +525,26 @@
     }
 
     .star-meter.lg {
-      font-size: 1.48rem;
+      font-size: 1.42rem;
       cursor: pointer;
       touch-action: none;
       padding: 2px 0;
     }
 
     .entry-memo {
-      font-size: 0.85rem;
+      font-size: 0.86rem;
       color: #292524;
       white-space: pre-wrap;
-      margin-bottom: 6px;
+      margin-bottom: 8px;
+      overflow-wrap: anywhere;
     }
 
     .entry-photo {
       max-width: 100%;
-      max-height: 200px;
+      max-height: 220px;
       border-radius: 8px;
       display: block;
-      margin-bottom: 6px;
+      margin-bottom: 8px;
       object-fit: cover;
     }
 
@@ -488,23 +554,6 @@
       gap: 6px;
     }
 
-    .toggle-history-btn {
-      width: 100%;
-      text-align: center;
-      padding: 7px 10px;
-      border-radius: 8px;
-      border: 1px dashed var(--line);
-      background: #fcfaf7;
-      color: var(--muted);
-      font-size: 0.8rem;
-      font-weight: 600;
-    }
-
-    .toggle-history-btn:hover {
-      color: var(--ink);
-      background: var(--surface-2);
-    }
-
     /* Modal */
     .modal-backdrop {
       position: fixed;
@@ -512,15 +561,11 @@
       z-index: 50;
       background: rgba(0, 0, 0, 0.52);
       display: none;
-      align-items: flex-end;
+      align-items: center;
       justify-content: center;
       padding: 12px;
-    }
-
-    @media (min-width: 640px) {
-      .modal-backdrop {
-        align-items: center;
-      }
+      overflow-x: clip;
+      overflow-y: auto;
     }
 
     .modal-backdrop.open {
@@ -530,11 +575,13 @@
     .modal {
       width: 100%;
       max-width: 540px;
-      max-height: 90vh;
+      max-height: 88dvh;
+      overflow-x: clip;
       overflow-y: auto;
+      overscroll-behavior: contain;
       background: var(--surface);
       border-radius: 16px;
-      padding: 18px;
+      padding: 16px;
       box-shadow: 0 18px 40px rgba(0, 0, 0, 0.28);
     }
 
@@ -553,6 +600,7 @@
 
     .field {
       margin-bottom: 12px;
+      min-width: 0;
     }
 
     .field label {
@@ -572,7 +620,23 @@
       border: 1px solid var(--line);
       border-radius: 10px;
       background: var(--surface-2);
-      font-size: 0.92rem;
+      font-size: 16px;
+    }
+
+    @media (min-width: 640px) {
+      .field input[type="text"],
+      .field input[type="date"],
+      .field input[type="number"],
+      .field select,
+      .field textarea {
+        font-size: 0.92rem;
+      }
+    }
+
+    .field input[type="file"] {
+      width: 100%;
+      max-width: 100%;
+      font-size: 0.85rem;
     }
 
     .field textarea {
@@ -584,34 +648,40 @@
       display: flex;
       align-items: center;
       gap: 10px;
+      min-width: 0;
     }
 
     .score-row input[type="range"] {
       flex: 1;
+      min-width: 0;
+      touch-action: pan-y;
       accent-color: var(--accent);
     }
 
     .score-num-input {
-      width: 76px !important;
+      width: 72px !important;
+      flex-shrink: 0;
       text-align: center;
       font-weight: 700;
     }
 
-    /* Rating 0.0 - 5.0 Group */
     .rating-group {
       display: grid;
       gap: 10px;
       background: var(--surface-2);
       border: 1px solid var(--line);
       border-radius: 10px;
-      padding: 12px;
+      padding: 10px;
       margin-bottom: 12px;
+      min-width: 0;
     }
 
     .rating-group-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
       font-size: 0.82rem;
       font-weight: 700;
       color: var(--muted);
@@ -621,16 +691,19 @@
       background: #fff;
       border: 1px solid #ebe4db;
       border-radius: 9px;
-      padding: 9px 11px;
+      padding: 9px 10px;
       display: grid;
       gap: 7px;
+      min-width: 0;
     }
 
     .rating-row-top {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      flex-wrap: wrap;
+      gap: 6px;
+      min-width: 0;
     }
 
     .rating-label-fixed {
@@ -639,34 +712,44 @@
     }
 
     .rating-label-input {
-      flex: 1;
-      padding: 5px 8px !important;
-      font-size: 0.88rem !important;
+      flex: 1 1 140px;
+      padding: 6px 8px !important;
+      font-size: 16px !important;
       font-weight: 600;
       background: var(--surface-2) !important;
+    }
+
+    @media (min-width: 640px) {
+      .rating-label-input {
+        font-size: 0.88rem !important;
+      }
     }
 
     .rating-star-wrap {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       flex-shrink: 0;
     }
 
     .rating-row-controls {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
+      min-width: 0;
     }
 
     .rating-row-controls input[type="range"] {
       flex: 1;
+      min-width: 0;
+      touch-action: pan-y;
       accent-color: var(--gold);
     }
 
     .rating-val-input {
-      width: 68px !important;
-      padding: 5px 6px !important;
+      width: 66px !important;
+      flex-shrink: 0;
+      padding: 6px 6px !important;
       text-align: center;
       font-weight: 800;
       color: var(--gold-dark);
@@ -683,7 +766,7 @@
 
     .quick-chip {
       font-size: 0.76rem;
-      padding: 4px 9px;
+      padding: 5px 9px;
       border-radius: 999px;
       border: 1px solid var(--line);
       background: #fff;
@@ -717,6 +800,7 @@
       pointer-events: none;
       transition: opacity 0.2s, transform 0.2s;
       z-index: 80;
+      white-space: nowrap;
     }
 
     .toast.show {
@@ -727,19 +811,13 @@
 </head>
 <body>
   <header class="topbar">
-    <div class="topbar-inner">
-      <div class="brand">
-        <span class="brand-badge">麺</span>
-        <span>ラーメン帳</span>
-      </div>
-      <button type="button" class="btn-primary" id="openAddShopBtn">＋ 店を登録</button>
-    </div>
+    <div class="topbar-inner" id="topbarInner"></div>
   </header>
 
   <main class="container">
     <section class="stats-card">
       <div>
-        <div class="stats-label">マイラーメン記録</div>
+        <div class="stats-label" id="statsLabel">マイラーメン記録</div>
         <div class="stats-nums">
           <div><span class="stat-num" id="totalShops">0</span><span class="stat-unit">店舗</span></div>
           <div><span class="stat-num" id="totalEntries">0</span><span class="stat-unit">杯</span></div>
@@ -748,23 +826,27 @@
       <span class="sync-pill syncing" id="syncStatus">Firestore接続中...</span>
     </section>
 
-    <section class="toolbar">
-      <input type="search" class="search-input" id="searchInput" placeholder="店名・場所・ラーメン名で検索..." />
-      <div class="toolbar-meta">
-        <span id="filteredCount">全 0 店舗</span>
-        <div>
-          <label for="sortSelect">並び替え: </label>
-          <select id="sortSelect" class="sort-select">
-            <option value="scoreDesc">総合評価が高い順</option>
-            <option value="recentDesc">最近食べた順</option>
-            <option value="countDesc">訪問回数が多い順</option>
-            <option value="nameAsc">店名順</option>
-          </select>
+    <div id="listView">
+      <section class="toolbar">
+        <input type="search" class="search-input" id="searchInput" placeholder="店名・場所・ラーメン名で検索..." />
+        <div class="toolbar-meta">
+          <span id="filteredCount">全 0 店舗</span>
+          <div>
+            <label for="sortSelect">並び替え: </label>
+            <select id="sortSelect" class="sort-select">
+              <option value="scoreDesc">総合評価が高い順</option>
+              <option value="recentDesc">最近食べた順</option>
+              <option value="countDesc">訪問回数が多い順</option>
+              <option value="nameAsc">店名順</option>
+            </select>
+          </div>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <section id="contentArea"></section>
+      <section id="contentArea"></section>
+    </div>
+
+    <div id="detailView" style="display:none;"></div>
   </main>
 
   <!-- Shop Modal -->
@@ -901,7 +983,7 @@
 
     let shops = [];
     let entries = [];
-    let expandedShops = new Set();
+    let selectedShopId = null;
     let currentPhotoData = "";
     let currentRatings = [];
 
@@ -1033,7 +1115,6 @@
         });
       });
 
-      // 星ゲージのタップ・ドラッグで 0.0〜5.0 を指定
       wrap.querySelectorAll("[data-r-stars]").forEach((starBox) => {
         const i = Number(starBox.dataset.rStars);
         const updateFromPointer = (clientX) => {
@@ -1145,39 +1226,154 @@
       return list.length ? list[0].date || "" : "";
     }
 
-    function renderEntryCard(en, isLatest) {
-      const rList = normalizeEntryRatings(en).filter((r) => r.label.trim() !== "");
-      const ratingChips = rList
-        .map(
-          (r) =>
-            `<span class="rating-chip">${escapeHtml(r.label)} ${renderStarMeterHtml(r.value, "sm")} <strong>${formatRating(r.value)}</strong></span>`
-        )
-        .join("");
+    function openShopDetail(shopId) {
+      if (!shops.some((s) => s.id === shopId)) return;
+      selectedShopId = shopId;
+      window.scrollTo({ top: 0, behavior: "instant" });
+      render();
+    }
 
-      return `
-        <div class="entry-item">
-          <div class="entry-top">
-            <div class="entry-title-wrap">
-              ${isLatest ? `<span class="latest-badge">最新</span>` : ""}
-              <span class="entry-title">${escapeHtml(en.ramenName)}</span>
+    function backToShopList() {
+      selectedShopId = null;
+      window.scrollTo({ top: 0, behavior: "instant" });
+      render();
+    }
+
+    function renderTopbar(activeShop) {
+      const topbar = $("topbarInner");
+      if (activeShop) {
+        topbar.innerHTML = `
+          <div style="display:flex; align-items:center; gap:8px; min-width:0;">
+            <button type="button" class="btn-back" id="backToListBtn">← 店一覧</button>
+            <span style="font-weight:700; font-size:0.98rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(activeShop.name)}</span>
+          </div>
+          <button type="button" class="btn-primary" id="detailAddEntryBtn">＋ ラーメンを記録</button>
+        `;
+        $("backToListBtn").addEventListener("click", backToShopList);
+        $("detailAddEntryBtn").addEventListener("click", () => openEntryModal(activeShop.id, null));
+      } else {
+        topbar.innerHTML = `
+          <div class="brand">
+            <span class="brand-badge">麺</span>
+            <span>ラーメン帳</span>
+          </div>
+          <button type="button" class="btn-primary" id="openAddShopBtn">＋ 店を登録</button>
+        `;
+        $("openAddShopBtn").addEventListener("click", () => openShopModal());
+      }
+    }
+
+    function renderDetailView(shop) {
+      const sEntries = getShopEntries(shop.id);
+      const avg = getShopAvgScore(shop.id);
+
+      const entriesHtml = sEntries.length
+        ? sEntries
+            .map((en) => {
+              const rList = normalizeEntryRatings(en).filter((r) => r.label.trim() !== "");
+              const ratingChips = rList
+                .map(
+                  (r) =>
+                    `<span class="rating-chip">${escapeHtml(r.label)} ${renderStarMeterHtml(r.value, "sm")} <strong>${formatRating(r.value)}</strong></span>`
+                )
+                .join("");
+
+              return `
+                <article class="entry-item">
+                  <div class="entry-top">
+                    <span class="entry-title">${escapeHtml(en.ramenName)}</span>
+                    <span class="entry-score">${escapeHtml(en.score)}点</span>
+                  </div>
+                  <div class="entry-meta">${escapeHtml(en.date || "")}</div>
+                  <div class="entry-ratings">${ratingChips}</div>
+                  ${en.photo ? `<img src="${en.photo}" class="entry-photo" alt="${escapeHtml(en.ramenName)}" />` : ""}
+                  ${en.memo ? `<div class="entry-memo">${escapeHtml(en.memo)}</div>` : ""}
+                  <div class="entry-foot">
+                    <button type="button" class="btn-ghost" data-edit-entry="${en.id}">編集</button>
+                    <button type="button" class="btn-ghost" data-del-entry="${en.id}">削除</button>
+                  </div>
+                </article>
+              `;
+            })
+            .join("")
+        : `
+          <div class="empty-box">
+            <div class="empty-title">まだラーメンが記録されていません</div>
+            <div class="empty-desc">「＋ ラーメンを記録」から食べた一杯を記録しましょう。</div>
+            <div class="empty-actions">
+              <button type="button" class="btn-danger-solid" id="emptyAddEntryBtn">＋ ラーメンを記録</button>
             </div>
-            <span class="entry-score">${escapeHtml(en.score)}点</span>
           </div>
-          <div class="entry-meta">${escapeHtml(en.date || "")}</div>
-          <div class="entry-ratings">${ratingChips}</div>
-          ${en.photo ? `<img src="${en.photo}" class="entry-photo" alt="${escapeHtml(en.ramenName)}" />` : ""}
-          ${en.memo ? `<div class="entry-memo">${escapeHtml(en.memo)}</div>` : ""}
-          <div class="entry-foot">
-            <button type="button" class="btn-ghost" data-edit-entry="${en.id}">編集</button>
-            <button type="button" class="btn-ghost" data-del-entry="${en.id}">削除</button>
+        `;
+
+      $("detailView").innerHTML = `
+        <section class="detail-shop-banner">
+          <div class="detail-shop-top">
+            <div>
+              <h2 class="detail-shop-title">${escapeHtml(shop.name)}</h2>
+              ${shop.area ? `<div class="shop-area">${escapeHtml(shop.area)}</div>` : ""}
+            </div>
+            <div class="shop-score-box">
+              <div class="shop-score">${avg !== null ? `${avg}点` : "—"}</div>
+              <div class="shop-count">${sEntries.length}杯記録</div>
+            </div>
           </div>
-        </div>
+          ${shop.memo ? `<div class="shop-memo">${escapeHtml(shop.memo)}</div>` : ""}
+          <div class="shop-actions">
+            <button type="button" class="btn-primary" id="bannerAddEntryBtn">＋ ラーメンを記録</button>
+            <button type="button" class="btn-ghost" id="bannerEditShopBtn">店を編集</button>
+            <button type="button" class="btn-ghost" id="bannerDelShopBtn">店を削除</button>
+          </div>
+        </section>
+
+        <h3 class="detail-heading">登録したラーメン一覧（${sEntries.length}杯）</h3>
+        <section class="entries">${entriesHtml}</section>
       `;
+
+      $("bannerAddEntryBtn").addEventListener("click", () => openEntryModal(shop.id, null));
+      $("bannerEditShopBtn").addEventListener("click", () => openShopModal(shop));
+      $("bannerDelShopBtn").addEventListener("click", () => deleteShop(shop.id));
+      const emptyBtn = $("emptyAddEntryBtn");
+      if (emptyBtn) emptyBtn.addEventListener("click", () => openEntryModal(shop.id, null));
+
+      $("detailView").querySelectorAll("[data-edit-entry]").forEach((btn) => {
+        const en = entries.find((e) => e.id === btn.dataset.editEntry);
+        if (en) btn.addEventListener("click", () => openEntryModal(en.shopId, en));
+      });
+      $("detailView").querySelectorAll("[data-del-entry]").forEach((btn) =>
+        btn.addEventListener("click", () => deleteEntry(btn.dataset.delEntry))
+      );
     }
 
     function render() {
+      const activeShop = selectedShopId ? shops.find((s) => s.id === selectedShopId) : null;
+      if (selectedShopId && !activeShop) {
+        selectedShopId = null;
+      }
+
+      renderTopbar(activeShop);
+
+      if (activeShop) {
+        const sEntries = getShopEntries(activeShop.id);
+        const avg = getShopAvgScore(activeShop.id);
+        $("statsLabel").textContent = activeShop.name;
+        $("totalShops").textContent = avg !== null ? `${avg}` : "—";
+        $("totalShops").nextElementSibling.textContent = "平均点";
+        $("totalEntries").textContent = String(sEntries.length);
+
+        $("listView").style.display = "none";
+        $("detailView").style.display = "block";
+        renderDetailView(activeShop);
+        return;
+      }
+
+      $("statsLabel").textContent = "マイラーメン記録";
       $("totalShops").textContent = String(shops.length);
+      $("totalShops").nextElementSibling.textContent = "店舗";
       $("totalEntries").textContent = String(entries.length);
+
+      $("listView").style.display = "block";
+      $("detailView").style.display = "none";
 
       const q = ($("searchInput").value || "").trim().toLowerCase();
       const sortMode = $("sortSelect").value;
@@ -1227,7 +1423,7 @@
           <div class="empty-box">
             <div class="empty-icon">麺</div>
             <div class="empty-title">まだラーメン屋が登録されていません</div>
-            <div class="empty-desc">行ったお店を登録して、0〜100点の総合評価や麺・スープ・トッピングの評価を記録しましょう。</div>
+            <div class="empty-desc">行ったお店を登録して、店舗ごとの評価やラーメン記録を管理しましょう。</div>
             <div class="empty-actions">
               <button type="button" class="btn-danger-solid" id="emptyAddShopBtn">＋ 最初のラーメン屋を登録</button>
               <button type="button" class="btn-secondary" id="sampleDataBtn">サンプルデータを試す</button>
@@ -1253,28 +1449,15 @@
         .map((shop) => {
           const sEntries = getShopEntries(shop.id);
           const avg = getShopAvgScore(shop.id);
-          const isExpanded = expandedShops.has(shop.id);
-          const visibleEntries = isExpanded ? sEntries : sEntries.slice(0, 1);
-          const hiddenCount = sEntries.length - 1;
-
-          const entryHtml = sEntries.length
-            ? `<div class="entries">
-                ${visibleEntries.map((en, idx) => renderEntryCard(en, idx === 0)).join("")}
-                ${
-                  hiddenCount > 0
-                    ? `<button type="button" class="toggle-history-btn" data-toggle-history="${shop.id}">
-                        ${isExpanded ? "▲ 過去の記録を閉じる（最新のみ表示）" : `▼ 過去の記録を見る（残り ${hiddenCount} 件）`}
-                      </button>`
-                    : ""
-                }
-              </div>`
-            : "";
 
           return `
             <article class="shop-card">
               <div class="shop-header">
                 <div>
-                  <h2 class="shop-name">${escapeHtml(shop.name)}</h2>
+                  <button type="button" class="shop-name-btn" data-open-shop="${shop.id}">
+                    <span>${escapeHtml(shop.name)}</span>
+                    <span class="shop-name-arrow">›</span>
+                  </button>
                   ${shop.area ? `<div class="shop-area">${escapeHtml(shop.area)}</div>` : ""}
                 </div>
                 <div class="shop-score-box">
@@ -1284,16 +1467,19 @@
               </div>
               ${shop.memo ? `<div class="shop-memo">${escapeHtml(shop.memo)}</div>` : ""}
               <div class="shop-actions">
-                <button type="button" class="btn-primary" data-add-entry="${shop.id}">＋ ラーメンを記録</button>
-                <button type="button" class="btn-ghost" data-edit-shop="${shop.id}">店を編集</button>
+                <button type="button" class="btn-secondary" data-open-shop="${shop.id}">ラーメン一覧（${sEntries.length}）</button>
+                <button type="button" class="btn-primary" data-add-entry="${shop.id}">＋ 記録</button>
+                <button type="button" class="btn-ghost" data-edit-shop="${shop.id}">編集</button>
                 <button type="button" class="btn-ghost" data-del-shop="${shop.id}">削除</button>
               </div>
-              ${entryHtml}
             </article>
           `;
         })
         .join("")}</div>`;
 
+      area.querySelectorAll("[data-open-shop]").forEach((btn) =>
+        btn.addEventListener("click", () => openShopDetail(btn.dataset.openShop))
+      );
       area.querySelectorAll("[data-add-entry]").forEach((btn) =>
         btn.addEventListener("click", () => openEntryModal(btn.dataset.addEntry, null))
       );
@@ -1303,24 +1489,6 @@
       });
       area.querySelectorAll("[data-del-shop]").forEach((btn) =>
         btn.addEventListener("click", () => deleteShop(btn.dataset.delShop))
-      );
-      area.querySelectorAll("[data-edit-entry]").forEach((btn) => {
-        const en = entries.find((e) => e.id === btn.dataset.editEntry);
-        if (en) openEntryModal(en.shopId, en);
-      });
-      area.querySelectorAll("[data-del-entry]").forEach((btn) =>
-        btn.addEventListener("click", () => deleteEntry(btn.dataset.delEntry))
-      );
-      area.querySelectorAll("[data-toggle-history]").forEach((btn) =>
-        btn.addEventListener("click", () => {
-          const sid = btn.dataset.toggleHistory;
-          if (expandedShops.has(sid)) {
-            expandedShops.delete(sid);
-          } else {
-            expandedShops.add(sid);
-          }
-          render();
-        })
       );
     }
 
@@ -1349,10 +1517,7 @@
       $("shopArea").value = shop ? shop.area || "" : "";
       $("shopMemo").value = shop ? shop.memo || "" : "";
       openModal("shopModal");
-      setTimeout(() => $("shopName").focus(), 50);
     }
-
-    $("openAddShopBtn").addEventListener("click", () => openShopModal());
 
     $("shopForm").addEventListener("submit", async (e) => {
       e.preventDefault();
@@ -1387,6 +1552,10 @@
       const shop = shops.find((s) => s.id === shopId);
       if (!shop) return;
       if (!confirm(`「${shop.name}」と紐づく記録を削除しますか？`)) return;
+
+      if (selectedShopId === shopId) {
+        selectedShopId = null;
+      }
 
       setSyncState("同期中...", true);
       try {
