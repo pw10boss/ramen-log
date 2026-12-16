@@ -580,25 +580,6 @@
       font-weight: 800;
     }
 
-    .side-heart-badge {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      padding: 1px 7px;
-      border-radius: 999px;
-      background: var(--heart-bg);
-      border: 1px solid var(--heart-border);
-      color: var(--heart);
-      font-size: 0.8rem;
-      font-weight: 800;
-      line-height: 1.3;
-      cursor: pointer;
-    }
-
-    .side-heart-badge:hover {
-      background: #ffe4e6;
-    }
-
     .side-good-badge {
       display: inline-flex;
       align-items: center;
@@ -2176,6 +2157,7 @@
       doc,
       setDoc,
       deleteDoc,
+      deleteField,
       onSnapshot,
       writeBatch
     } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
@@ -2193,7 +2175,7 @@
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
 
-    const APP_VERSION = "v1.5.8";
+    const APP_VERSION = "v1.5.9";
     const MASTER_NAME = "ADMIN";
     const LEGACY_MASTER_NAME = "ASDF";
     const DEFAULT_MASTER_PASSWORD = "0000";
@@ -2432,8 +2414,9 @@
         delete nextFavoritesByUser[currentUser];
       }
 
-      // 楽観的更新で即時反映
+      // 旧仕様の heart フィールドを消去し、現在の状態に同期
       shop.favoritesByUser = nextFavoritesByUser;
+      delete shop.heart;
       render();
       setSyncState("同期中...", true);
 
@@ -2442,6 +2425,7 @@
           doc(db, SHOPS_COL, shopId),
           {
             favoritesByUser: nextFavoritesByUser,
+            heart: deleteField(),
             updatedAt: Date.now()
           },
           { merge: true }
@@ -2584,6 +2568,7 @@
 
         pendingSwitchUserName = "";
         pendingSwitchPasswordError = "";
+        ramenUserFilter = "";
         setActiveUserName(targetUser.name);
         renderAccountListModal();
         renderPasswordVerifyBox();
@@ -2708,6 +2693,7 @@
 
       pendingSwitchUserName = "";
       pendingSwitchPasswordError = "";
+      ramenUserFilter = "";
       setActiveUserName(name);
       closeModal("accountModal");
       setSyncState("同期中...", true);
@@ -3757,12 +3743,8 @@
       const shopMap = new Map(shops.map((s) => [s.id, s]));
       const areaCounts = new Map();
       const catCounts = new Map();
-      let heartShopCount = 0;
 
       for (const s of shops) {
-        if (isShopHeart(s, activeUserName)) {
-          heartShopCount += 1;
-        }
         for (const t of getShopAreaTags(s)) {
           areaCounts.set(t, (areaCounts.get(t) || 0) + 1);
         }
@@ -3783,7 +3765,6 @@
         });
 
       return {
-        heartShopCount,
         areas: sortDesc(areaCounts),
         categories: sortDesc(catCounts)
       };
@@ -3980,13 +3961,11 @@
       if (rankMode === "tag") {
         const tagSel = $("rankTagSelect");
         const prevVal = tagSel.value;
-        const { heartShopCount, areas, categories } = getGroupedTagsForRanking();
+        const { areas, categories } = getGroupedTagsForRanking();
 
-        const validValues = new Set(["__ALL__", `heart:${HEART_TAG}`]);
+        const validValues = new Set(["__ALL__"]);
         areas.forEach(([t]) => validValues.add(`area:${t}`));
         categories.forEach(([t]) => validValues.add(`cat:${t}`));
-
-        const heartOpt = `<option value="heart:${HEART_TAG}">♥ お気に入り (${heartShopCount})</option>`;
 
         const areaGroupHtml = areas.length
           ? `<optgroup label="エリア別">${areas
@@ -4002,7 +3981,6 @@
 
         tagSel.innerHTML =
           `<option value="__ALL__">すべてのタグ</option>` +
-          heartOpt +
           areaGroupHtml +
           catGroupHtml;
 
@@ -4017,9 +3995,6 @@
         const matchedShops = shops
           .filter((s) => {
             if (chosen === "__ALL__") return true;
-            if (chosen.startsWith("heart:")) {
-              return isShopHeart(s, activeUserName);
-            }
             if (chosen.startsWith("area:")) {
               const targetTag = chosen.slice(5).toLowerCase();
               return getShopAreaTags(s).some((t) => t.toLowerCase() === targetTag);
@@ -4034,8 +4009,7 @@
             shop: s,
             avg: getShopAvgScore(s.id),
             count: getShopEntries(s.id).length,
-            latestDate: getShopLatestDate(s.id),
-            hasHeart: isShopHeart(s, activeUserName)
+            latestDate: getShopLatestDate(s.id)
           }))
           .filter((item) => item.avg !== null)
           .sort((a, b) => {
@@ -4062,7 +4036,7 @@
             renderLaunchpadCardHtml({
               rank: idx + 1,
               photo: item.shop.photo || "",
-              title: `${item.shop.name}${item.hasHeart ? " ♥" : ""}`,
+              title: item.shop.name,
               subText: item.shop.area || `${item.count}杯記録`,
               scoreText: `${item.avg}点`,
               isStar: false,
@@ -4076,7 +4050,7 @@
               .map((item, idx) =>
                 renderListRankCardHtml({
                   rank: idx + 4,
-                  title: `${item.shop.name}${item.hasHeart ? " ♥" : ""}`,
+                  title: item.shop.name,
                   subHtml: `
                     ${item.shop.area ? `<span>${escapeHtml(item.shop.area)}</span>` : ""}
                     <span>${item.count}杯記録</span>
