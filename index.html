@@ -105,6 +105,21 @@
       font-weight: 800;
     }
 
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .version-tag {
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: #a8a29e;
+      letter-spacing: 0.02em;
+      user-select: none;
+    }
+
     .btn-back {
       background: rgba(255, 255, 255, 0.14);
       color: #fff;
@@ -1488,7 +1503,7 @@
     <div class="bottom-nav-inner">
       <button type="button" class="bottom-tab active" id="tabShops">
         <span class="bottom-tab-icon">🏠</span>
-        <span>店一覧</span>
+        <span>店舗一覧</span>
       </button>
       <button type="button" class="bottom-tab" id="tabRamens">
         <span class="bottom-tab-icon">🍜</span>
@@ -1676,6 +1691,7 @@
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
 
+    const APP_VERSION = "v1.4.0";
     const SHOPS_COL = "ramen_shops";
     const ENTRIES_COL = "ramen_entries";
     const HEART_TAG = "♡";
@@ -1851,7 +1867,7 @@
       };
     }
 
-    // 店一覧：♡ お気に入りのみ
+    // 店舗一覧：♡ お気に入りのみ
     function renderShopQuickFilterStrip(stripEl, currentQuery) {
       const qTrim = String(currentQuery ?? "").trim();
       const heartActive = isHeartQuery(qTrim);
@@ -2457,10 +2473,13 @@
       if (activeShop) {
         topbar.innerHTML = `
           <div style="display:flex; align-items:center; gap:8px; min-width:0;">
-            <button type="button" class="btn-back" id="backToListBtn">← 店一覧</button>
+            <button type="button" class="btn-back" id="backToListBtn">← 店舗一覧</button>
             <span style="font-weight:700; font-size:0.98rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(activeShop.name)}</span>
           </div>
-          <button type="button" class="btn-primary" id="detailAddEntryBtn">＋ ラーメンを記録</button>
+          <div class="topbar-right">
+            <span class="version-tag">${escapeHtml(APP_VERSION)}</span>
+            <button type="button" class="btn-primary" id="detailAddEntryBtn">＋ ラーメンを記録</button>
+          </div>
         `;
         $("backToListBtn").addEventListener("click", backToShopList);
         $("detailAddEntryBtn").addEventListener("click", () => openEntryModal(activeShop.id, null));
@@ -2470,7 +2489,10 @@
             <span class="brand-badge">麺</span>
             <span>ラーメン帳</span>
           </div>
-          <button type="button" class="btn-primary" id="openAddShopBtn">＋ 店を登録</button>
+          <div class="topbar-right">
+            <span class="version-tag">${escapeHtml(APP_VERSION)}</span>
+            <button type="button" class="btn-primary" id="openAddShopBtn">＋ 店を登録</button>
+          </div>
         `;
         $("openAddShopBtn").addEventListener("click", () => openShopModal());
       }
@@ -2654,9 +2676,9 @@
           <div class="empty-box">
             <div class="empty-icon">麺</div>
             <div class="empty-title">まだラーメンが記録されていません</div>
-            <div class="empty-desc">「店一覧」からお店を選んで食べたラーメンを記録しましょう。</div>
+            <div class="empty-desc">「店舗一覧」からお店を選んで食べたラーメンを記録しましょう。</div>
             <div class="empty-actions">
-              <button type="button" class="btn-danger-solid" id="goShopsFromRamenBtn">店一覧へ移動</button>
+              <button type="button" class="btn-danger-solid" id="goShopsFromRamenBtn">店舗一覧へ移動</button>
             </div>
           </div>
         `;
