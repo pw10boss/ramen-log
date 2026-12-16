@@ -2026,7 +2026,7 @@
         </div>
 
         <div class="field">
-          <label>お気に入り（♥）</label>
+          <label>お気に入り（♥・現在のアカウント専用）</label>
           <button type="button" class="heart-toggle-btn" id="shopHeartBtn" aria-pressed="false">
             <span id="shopHeartIcon">♥</span>
             <span id="shopHeartText">お気に入りに追加</span>
@@ -2091,7 +2091,7 @@
         </div>
 
         <div class="field">
-          <label>GOOD（👍）</label>
+          <label>GOOD（👍・現在のアカウント専用）</label>
           <button type="button" class="good-toggle-btn" id="entryGoodBtn" aria-pressed="false">
             <span>👍</span>
             <span id="entryGoodText">GOODを追加</span>
@@ -2191,7 +2191,7 @@
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
 
-    const APP_VERSION = "v1.5.6";
+    const APP_VERSION = "v1.5.7";
     const MASTER_NAME = "ADMIN";
     const LEGACY_MASTER_NAME = "ASDF";
     const DEFAULT_MASTER_PASSWORD = "0000";
@@ -2373,6 +2373,50 @@
     function canDeleteItem(item) {
       if (!item) return false;
       return isOwnItem(item) || isCurrentUserMaster();
+    }
+
+    function normalizeUserFlagMap(rawMap) {
+      const out = {};
+      if (!rawMap || typeof rawMap !== "object") return out;
+      for (const [k, v] of Object.entries(rawMap)) {
+        const cleanUser = normalizeAccountName(k);
+        if (cleanUser && Boolean(v)) {
+          out[cleanUser] = true;
+        }
+      }
+      return out;
+    }
+
+    function getShopFavoritesMap(shop) {
+      const map = normalizeUserFlagMap(shop?.favoritesByUser);
+      // 旧仕様（ドキュメント直下の heart: true）が未移行の場合のみ作成者へフォールバック
+      if (Object.keys(map).length === 0 && Boolean(shop?.heart)) {
+        map[getOwnerName(shop)] = true;
+      }
+      return map;
+    }
+
+    function getEntryGoodsMap(entry) {
+      const map = normalizeUserFlagMap(entry?.goodsByUser);
+      // 旧仕様（ドキュメント直下の good: true）が未移行の場合のみ作成者へフォールバック
+      if (Object.keys(map).length === 0 && Boolean(entry?.good)) {
+        map[getOwnerName(entry)] = true;
+      }
+      return map;
+    }
+
+    function isShopHeart(shop, userName = activeUserName) {
+      if (!shop) return false;
+      const cleanUser = normalizeAccountName(userName);
+      const favMap = getShopFavoritesMap(shop);
+      return Boolean(favMap[cleanUser]);
+    }
+
+    function isEntryGood(entry, userName = activeUserName) {
+      if (!entry) return false;
+      const cleanUser = normalizeAccountName(userName);
+      const goodMap = getEntryGoodsMap(entry);
+      return Boolean(goodMap[cleanUser]);
     }
 
     function renderAvatarHtml(userInfo, sizeClass = "user-avatar-xs") {
@@ -2725,18 +2769,6 @@
       return isHeartQuery(tag) || isGoodQuery(tag);
     }
 
-    function isShopHeart(shop) {
-      if (!shop) return false;
-      if (Boolean(shop.heart)) return true;
-      return normalizeTags(shop.tags).some((t) => isHeartQuery(t));
-    }
-
-    function isEntryGood(entry) {
-      if (!entry) return false;
-      if (Boolean(entry.good)) return true;
-      return normalizeTags(entry.tags).some((t) => isGoodQuery(t));
-    }
-
     function getShopAreaTags(shop) {
       return normalizeTags(shop?.tags).filter((t) => !isSpecialBadgeTag(t));
     }
@@ -2906,8 +2938,8 @@
           } else {
             inputEl.value = tag;
             render();
-            if (isHeartQuery(tag)) showToast("お気に入り（♥）で絞り込みました");
-            else if (isGoodQuery(tag)) showToast("GOOD（👍）で絞り込みました");
+            if (isHeartQuery(tag)) showToast(`${activeUserName} のお気に入り（♥）で絞り込みました`);
+            else if (isGoodQuery(tag)) showToast(`${activeUserName} のGOOD（👍）で絞り込みました`);
             else showToast(`「${tag}」で絞り込みました`);
           }
         });
@@ -2923,7 +2955,7 @@
         $("ramenSearchInput").value = GOOD_TAG;
         window.scrollTo({ top: 0, behavior: "instant" });
         render();
-        showToast("GOOD（👍）で絞り込みました");
+        showToast(`${activeUserName} のGOOD（👍）で絞り込みました`);
         return;
       }
       if (isHeartQuery(val)) {
@@ -2932,7 +2964,7 @@
         $("searchInput").value = HEART_TAG;
         window.scrollTo({ top: 0, behavior: "instant" });
         render();
-        showToast("お気に入り（♥）で絞り込みました");
+        showToast(`${activeUserName} のお気に入り（♥）で絞り込みました`);
         return;
       }
       if (activeTab === "ramens" && !selectedShopId) {
@@ -3031,7 +3063,9 @@
       btn.classList.toggle("active", currentShopHeart);
       btn.setAttribute("aria-pressed", String(currentShopHeart));
       $("shopHeartIcon").textContent = "♥";
-      $("shopHeartText").textContent = currentShopHeart ? "お気に入り登録済み（♥）" : "お気に入りに追加";
+      $("shopHeartText").textContent = currentShopHeart
+        ? `${activeUserName} のお気に入り登録済み（♥）`
+        : `${activeUserName} のお気に入りに追加`;
     }
 
     $("shopHeartBtn").addEventListener("click", () => {
@@ -3074,7 +3108,9 @@
       const btn = $("entryGoodBtn");
       btn.classList.toggle("active", currentEntryGood);
       btn.setAttribute("aria-pressed", String(currentEntryGood));
-      $("entryGoodText").textContent = currentEntryGood ? "GOOD登録済み（👍）" : "GOODを追加";
+      $("entryGoodText").textContent = currentEntryGood
+        ? `${activeUserName} のGOOD登録済み（👍）`
+        : `${activeUserName} のGOODを追加`;
     }
 
     $("entryGoodBtn").addEventListener("click", () => {
@@ -3448,7 +3484,7 @@
         showShopName && shop
           ? `<button type="button" class="entry-shop-link" data-jump-shop="${escapeHtml(shop.id)}">${escapeHtml(shop.name)}</button>`
           : "";
-      const hasGood = isEntryGood(en);
+      const hasGood = isEntryGood(en, activeUserName);
 
       const allowEdit = canEditInfo(en);
       const allowDel = canDeleteItem(en);
@@ -3465,7 +3501,7 @@
           <div class="entry-top">
             <div class="entry-title-group">
               <span class="entry-title">${escapeHtml(en.ramenName)}</span>
-              ${hasGood ? `<button type="button" class="side-good-badge" data-search-tag="${GOOD_TAG}" title="GOOD（👍）で絞り込む">👍</button>` : ""}
+              ${hasGood ? `<button type="button" class="side-good-badge" data-search-tag="${GOOD_TAG}" title="${escapeHtml(activeUserName)} のGOOD（👍）で絞り込む">👍</button>` : ""}
             </div>
             <span class="entry-score">${escapeHtml(en.score)}点</span>
           </div>
@@ -3505,7 +3541,7 @@
       const sEntries = getShopEntries(shop.id);
       const avg = getShopAvgScore(shop.id);
       const sAreaTags = getShopAreaTags(shop);
-      const hasHeart = isShopHeart(shop);
+      const hasHeart = isShopHeart(shop, activeUserName);
       const allowEdit = canEditInfo(shop);
       const allowDel = canDeleteItem(shop);
 
@@ -3528,7 +3564,7 @@
               <div class="shop-three-lines">
                 <div class="shop-title-row">
                   <h2 class="detail-shop-title">${escapeHtml(shop.name)}</h2>
-                  ${hasHeart ? `<button type="button" class="side-heart-badge" data-search-tag="${HEART_TAG}" title="お気に入り（♥）で絞り込む">♥</button>` : ""}
+                  ${hasHeart ? `<button type="button" class="side-heart-badge" data-search-tag="${HEART_TAG}" title="${escapeHtml(activeUserName)} のお気に入り（♥）で絞り込む">♥</button>` : ""}
                   ${renderExtLinkIconHtml(shop.url)}
                 </div>
                 ${renderAddressHtml(shop.area)}
@@ -3600,10 +3636,10 @@
         if (!q) return true;
         const shop = shopMap.get(en.shopId);
         if (isGoodQuery(q)) {
-          return isEntryGood(en);
+          return isEntryGood(en, activeUserName);
         }
         if (isHeartQuery(q)) {
-          return isShopHeart(shop);
+          return isShopHeart(shop, activeUserName);
         }
         return (
           (en.ramenName || "").toLowerCase().includes(q) ||
@@ -3684,7 +3720,7 @@
       let heartShopCount = 0;
 
       for (const s of shops) {
-        if (isShopHeart(s)) {
+        if (isShopHeart(s, activeUserName)) {
           heartShopCount += 1;
         }
         for (const t of getShopAreaTags(s)) {
@@ -3942,7 +3978,7 @@
           .filter((s) => {
             if (chosen === "__ALL__") return true;
             if (chosen.startsWith("heart:")) {
-              return isShopHeart(s);
+              return isShopHeart(s, activeUserName);
             }
             if (chosen.startsWith("area:")) {
               const targetTag = chosen.slice(5).toLowerCase();
@@ -3959,7 +3995,7 @@
             avg: getShopAvgScore(s.id),
             count: getShopEntries(s.id).length,
             latestDate: getShopLatestDate(s.id),
-            hasHeart: isShopHeart(s)
+            hasHeart: isShopHeart(s, activeUserName)
           }))
           .filter((item) => item.avg !== null)
           .sort((a, b) => {
@@ -4171,10 +4207,10 @@
       let filtered = shops.filter((shop) => {
         if (!q) return true;
         if (isHeartQuery(q)) {
-          return isShopHeart(shop);
+          return isShopHeart(shop, activeUserName);
         }
         if (isGoodQuery(q)) {
-          return entries.some((e) => e.shopId === shop.id && isEntryGood(e));
+          return entries.some((e) => e.shopId === shop.id && isEntryGood(e, activeUserName));
         }
         const shopMatch =
           (shop.name || "").toLowerCase().includes(q) ||
@@ -4253,7 +4289,7 @@
           const avg = getShopAvgScore(shop.id);
           const areaTags = getShopAreaTags(shop);
           const catTags = getShopRamenCategoryTags(shop.id);
-          const hasHeart = isShopHeart(shop);
+          const hasHeart = isShopHeart(shop, activeUserName);
           const allowEdit = canEditInfo(shop);
           const allowDel = canDeleteItem(shop);
 
@@ -4267,7 +4303,7 @@
                         <span>${escapeHtml(shop.name)}</span>
                         <span class="shop-name-arrow">›</span>
                       </button>
-                      ${hasHeart ? `<button type="button" class="side-heart-badge" data-search-tag="${HEART_TAG}" title="お気に入り（♥）で絞り込む">♥</button>` : ""}
+                      ${hasHeart ? `<button type="button" class="side-heart-badge" data-search-tag="${HEART_TAG}" title="${escapeHtml(activeUserName)} のお気に入り（♥）で絞り込む">♥</button>` : ""}
                       ${renderExtLinkIconHtml(shop.url)}
                     </div>
                     ${renderAddressHtml(shop.area)}
@@ -4361,7 +4397,7 @@
       $("shopEditId").value = shop ? shop.id : "";
       $("shopName").value = shop ? shop.name || "" : "";
 
-      currentShopHeart = shop ? isShopHeart(shop) : false;
+      currentShopHeart = shop ? isShopHeart(shop, activeUserName) : false;
       syncShopHeartUI();
 
       $("shopArea").value = shop ? shop.area || "" : "";
@@ -4391,12 +4427,20 @@
 
       const id = editId || `shop_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
       const cleanTags = normalizeTags(currentShopTags.filter((t) => !isSpecialBadgeTag(t)));
-      const owner = existing ? getOwnerName(existing) : normalizeAccountName(activeUserName);
+      const currentUser = normalizeAccountName(activeUserName);
+      const owner = existing ? getOwnerName(existing) : currentUser;
+
+      const nextFavoritesByUser = getShopFavoritesMap(existing);
+      if (currentShopHeart) {
+        nextFavoritesByUser[currentUser] = true;
+      } else {
+        delete nextFavoritesByUser[currentUser];
+      }
 
       const payload = {
         id,
         name,
-        heart: Boolean(currentShopHeart),
+        favoritesByUser: nextFavoritesByUser,
         area: $("shopArea").value.trim(),
         url: $("shopUrl").value.trim(),
         tags: cleanTags,
@@ -4475,7 +4519,7 @@
       $("entryEditId").value = entry ? entry.id : "";
       $("entryRamenName").value = entry ? entry.ramenName || "" : "";
 
-      currentEntryGood = entry ? isEntryGood(entry) : false;
+      currentEntryGood = entry ? isEntryGood(entry, activeUserName) : false;
       syncEntryGoodUI();
 
       const today = new Date().toISOString().slice(0, 10);
@@ -4523,7 +4567,7 @@
       const src = entries.find((e) => e.id === id);
       if (!src) return;
       $("entryRamenName").value = src.ramenName || "";
-      currentEntryGood = isEntryGood(src);
+      currentEntryGood = isEntryGood(src, activeUserName);
       syncEntryGoodUI();
       if (!editingScoresLocked) {
         const sc = typeof src.score === "number" ? src.score : 80;
@@ -4602,13 +4646,21 @@
       }
 
       const finalTags = normalizeTags(currentEntryTags.filter((t) => !isSpecialBadgeTag(t)));
-      const owner = existing ? getOwnerName(existing) : normalizeAccountName(activeUserName);
+      const currentUser = normalizeAccountName(activeUserName);
+      const owner = existing ? getOwnerName(existing) : currentUser;
+
+      const nextGoodsByUser = getEntryGoodsMap(existing);
+      if (currentEntryGood) {
+        nextGoodsByUser[currentUser] = true;
+      } else {
+        delete nextGoodsByUser[currentUser];
+      }
 
       const payload = {
         id,
         shopId,
         ramenName,
-        good: Boolean(currentEntryGood),
+        goodsByUser: nextGoodsByUser,
         date: $("entryDate").value,
         score,
         ratings: cleanedRatings,
@@ -4657,7 +4709,7 @@
         batch.set(doc(db, SHOPS_COL, s1), {
           id: s1,
           name: "中華そば 鎌倉亭",
-          heart: true,
+          favoritesByUser: { [MASTER_NAME]: true },
           area: "神奈川県鎌倉市小町",
           url: "",
           tags: ["神奈川県", "鎌倉駅"],
@@ -4670,7 +4722,7 @@
         batch.set(doc(db, SHOPS_COL, s2), {
           id: s2,
           name: "麺処 大船軒",
-          heart: false,
+          favoritesByUser: {},
           area: "神奈川県鎌倉市大船",
           url: "",
           tags: ["神奈川県", "大船駅"],
@@ -4684,7 +4736,7 @@
           id: "sample_entry_1",
           shopId: s1,
           ramenName: "特製中華そば",
-          good: true,
+          goodsByUser: { [MASTER_NAME]: true },
           date: new Date().toISOString().slice(0, 10),
           score: 88,
           ratings: [
@@ -4702,7 +4754,7 @@
           id: "sample_entry_2",
           shopId: s2,
           ramenName: "味玉醤油らーめん",
-          good: false,
+          goodsByUser: {},
           date: new Date().toISOString().slice(0, 10),
           score: 84,
           ratings: [
