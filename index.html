@@ -201,13 +201,53 @@
       font-weight: 800;
     }
 
-    .author-line {
+    .author-btn {
       display: inline-flex;
       align-items: center;
       gap: 5px;
+      padding: 2px 8px 2px 3px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid #e7e0d6;
       font-size: 0.76rem;
       color: var(--muted);
       font-weight: 600;
+      transition: background 0.15s, border-color 0.15s, color 0.15s;
+    }
+
+    .author-btn:hover {
+      background: #fef3c7;
+      border-color: #e09f3e;
+      color: var(--ink);
+    }
+
+    .user-filter-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      background: #fffbeb;
+      border: 1px solid #f59e0b;
+      border-radius: 10px;
+      padding: 8px 12px;
+      margin-bottom: 10px;
+      font-size: 0.84rem;
+      font-weight: 700;
+    }
+
+    .user-filter-clear-btn {
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid #d6c8b8;
+      background: #fff;
+      color: var(--ink);
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
+
+    .user-filter-clear-btn:hover {
+      background: #f5f0e8;
     }
 
     .btn-back {
@@ -1866,6 +1906,7 @@
 
     <div id="ramenListView" style="display:none;">
       <section class="toolbar">
+        <div id="ramenUserFilterBanner" style="display:none;"></div>
         <div class="search-row">
           <input type="search" class="search-input" id="ramenSearchInput" placeholder="ラーメン名・店舗名・タグ・感想で検索..." />
           <button type="button" class="clear-search-btn" id="clearRamenSearchBtn" disabled>クリア</button>
@@ -2150,7 +2191,7 @@
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
 
-    const APP_VERSION = "v1.5.5";
+    const APP_VERSION = "v1.5.6";
     const MASTER_NAME = "ADMIN";
     const LEGACY_MASTER_NAME = "ASDF";
     const DEFAULT_MASTER_PASSWORD = "0000";
@@ -2216,6 +2257,7 @@
     let activeTab = "shops"; // "shops" | "ramens" | "rankings"
     let rankMode = "tag"; // "tag" | "item"
     let selectedShopId = null;
+    let ramenUserFilter = "";
     let currentShopPhotoData = "";
     let currentPhotoData = "";
     let currentRatings = [];
@@ -2349,11 +2391,39 @@
     function renderAuthorBadgeHtml(creatorName) {
       const info = getUserInfo(creatorName);
       return `
-        <span class="author-line">
+        <button type="button" class="author-btn" data-filter-user="${escapeHtml(info.name)}" title="${escapeHtml(info.name)} のラーメン一覧を見る">
           ${renderAvatarHtml(info, "user-avatar-xs")}
           ${renderColoredUserNameHtml(info)}
-        </span>
+        </button>
       `;
+    }
+
+    function openRamensByUser(rawUserName) {
+      const cleanName = normalizeAccountName(rawUserName);
+      if (!cleanName) return;
+      activeTab = "ramens";
+      selectedShopId = null;
+      ramenUserFilter = cleanName;
+      $("ramenSearchInput").value = "";
+      window.scrollTo({ top: 0, behavior: "instant" });
+      render();
+      showToast(`${cleanName} のラーメン記録を表示しています`);
+    }
+
+    function clearRamenUserFilter() {
+      if (!ramenUserFilter) return;
+      ramenUserFilter = "";
+      render();
+      showToast("ユーザー絞り込みを解除しました");
+    }
+
+    function bindUserFilterButtons(rootEl) {
+      rootEl.querySelectorAll("[data-filter-user]").forEach((btn) => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          openRamensByUser(btn.dataset.filterUser);
+        });
+      });
     }
 
     function openAccountModal() {
@@ -2562,7 +2632,7 @@
 
     function updateSearchClearButtons() {
       const shopHasText = Boolean(($("searchInput").value || "").trim());
-      const ramenHasText = Boolean(($("ramenSearchInput").value || "").trim());
+      const ramenHasText = Boolean(($("ramenSearchInput").value || "").trim()) || Boolean(ramenUserFilter);
       $("clearShopSearchBtn").disabled = !shopHasText;
       $("clearRamenSearchBtn").disabled = !ramenHasText;
     }
@@ -2575,8 +2645,11 @@
     });
 
     $("clearRamenSearchBtn").addEventListener("click", () => {
-      if (!($("ramenSearchInput").value || "").trim()) return;
+      const hadText = Boolean(($("ramenSearchInput").value || "").trim());
+      const hadUser = Boolean(ramenUserFilter);
+      if (!hadText && !hadUser) return;
       $("ramenSearchInput").value = "";
+      ramenUserFilter = "";
       render();
       showToast("検索・絞り込みをクリアしました");
     });
@@ -3302,6 +3375,9 @@
     function switchTab(tab) {
       activeTab = tab;
       selectedShopId = null;
+      if (tab !== "ramens") {
+        ramenUserFilter = "";
+      }
       window.scrollTo({ top: 0, behavior: "instant" });
       render();
     }
@@ -3412,6 +3488,7 @@
 
     function bindEntryCardActions(rootEl) {
       bindSearchableTagButtons(rootEl);
+      bindUserFilterButtons(rootEl);
       rootEl.querySelectorAll("[data-jump-shop]").forEach((btn) => {
         btn.addEventListener("click", () => openShopDetail(btn.dataset.jumpShop));
       });
@@ -3490,6 +3567,26 @@
       updateSearchClearButtons();
       renderRamenQuickFilterStrip($("ramenQuickFilterStrip"), rawQ);
 
+      const bannerEl = $("ramenUserFilterBanner");
+      if (ramenUserFilter) {
+        const uInfo = getUserInfo(ramenUserFilter);
+        bannerEl.style.display = "block";
+        bannerEl.innerHTML = `
+          <div class="user-filter-banner">
+            <span style="display:inline-flex; align-items:center; gap:6px;">
+              ${renderAvatarHtml(uInfo, "user-avatar-xs")}
+              ${renderColoredUserNameHtml(uInfo)}
+              <span>が登録したラーメン一覧</span>
+            </span>
+            <button type="button" class="user-filter-clear-btn" id="clearRamenUserFilterBtn">ユーザー解除</button>
+          </div>
+        `;
+        $("clearRamenUserFilterBtn").addEventListener("click", clearRamenUserFilter);
+      } else {
+        bannerEl.style.display = "none";
+        bannerEl.innerHTML = "";
+      }
+
       const q = rawQ.trim().toLowerCase();
       const sortMode = $("ramenSortSelect").value;
 
@@ -3497,6 +3594,9 @@
       const validEntries = entries.filter((e) => shopMap.has(e.shopId));
 
       let filtered = validEntries.filter((en) => {
+        if (ramenUserFilter && getOwnerName(en) !== ramenUserFilter) {
+          return false;
+        }
         if (!q) return true;
         const shop = shopMap.get(en.shopId);
         if (isGoodQuery(q)) {
@@ -3564,7 +3664,7 @@
         area.innerHTML = `
           <div class="empty-box">
             <div class="empty-title">一致するラーメンが見つかりません</div>
-            <div class="empty-desc">検索キーワードやタグを変えてみてください。</div>
+            <div class="empty-desc">検索キーワードやユーザー・タグの絞り込みを変えてみてください。</div>
           </div>
         `;
         return;
