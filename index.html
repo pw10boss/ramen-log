@@ -21,6 +21,9 @@
       --gold: #e09f3e;
       --gold-dark: #d97706;
       --star-empty: #d6d3d1;
+      --heart: #e11d48;
+      --heart-bg: #fff1f2;
+      --heart-border: #fecdd3;
       --good: #2563eb;
       --good-bg: #eff6ff;
       --good-border: #bfdbfe;
@@ -248,7 +251,7 @@
       margin-bottom: 8px;
     }
 
-    /* Quick Tag & Good Filter Strip (エリア別・分類別) */
+    /* Quick Tag Filter Strip (エリア別・分類別) */
     .filter-strip-wrap {
       display: grid;
       gap: 6px;
@@ -319,6 +322,23 @@
       color: #fff;
     }
 
+    .filter-chip.heart-chip {
+      background: var(--heart-bg);
+      border-color: var(--heart-border);
+      color: var(--heart);
+      font-weight: 700;
+    }
+
+    .filter-chip.heart-chip:hover {
+      background: #ffe4e6;
+    }
+
+    .filter-chip.heart-chip.active {
+      background: var(--heart);
+      border-color: var(--heart);
+      color: #fff;
+    }
+
     .filter-chip.good-chip {
       background: var(--good-bg);
       border-color: var(--good-border);
@@ -339,6 +359,45 @@
     .filter-chip-count {
       font-size: 0.7rem;
       opacity: 0.78;
+    }
+
+    /* Inline badges next to shop name / ramen title */
+    .side-heart-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: var(--heart-bg);
+      border: 1px solid var(--heart-border);
+      color: var(--heart);
+      font-size: 0.8rem;
+      font-weight: 800;
+      line-height: 1.3;
+      cursor: pointer;
+    }
+
+    .side-heart-badge:hover {
+      background: #ffe4e6;
+    }
+
+    .side-good-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: var(--good-bg);
+      border: 1px solid var(--good-border);
+      color: var(--good);
+      font-size: 0.8rem;
+      font-weight: 800;
+      line-height: 1.3;
+      cursor: pointer;
+    }
+
+    .side-good-badge:hover {
+      background: #dbeafe;
     }
 
     .toolbar-meta {
@@ -647,19 +706,6 @@
       color: var(--ink);
     }
 
-    .tag-search-btn.is-good {
-      background: var(--good-bg);
-      border-color: var(--good-border);
-      color: var(--good);
-      font-weight: 700;
-    }
-
-    .tag-search-btn.is-good:hover {
-      background: #dbeafe;
-      border-color: #93c5fd;
-      color: var(--good);
-    }
-
     .tag-remove-btn {
       padding: 0 2px;
       font-size: 0.82rem;
@@ -689,7 +735,27 @@
       gap: 8px;
     }
 
-    /* Good toggle button in Shop Modal */
+    /* Toggle buttons in Modals */
+    .heart-toggle-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--surface-2);
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 0.88rem;
+      transition: background 0.15s, border-color 0.15s, color 0.15s;
+    }
+
+    .heart-toggle-btn.active {
+      background: var(--heart-bg);
+      border-color: var(--heart);
+      color: var(--heart);
+    }
+
     .good-toggle-btn {
       display: inline-flex;
       align-items: center;
@@ -708,11 +774,6 @@
       background: var(--good-bg);
       border-color: var(--good);
       color: var(--good);
-    }
-
-    .good-toggle-icon {
-      font-size: 1.05rem;
-      line-height: 1;
     }
 
     /* 店舗詳細（登録したラーメン一覧画面） */
@@ -766,6 +827,14 @@
       justify-content: space-between;
       gap: 8px;
       margin-bottom: 4px;
+    }
+
+    .entry-title-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      min-width: 0;
     }
 
     .entry-title {
@@ -1447,10 +1516,10 @@
         </div>
 
         <div class="field">
-          <label>お気に入り（👍）</label>
-          <button type="button" class="good-toggle-btn" id="shopGoodBtn" aria-pressed="false">
-            <span class="good-toggle-icon">👍</span>
-            <span id="shopGoodText">お気に入りに追加</span>
+          <label>お気に入り（♡）</label>
+          <button type="button" class="heart-toggle-btn" id="shopHeartBtn" aria-pressed="false">
+            <span id="shopHeartIcon">♡</span>
+            <span id="shopHeartText">お気に入りに追加</span>
           </button>
         </div>
 
@@ -1509,6 +1578,14 @@
         <div class="field">
           <label for="entryRamenName">ラーメン・メニュー名 *</label>
           <input type="text" id="entryRamenName" required placeholder="例: 特製醤油らーめん" />
+        </div>
+
+        <div class="field">
+          <label>GOOD（👍）</label>
+          <button type="button" class="good-toggle-btn" id="entryGoodBtn" aria-pressed="false">
+            <span>👍</span>
+            <span id="entryGoodText">GOODを追加</span>
+          </button>
         </div>
 
         <div class="field">
@@ -1601,6 +1678,7 @@
 
     const SHOPS_COL = "ramen_shops";
     const ENTRIES_COL = "ramen_entries";
+    const HEART_TAG = "♡";
     const GOOD_TAG = "👍";
 
     let shops = [];
@@ -1612,8 +1690,9 @@
     let currentPhotoData = "";
     let currentRatings = [];
     let currentShopTags = [];
-    let currentShopGood = false;
+    let currentShopHeart = false;
     let currentEntryTags = [];
+    let currentEntryGood = false;
 
     const $ = (id) => document.getElementById(id);
 
@@ -1696,21 +1775,37 @@
       return out;
     }
 
-    function isGoodTag(tag) {
-      return tag === GOOD_TAG || tag === "♡" || tag === "♥" || tag === "お気に入り";
+    function isHeartQuery(val) {
+      const v = String(val ?? "").trim().toLowerCase();
+      return v === "♡" || v === "♥" || v === "お気に入り";
     }
 
-    // 店舗がお気に入り（👍）かどうか（店舗タグまたは過去の♡/👍タグから判定）
-    function isShopGood(shop) {
+    function isGoodQuery(val) {
+      const v = String(val ?? "").trim().toLowerCase();
+      return v === "👍" || v === "good";
+    }
+
+    function isSpecialBadgeTag(tag) {
+      return isHeartQuery(tag) || isGoodQuery(tag);
+    }
+
+    // 店舗がお気に入り（♡）かどうか
+    function isShopHeart(shop) {
       if (!shop) return false;
-      if (Boolean(shop.good)) return true;
-      if (normalizeTags(shop.tags).some((t) => isGoodTag(t))) return true;
-      return entries.some((e) => e.shopId === shop.id && normalizeTags(e.tags).some((t) => isGoodTag(t)));
+      if (Boolean(shop.heart)) return true;
+      return normalizeTags(shop.tags).some((t) => isHeartQuery(t));
+    }
+
+    // ラーメンがGOOD（👍）かどうか
+    function isEntryGood(entry) {
+      if (!entry) return false;
+      if (Boolean(entry.good)) return true;
+      return normalizeTags(entry.tags).some((t) => isGoodQuery(t));
     }
 
     // 店のタグ = エリア別
     function getShopAreaTags(shop) {
-      return normalizeTags(shop?.tags).filter((t) => !isGoodTag(t));
+      return normalizeTags(shop?.tags).filter((t) => !isSpecialBadgeTag(t));
     }
 
     // ラーメンのタグ = 分類別
@@ -1718,7 +1813,7 @@
       const entryTags = entries
         .filter((e) => e.shopId === shopId)
         .flatMap((e) => normalizeTags(e.tags))
-        .filter((t) => !isGoodTag(t));
+        .filter((t) => !isSpecialBadgeTag(t));
       return normalizeTags(entryTags);
     }
 
@@ -1737,7 +1832,7 @@
       for (const en of entries) {
         if (!shopMap.has(en.shopId)) continue;
         for (const t of normalizeTags(en.tags)) {
-          if (isGoodTag(t)) continue;
+          if (isSpecialBadgeTag(t)) continue;
           catCounts.set(t, (catCounts.get(t) || 0) + 1);
         }
       }
@@ -1756,15 +1851,16 @@
       };
     }
 
-    function renderQuickFilterStrip(stripEl, currentQuery) {
+    // 店一覧：♡ お気に入りのみ
+    function renderShopQuickFilterStrip(stripEl, currentQuery) {
       const qTrim = String(currentQuery ?? "").trim();
-      const isGoodActive = isGoodTag(qTrim);
+      const heartActive = isHeartQuery(qTrim);
       const { areas, categories } = getCategorizedPopularTags(10);
 
-      const goodRowHtml = `
+      const heartRowHtml = `
         <div class="filter-strip-row">
-          <button type="button" class="filter-chip good-chip ${isGoodActive ? "active" : ""}" data-quick-tag="${GOOD_TAG}">
-            <span>👍 お気に入り</span>
+          <button type="button" class="filter-chip heart-chip ${heartActive ? "active" : ""}" data-quick-tag="${HEART_TAG}">
+            <span>♡ お気に入り</span>
           </button>
         </div>
       `;
@@ -1775,7 +1871,7 @@
             <span class="filter-group-label">エリア別</span>
             ${areas
               .map(([tag, cnt]) => {
-                const isActive = qTrim.toLowerCase() === tag.toLowerCase();
+                const isActive = !heartActive && qTrim.toLowerCase() === tag.toLowerCase();
                 return `
                   <button type="button" class="filter-chip area-chip ${isActive ? "active" : ""}" data-quick-tag="${escapeHtml(tag)}">
                     <span>#${escapeHtml(tag)}</span>
@@ -1794,7 +1890,63 @@
             <span class="filter-group-label">分類別</span>
             ${categories
               .map(([tag, cnt]) => {
-                const isActive = qTrim.toLowerCase() === tag.toLowerCase();
+                const isActive = !heartActive && qTrim.toLowerCase() === tag.toLowerCase();
+                return `
+                  <button type="button" class="filter-chip cat-chip ${isActive ? "active" : ""}" data-quick-tag="${escapeHtml(tag)}">
+                    <span>#${escapeHtml(tag)}</span>
+                    <span class="filter-chip-count">${cnt}</span>
+                  </button>
+                `;
+              })
+              .join("")}
+          </div>
+        `
+        : "";
+
+      stripEl.innerHTML = heartRowHtml + areaRowHtml + catRowHtml;
+      bindQuickStripButtons(stripEl, $("searchInput"));
+    }
+
+    // ラーメン一覧：👍 お気に入り（GOOD）のみ
+    function renderRamenQuickFilterStrip(stripEl, currentQuery) {
+      const qTrim = String(currentQuery ?? "").trim();
+      const goodActive = isGoodQuery(qTrim);
+      const { areas, categories } = getCategorizedPopularTags(10);
+
+      const goodRowHtml = `
+        <div class="filter-strip-row">
+          <button type="button" class="filter-chip good-chip ${goodActive ? "active" : ""}" data-quick-tag="${GOOD_TAG}">
+            <span>👍 お気に入り</span>
+          </button>
+        </div>
+      `;
+
+      const areaRowHtml = areas.length
+        ? `
+          <div class="filter-strip-row">
+            <span class="filter-group-label">エリア別</span>
+            ${areas
+              .map(([tag, cnt]) => {
+                const isActive = !goodActive && qTrim.toLowerCase() === tag.toLowerCase();
+                return `
+                  <button type="button" class="filter-chip area-chip ${isActive ? "active" : ""}" data-quick-tag="${escapeHtml(tag)}">
+                    <span>#${escapeHtml(tag)}</span>
+                    <span class="filter-chip-count">${cnt}</span>
+                  </button>
+                `;
+              })
+              .join("")}
+          </div>
+        `
+        : "";
+
+      const catRowHtml = categories.length
+        ? `
+          <div class="filter-strip-row">
+            <span class="filter-group-label">分類別</span>
+            ${categories
+              .map(([tag, cnt]) => {
+                const isActive = !goodActive && qTrim.toLowerCase() === tag.toLowerCase();
                 return `
                   <button type="button" class="filter-chip cat-chip ${isActive ? "active" : ""}" data-quick-tag="${escapeHtml(tag)}">
                     <span>#${escapeHtml(tag)}</span>
@@ -1808,20 +1960,26 @@
         : "";
 
       stripEl.innerHTML = goodRowHtml + areaRowHtml + catRowHtml;
+      bindQuickStripButtons(stripEl, $("ramenSearchInput"));
+    }
 
+    function bindQuickStripButtons(stripEl, inputEl) {
       stripEl.querySelectorAll("[data-quick-tag]").forEach((btn) => {
         btn.addEventListener("click", () => {
           const tag = btn.dataset.quickTag;
-          const inputEl = stripEl.id === "ramenQuickFilterStrip" ? $("ramenSearchInput") : $("searchInput");
           const cur = (inputEl.value || "").trim();
-          if ((isGoodTag(tag) && isGoodTag(cur)) || cur.toLowerCase() === tag.toLowerCase()) {
+          const sameHeart = isHeartQuery(tag) && isHeartQuery(cur);
+          const sameGood = isGoodQuery(tag) && isGoodQuery(cur);
+          if (sameHeart || sameGood || cur.toLowerCase() === tag.toLowerCase()) {
             inputEl.value = "";
             render();
             showToast("絞り込みを解除しました");
           } else {
             inputEl.value = tag;
             render();
-            showToast(isGoodTag(tag) ? "お気に入り（👍）で絞り込みました" : `「${tag}」で絞り込みました`);
+            if (isHeartQuery(tag)) showToast("お気に入り（♡）で絞り込みました");
+            else if (isGoodQuery(tag)) showToast("お気に入り（👍）で絞り込みました");
+            else showToast(`「${tag}」で絞り込みました`);
           }
         });
       });
@@ -1830,6 +1988,24 @@
     function searchByTag(tag) {
       const val = String(tag ?? "").trim();
       if (!val) return;
+      if (isGoodQuery(val)) {
+        activeTab = "ramens";
+        selectedShopId = null;
+        $("ramenSearchInput").value = GOOD_TAG;
+        window.scrollTo({ top: 0, behavior: "instant" });
+        render();
+        showToast("お気に入り（👍）で絞り込みました");
+        return;
+      }
+      if (isHeartQuery(val)) {
+        activeTab = "shops";
+        selectedShopId = null;
+        $("searchInput").value = HEART_TAG;
+        window.scrollTo({ top: 0, behavior: "instant" });
+        render();
+        showToast("お気に入り（♡）で絞り込みました");
+        return;
+      }
       if (activeTab === "ramens" && !selectedShopId) {
         $("ramenSearchInput").value = val;
       } else {
@@ -1839,11 +2015,11 @@
       }
       window.scrollTo({ top: 0, behavior: "instant" });
       render();
-      showToast(isGoodTag(val) ? "お気に入り（👍）で検索しました" : `「${val}」で検索しました`);
+      showToast(`「${val}」で検索しました`);
     }
 
     function renderSearchableTagList(tagList, kindClass = "") {
-      const filtered = normalizeTags(tagList).filter((t) => !isGoodTag(t));
+      const filtered = normalizeTags(tagList).filter((t) => !isSpecialBadgeTag(t));
       if (!filtered.length) return "";
       return `<div class="tag-list">${filtered
         .map(
@@ -1853,22 +2029,15 @@
         .join("")}</div>`;
     }
 
-    function renderShopSeparateTagGroupsHtml(shop, areaTags, categoryTags) {
-      const hasGood = isShopGood(shop);
-      const orderedAreas = normalizeTags(areaTags).filter((t) => !isGoodTag(t));
-      const orderedCats = normalizeTags(categoryTags).filter((t) => !isGoodTag(t));
-      if (!hasGood && !orderedAreas.length && !orderedCats.length) return "";
+    function renderShopSeparateTagGroupsHtml(areaTags, categoryTags) {
+      const orderedAreas = normalizeTags(areaTags).filter((t) => !isSpecialBadgeTag(t));
+      const orderedCats = normalizeTags(categoryTags).filter((t) => !isSpecialBadgeTag(t));
+      if (!orderedAreas.length && !orderedCats.length) return "";
 
-      const goodBadgeHtml = hasGood
-        ? `<button type="button" class="tag-search-btn is-good" data-search-tag="${GOOD_TAG}">👍 お気に入り</button>`
-        : "";
-
-      const areaHtml =
-        hasGood || orderedAreas.length
-          ? `
+      const areaHtml = orderedAreas.length
+        ? `
           <div class="tag-group-row">
             <span class="tag-group-caption">エリア別</span>
-            ${goodBadgeHtml}
             ${orderedAreas
               .map(
                 (t) =>
@@ -1877,7 +2046,7 @@
               .join("")}
           </div>
         `
-          : "";
+        : "";
 
       const catHtml = orderedCats.length
         ? `
@@ -1928,20 +2097,21 @@
         .filter(Boolean);
     }
 
-    function syncShopGoodUI() {
-      const btn = $("shopGoodBtn");
-      btn.classList.toggle("active", currentShopGood);
-      btn.setAttribute("aria-pressed", String(currentShopGood));
-      $("shopGoodText").textContent = currentShopGood ? "お気に入り登録済み（👍）" : "お気に入りに追加";
+    function syncShopHeartUI() {
+      const btn = $("shopHeartBtn");
+      btn.classList.toggle("active", currentShopHeart);
+      btn.setAttribute("aria-pressed", String(currentShopHeart));
+      $("shopHeartIcon").textContent = currentShopHeart ? "♥" : "♡";
+      $("shopHeartText").textContent = currentShopHeart ? "お気に入り登録済み（♡）" : "お気に入りに追加";
     }
 
-    $("shopGoodBtn").addEventListener("click", () => {
-      currentShopGood = !currentShopGood;
-      syncShopGoodUI();
+    $("shopHeartBtn").addEventListener("click", () => {
+      currentShopHeart = !currentShopHeart;
+      syncShopHeartUI();
     });
 
     function renderShopTagEditor() {
-      const visibleTags = currentShopTags.filter((t) => !isGoodTag(t));
+      const visibleTags = currentShopTags.filter((t) => !isSpecialBadgeTag(t));
       renderTagChips($("shopTagList"), visibleTags, (idx) => {
         const target = visibleTags[idx];
         currentShopTags = currentShopTags.filter((t) => t !== target);
@@ -1953,12 +2123,12 @@
       const inp = $("shopTagInput");
       const parts = parseTagInput(inp.value);
       if (!parts.length) return;
-      if (parts.some((p) => isGoodTag(p))) {
-        currentShopGood = true;
-        syncShopGoodUI();
+      if (parts.some((p) => isHeartQuery(p))) {
+        currentShopHeart = true;
+        syncShopHeartUI();
       }
-      const nonGoods = parts.filter((p) => !isGoodTag(p));
-      currentShopTags = normalizeTags([...currentShopTags, ...nonGoods]);
+      const cleanParts = parts.filter((p) => !isSpecialBadgeTag(p));
+      currentShopTags = normalizeTags([...currentShopTags, ...cleanParts]);
       inp.value = "";
       renderShopTagEditor();
     }
@@ -1971,8 +2141,20 @@
       }
     });
 
+    function syncEntryGoodUI() {
+      const btn = $("entryGoodBtn");
+      btn.classList.toggle("active", currentEntryGood);
+      btn.setAttribute("aria-pressed", String(currentEntryGood));
+      $("entryGoodText").textContent = currentEntryGood ? "GOOD登録済み（👍）" : "GOODを追加";
+    }
+
+    $("entryGoodBtn").addEventListener("click", () => {
+      currentEntryGood = !currentEntryGood;
+      syncEntryGoodUI();
+    });
+
     function renderEntryTagEditor() {
-      const visibleTags = currentEntryTags.filter((t) => !isGoodTag(t));
+      const visibleTags = currentEntryTags.filter((t) => !isSpecialBadgeTag(t));
       renderTagChips($("entryTagList"), visibleTags, (idx) => {
         const target = visibleTags[idx];
         currentEntryTags = currentEntryTags.filter((t) => t !== target);
@@ -1984,8 +2166,12 @@
       const inp = $("entryTagInput");
       const parts = parseTagInput(inp.value);
       if (!parts.length) return;
-      const nonGoods = parts.filter((p) => !isGoodTag(p));
-      currentEntryTags = normalizeTags([...currentEntryTags, ...nonGoods]);
+      if (parts.some((p) => isGoodQuery(p))) {
+        currentEntryGood = true;
+        syncEntryGoodUI();
+      }
+      const cleanParts = parts.filter((p) => !isSpecialBadgeTag(p));
+      currentEntryTags = normalizeTags([...currentEntryTags, ...cleanParts]);
       inp.value = "";
       renderEntryTagEditor();
     }
@@ -2298,18 +2484,22 @@
             `<span class="rating-chip">${escapeHtml(r.label)} ${renderStarMeterHtml(r.value, "sm")} <strong>${formatRating(r.value)}</strong></span>`
         )
         .join("");
-      const eTags = normalizeTags(en.tags).filter((t) => !isGoodTag(t));
+      const eTags = normalizeTags(en.tags).filter((t) => !isSpecialBadgeTag(t));
       const entryTagHtml = renderSearchableTagList(eTags, "is-cat");
       const shop = showShopName ? shops.find((s) => s.id === en.shopId) : null;
       const shopLinkHtml =
         showShopName && shop
           ? `<button type="button" class="entry-shop-link" data-jump-shop="${escapeHtml(shop.id)}">${escapeHtml(shop.name)}</button>`
           : "";
+      const hasGood = isEntryGood(en);
 
       return `
         <article class="entry-item">
           <div class="entry-top">
-            <span class="entry-title">${escapeHtml(en.ramenName)}</span>
+            <div class="entry-title-group">
+              <span class="entry-title">${escapeHtml(en.ramenName)}</span>
+              ${hasGood ? `<button type="button" class="side-good-badge" data-search-tag="${GOOD_TAG}" title="GOOD（👍）で絞り込む">👍</button>` : ""}
+            </div>
             <span class="entry-score">${escapeHtml(en.score)}点</span>
           </div>
           <div class="entry-meta">
@@ -2346,7 +2536,7 @@
       const sEntries = getShopEntries(shop.id);
       const avg = getShopAvgScore(shop.id);
       const sAreaTags = getShopAreaTags(shop);
-      const hasGood = isShopGood(shop);
+      const hasHeart = isShopHeart(shop);
 
       const entriesHtml = sEntries.length
         ? sEntries.map((en) => renderEntryCardHtml(en, false)).join("")
@@ -2367,7 +2557,7 @@
               <div class="shop-three-lines">
                 <div class="shop-title-row">
                   <h2 class="detail-shop-title">${escapeHtml(shop.name)}</h2>
-                  ${hasGood ? `<button type="button" class="tag-search-btn is-good" data-search-tag="${GOOD_TAG}">👍 お気に入り</button>` : ""}
+                  ${hasHeart ? `<button type="button" class="side-heart-badge" data-search-tag="${HEART_TAG}" title="お気に入り（♡）で絞り込む">♡</button>` : ""}
                   ${renderExtLinkIconHtml(shop.url)}
                 </div>
                 ${renderAddressHtml(shop.area)}
@@ -2403,7 +2593,7 @@
 
     function renderAllRamensView() {
       const rawQ = $("ramenSearchInput").value || "";
-      renderQuickFilterStrip($("ramenQuickFilterStrip"), rawQ);
+      renderRamenQuickFilterStrip($("ramenQuickFilterStrip"), rawQ);
 
       const q = rawQ.trim().toLowerCase();
       const sortMode = $("ramenSortSelect").value;
@@ -2414,19 +2604,22 @@
       let filtered = validEntries.filter((en) => {
         if (!q) return true;
         const shop = shopMap.get(en.shopId);
-        if (isGoodTag(q)) {
-          return isShopGood(shop);
+        if (isGoodQuery(q)) {
+          return isEntryGood(en);
+        }
+        if (isHeartQuery(q)) {
+          return isShopHeart(shop);
         }
         return (
           (en.ramenName || "").toLowerCase().includes(q) ||
           (en.memo || "").toLowerCase().includes(q) ||
           normalizeTags(en.tags)
-            .filter((t) => !isGoodTag(t))
+            .filter((t) => !isSpecialBadgeTag(t))
             .some((t) => t.toLowerCase().includes(q)) ||
           (shop?.name || "").toLowerCase().includes(q) ||
           (shop?.area || "").toLowerCase().includes(q) ||
           normalizeTags(shop?.tags)
-            .filter((t) => !isGoodTag(t))
+            .filter((t) => !isSpecialBadgeTag(t))
             .some((t) => t.toLowerCase().includes(q))
         );
       });
@@ -2493,11 +2686,11 @@
       const shopMap = new Map(shops.map((s) => [s.id, s]));
       const areaCounts = new Map();
       const catCounts = new Map();
-      let goodShopCount = 0;
+      let heartShopCount = 0;
 
       for (const s of shops) {
-        if (isShopGood(s)) {
-          goodShopCount += 1;
+        if (isShopHeart(s)) {
+          heartShopCount += 1;
         }
         for (const t of getShopAreaTags(s)) {
           areaCounts.set(t, (areaCounts.get(t) || 0) + 1);
@@ -2507,7 +2700,7 @@
       for (const en of entries) {
         if (!shopMap.has(en.shopId)) continue;
         for (const t of normalizeTags(en.tags)) {
-          if (isGoodTag(t)) continue;
+          if (isSpecialBadgeTag(t)) continue;
           catCounts.set(t, (catCounts.get(t) || 0) + 1);
         }
       }
@@ -2519,7 +2712,7 @@
         });
 
       return {
-        goodShopCount,
+        heartShopCount,
         areas: sortDesc(areaCounts),
         categories: sortDesc(catCounts)
       };
@@ -2599,13 +2792,13 @@
       if (rankMode === "tag") {
         const tagSel = $("rankTagSelect");
         const prevVal = tagSel.value;
-        const { goodShopCount, areas, categories } = getGroupedTagsForRanking();
+        const { heartShopCount, areas, categories } = getGroupedTagsForRanking();
 
-        const validValues = new Set(["__ALL__", `good:${GOOD_TAG}`]);
+        const validValues = new Set(["__ALL__", `heart:${HEART_TAG}`]);
         areas.forEach(([t]) => validValues.add(`area:${t}`));
         categories.forEach(([t]) => validValues.add(`cat:${t}`));
 
-        const goodOpt = `<option value="good:${GOOD_TAG}">👍 お気に入り (${goodShopCount})</option>`;
+        const heartOpt = `<option value="heart:${HEART_TAG}">♡ お気に入り (${heartShopCount})</option>`;
 
         const areaGroupHtml = areas.length
           ? `<optgroup label="エリア別">${areas
@@ -2621,7 +2814,7 @@
 
         tagSel.innerHTML =
           `<option value="__ALL__">すべてのタグ</option>` +
-          goodOpt +
+          heartOpt +
           areaGroupHtml +
           catGroupHtml;
 
@@ -2636,8 +2829,8 @@
         const matchedShops = shops
           .filter((s) => {
             if (chosen === "__ALL__") return true;
-            if (chosen.startsWith("good:")) {
-              return isShopGood(s);
+            if (chosen.startsWith("heart:")) {
+              return isShopHeart(s);
             }
             if (chosen.startsWith("area:")) {
               const targetTag = chosen.slice(5).toLowerCase();
@@ -2654,7 +2847,7 @@
             avg: getShopAvgScore(s.id),
             count: getShopEntries(s.id).length,
             latestDate: getShopLatestDate(s.id),
-            hasGood: isShopGood(s)
+            hasHeart: isShopHeart(s)
           }))
           .filter((item) => item.avg !== null)
           .sort((a, b) => {
@@ -2682,7 +2875,7 @@
                   <div class="rank-info">
                     <button type="button" class="shop-name-btn" style="font-size:1.04rem;" data-rank-shop="${escapeHtml(item.shop.id)}">
                       <span>${escapeHtml(item.shop.name)}</span>
-                      ${item.hasGood ? `<span style="color:var(--good); font-size:0.92rem;">👍</span>` : ""}
+                      ${item.hasHeart ? `<span style="color:var(--heart); font-size:0.95rem;">♡</span>` : ""}
                       <span class="shop-name-arrow">›</span>
                     </button>
                     <div class="rank-sub">
@@ -2848,22 +3041,25 @@
       $("rankingView").style.display = "none";
 
       const rawQ = $("searchInput").value || "";
-      renderQuickFilterStrip($("shopQuickFilterStrip"), rawQ);
+      renderShopQuickFilterStrip($("shopQuickFilterStrip"), rawQ);
 
       const q = rawQ.trim().toLowerCase();
       const sortMode = $("sortSelect").value;
 
       let filtered = shops.filter((shop) => {
         if (!q) return true;
-        if (isGoodTag(q)) {
-          return isShopGood(shop);
+        if (isHeartQuery(q)) {
+          return isShopHeart(shop);
+        }
+        if (isGoodQuery(q)) {
+          return entries.some((e) => e.shopId === shop.id && isEntryGood(e));
         }
         const shopMatch =
           (shop.name || "").toLowerCase().includes(q) ||
           (shop.area || "").toLowerCase().includes(q) ||
           (shop.memo || "").toLowerCase().includes(q) ||
           normalizeTags(shop.tags)
-            .filter((t) => !isGoodTag(t))
+            .filter((t) => !isSpecialBadgeTag(t))
             .some((t) => t.toLowerCase().includes(q));
         const entryMatch = entries.some(
           (e) =>
@@ -2871,7 +3067,7 @@
             ((e.ramenName || "").toLowerCase().includes(q) ||
               (e.memo || "").toLowerCase().includes(q) ||
               normalizeTags(e.tags)
-                .filter((t) => !isGoodTag(t))
+                .filter((t) => !isSpecialBadgeTag(t))
                 .some((t) => t.toLowerCase().includes(q)))
         );
         return shopMatch || entryMatch;
@@ -2935,6 +3131,7 @@
           const avg = getShopAvgScore(shop.id);
           const areaTags = getShopAreaTags(shop);
           const catTags = getShopRamenCategoryTags(shop.id);
+          const hasHeart = isShopHeart(shop);
 
           return `
             <article class="shop-card">
@@ -2946,10 +3143,11 @@
                         <span>${escapeHtml(shop.name)}</span>
                         <span class="shop-name-arrow">›</span>
                       </button>
+                      ${hasHeart ? `<button type="button" class="side-heart-badge" data-search-tag="${HEART_TAG}" title="お気に入り（♡）で絞り込む">♡</button>` : ""}
                       ${renderExtLinkIconHtml(shop.url)}
                     </div>
                     ${renderAddressHtml(shop.area)}
-                    ${renderShopSeparateTagGroupsHtml(shop, areaTags, catTags)}
+                    ${renderShopSeparateTagGroupsHtml(areaTags, catTags)}
                   </div>
                   ${renderShopSidePhotoHtml(shop.photo, shop.name)}
                 </div>
@@ -3035,12 +3233,12 @@
       $("shopEditId").value = shop ? shop.id : "";
       $("shopName").value = shop ? shop.name || "" : "";
 
-      currentShopGood = shop ? isShopGood(shop) : false;
-      syncShopGoodUI();
+      currentShopHeart = shop ? isShopHeart(shop) : false;
+      syncShopHeartUI();
 
       $("shopArea").value = shop ? shop.area || "" : "";
       $("shopUrl").value = shop ? shop.url || "" : "";
-      currentShopTags = shop ? normalizeTags(shop.tags).filter((t) => !isGoodTag(t)) : [];
+      currentShopTags = shop ? normalizeTags(shop.tags).filter((t) => !isSpecialBadgeTag(t)) : [];
       $("shopTagInput").value = "";
       renderShopTagEditor();
       $("shopPhoto").value = "";
@@ -3060,15 +3258,12 @@
       const existing = shops.find((s) => s.id === editId);
       const id = editId || `shop_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
 
-      const cleanTags = normalizeTags([
-        ...(currentShopGood ? [GOOD_TAG] : []),
-        ...currentShopTags.filter((t) => !isGoodTag(t))
-      ]);
+      const cleanTags = normalizeTags(currentShopTags.filter((t) => !isSpecialBadgeTag(t)));
 
       const payload = {
         id,
         name,
-        good: Boolean(currentShopGood),
+        heart: Boolean(currentShopHeart),
         area: $("shopArea").value.trim(),
         url: $("shopUrl").value.trim(),
         tags: cleanTags,
@@ -3134,6 +3329,9 @@
       $("entryEditId").value = entry ? entry.id : "";
       $("entryRamenName").value = entry ? entry.ramenName || "" : "";
 
+      currentEntryGood = entry ? isEntryGood(entry) : false;
+      syncEntryGoodUI();
+
       const today = new Date().toISOString().slice(0, 10);
       $("entryDate").value = entry ? entry.date || today : today;
 
@@ -3144,7 +3342,7 @@
       currentRatings = entry ? normalizeEntryRatings(entry) : defaultRatings();
       buildRatingInputsUI();
 
-      const rawTags = entry ? normalizeTags(entry.tags).filter((t) => !isGoodTag(t)) : [];
+      const rawTags = entry ? normalizeTags(entry.tags).filter((t) => !isSpecialBadgeTag(t)) : [];
       currentEntryTags = rawTags;
       $("entryTagInput").value = "";
       renderEntryTagEditor();
@@ -3177,12 +3375,14 @@
       const src = entries.find((e) => e.id === id);
       if (!src) return;
       $("entryRamenName").value = src.ramenName || "";
+      currentEntryGood = isEntryGood(src);
+      syncEntryGoodUI();
       const sc = typeof src.score === "number" ? src.score : 80;
       $("entryScore").value = sc;
       $("entryScoreRange").value = sc;
       currentRatings = normalizeEntryRatings(src);
       buildRatingInputsUI();
-      currentEntryTags = normalizeTags(src.tags).filter((t) => !isGoodTag(t));
+      currentEntryTags = normalizeTags(src.tags).filter((t) => !isSpecialBadgeTag(t));
       $("entryTagInput").value = "";
       renderEntryTagEditor();
       $("entryMemo").value = src.memo || "";
@@ -3236,12 +3436,13 @@
         }))
         .filter((r) => r.label !== "");
 
-      const finalTags = normalizeTags(currentEntryTags.filter((t) => !isGoodTag(t)));
+      const finalTags = normalizeTags(currentEntryTags.filter((t) => !isSpecialBadgeTag(t)));
 
       const payload = {
         id,
         shopId,
         ramenName,
+        good: Boolean(currentEntryGood),
         date: $("entryDate").value,
         score,
         ratings: cleanedRatings,
@@ -3283,10 +3484,10 @@
         batch.set(doc(db, SHOPS_COL, s1), {
           id: s1,
           name: "中華そば 鎌倉亭",
-          good: true,
+          heart: true,
           area: "神奈川県鎌倉市小町",
           url: "",
-          tags: [GOOD_TAG, "神奈川県", "鎌倉駅"],
+          tags: ["神奈川県", "鎌倉駅"],
           photo: "",
           memo: "煮干しと鶏のWスープ。昼時は回転が速い。",
           createdAt: Date.now() - 20000,
@@ -3295,7 +3496,7 @@
         batch.set(doc(db, SHOPS_COL, s2), {
           id: s2,
           name: "麺処 大船軒",
-          good: false,
+          heart: false,
           area: "神奈川県鎌倉市大船",
           url: "",
           tags: ["神奈川県", "大船駅"],
@@ -3308,6 +3509,7 @@
           id: "sample_entry_1",
           shopId: s1,
           ramenName: "特製中華そば",
+          good: true,
           date: new Date().toISOString().slice(0, 10),
           score: 88,
           ratings: [
@@ -3324,6 +3526,7 @@
           id: "sample_entry_2",
           shopId: s2,
           ramenName: "味玉醤油らーめん",
+          good: false,
           date: new Date().toISOString().slice(0, 10),
           score: 84,
           ratings: [
