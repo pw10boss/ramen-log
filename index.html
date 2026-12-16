@@ -33,6 +33,8 @@
       --ok-bg: #dcfce7;
       --sync-bg: #fef3c7;
       --sync-ink: #92400e;
+      --master-ink: #7e22ce;
+      --master-ink-dark: #d8b4fe;
       --radius: 14px;
       --shadow: 0 2px 10px rgba(28, 25, 23, 0.06);
     }
@@ -143,6 +145,10 @@
       background: rgba(255, 255, 255, 0.2);
     }
 
+    .user-pill-btn .user-name-text.is-master {
+      color: var(--master-ink-dark);
+    }
+
     .user-avatar-sm {
       width: 20px;
       height: 20px;
@@ -186,16 +192,13 @@
       flex-shrink: 0;
     }
 
-    .master-badge {
-      display: inline-flex;
-      align-items: center;
-      padding: 1px 6px;
-      border-radius: 999px;
-      background: #fef3c7;
-      color: #92400e;
-      font-size: 0.66rem;
+    .user-name-text {
+      color: inherit;
+    }
+
+    .user-name-text.is-master {
+      color: var(--master-ink);
       font-weight: 800;
-      line-height: 1.3;
     }
 
     .author-line {
@@ -831,15 +834,6 @@
     }
 
     .shop-actions {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .shop-actions-left,
-    .shop-actions-right {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -2045,7 +2039,7 @@
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
 
-    const APP_VERSION = "v1.5.0";
+    const APP_VERSION = "v1.5.1";
     const MASTER_NAME = "ASDF";
     const USERS_STORAGE_KEY = "ramen_log_users_v1";
     const ACTIVE_USER_STORAGE_KEY = "ramen_log_active_user_v1";
@@ -2167,10 +2161,6 @@
       return getOwnerName(item) === activeUserName;
     }
 
-    // 権限判定：
-    // 自分の投稿：情報・点数・星すべて編集可
-    // 他人の投稿＋マスター(ASDF)：情報編集のみ可（点数・星は不可）
-    // 他人の投稿＋一般：編集・削除不可
     function canEditInfo(item) {
       if (!item) return true;
       return isOwnItem(item) || isCurrentUserMaster();
@@ -2194,13 +2184,17 @@
       return `<span class="${sizeClass}" aria-hidden="true">${initial}</span>`;
     }
 
+    function renderColoredUserNameHtml(userInfo, extraClass = "") {
+      const cls = `user-name-text ${userInfo.isMaster ? "is-master" : ""} ${extraClass}`.trim();
+      return `<span class="${cls}">${escapeHtml(userInfo.name)}</span>`;
+    }
+
     function renderAuthorBadgeHtml(creatorName) {
       const info = getUserInfo(creatorName);
       return `
         <span class="author-line">
           ${renderAvatarHtml(info, "user-avatar-xs")}
-          <span>${escapeHtml(info.name)}</span>
-          ${info.isMaster ? `<span class="master-badge">MASTER</span>` : ""}
+          ${renderColoredUserNameHtml(info)}
         </span>
       `;
     }
@@ -2224,8 +2218,7 @@
             <div class="user-select-card ${isCurrent ? "active" : ""}">
               <div class="user-select-left">
                 ${renderAvatarHtml(u, "user-avatar-sm")}
-                <span style="font-weight:700; font-size:0.9rem;">${escapeHtml(u.name)}</span>
-                ${u.isMaster ? `<span class="master-badge">MASTER</span>` : ""}
+                <span style="font-size:0.9rem;">${renderColoredUserNameHtml(u)}</span>
               </div>
               ${
                 isCurrent
@@ -3039,7 +3032,7 @@
       const userBtnHtml = `
         <button type="button" class="user-pill-btn" id="openAccountModalBtn" title="アカウント切り替え・登録">
           ${renderAvatarHtml(curUser, "user-avatar-sm")}
-          <span style="overflow:hidden; text-overflow:ellipsis;">${escapeHtml(curUser.name)}</span>
+          <span class="user-name-text ${curUser.isMaster ? "is-master" : ""}" style="overflow:hidden; text-overflow:ellipsis;">${escapeHtml(curUser.name)}</span>
         </button>
       `;
 
@@ -3183,14 +3176,9 @@
           </div>
           ${shop.memo ? `<div class="shop-memo">${escapeHtml(shop.memo)}</div>` : ""}
           <div class="shop-actions">
-            <div class="shop-actions-left">
-              <button type="button" class="btn-primary" id="bannerAddEntryBtn">＋ ラーメンを記録</button>
-              ${allowEdit ? `<button type="button" class="btn-ghost" id="bannerEditShopBtn">店舗を編集</button>` : ""}
-              ${allowDel ? `<button type="button" class="btn-ghost" id="bannerDelShopBtn">店舗を削除</button>` : ""}
-            </div>
-            <div class="shop-actions-right">
-              ${renderAuthorBadgeHtml(getOwnerName(shop))}
-            </div>
+            <button type="button" class="btn-primary" id="bannerAddEntryBtn">＋ ラーメンを記録</button>
+            ${allowEdit ? `<button type="button" class="btn-ghost" id="bannerEditShopBtn">店舗を編集</button>` : ""}
+            ${allowDel ? `<button type="button" class="btn-ghost" id="bannerDelShopBtn">店舗を削除</button>` : ""}
           </div>
         </section>
 
@@ -3576,7 +3564,6 @@
                     ${item.shop.area ? `<span>${escapeHtml(item.shop.area)}</span>` : ""}
                     <span>${item.count}杯記録</span>
                     ${item.latestDate ? `<span>最終 ${escapeHtml(item.latestDate)}</span>` : ""}
-                    ${renderAuthorBadgeHtml(getOwnerName(item.shop))}
                   `,
                   scoreText: `${item.avg}点`,
                   isStar: false,
@@ -3594,7 +3581,7 @@
         return;
       }
 
-      // rankMode === "item"（ラーメン側の画像を使用、同じ店・同じラーメン名は最新のみ）
+      // rankMode === "item"
       const itemSel = $("rankItemSelect");
       const prevItem = itemSel.value;
       const allItems = getAllRatingItemsForRanking();
@@ -3776,7 +3763,6 @@
           (shop.name || "").toLowerCase().includes(q) ||
           (shop.area || "").toLowerCase().includes(q) ||
           (shop.memo || "").toLowerCase().includes(q) ||
-          getOwnerName(shop).toLowerCase().includes(q) ||
           normalizeTags(shop.tags)
             .filter((t) => !isSpecialBadgeTag(t))
             .some((t) => t.toLowerCase().includes(q));
@@ -3879,15 +3865,10 @@
               </div>
               ${shop.memo ? `<div class="shop-memo">${escapeHtml(shop.memo)}</div>` : ""}
               <div class="shop-actions">
-                <div class="shop-actions-left">
-                  <button type="button" class="btn-secondary" data-open-shop="${shop.id}">ラーメン一覧（${sEntries.length}）</button>
-                  <button type="button" class="btn-primary" data-add-entry="${shop.id}">＋ 記録</button>
-                  ${allowEdit ? `<button type="button" class="btn-ghost" data-edit-shop="${shop.id}">編集</button>` : ""}
-                  ${allowDel ? `<button type="button" class="btn-ghost" data-del-shop="${shop.id}">削除</button>` : ""}
-                </div>
-                <div class="shop-actions-right">
-                  ${renderAuthorBadgeHtml(getOwnerName(shop))}
-                </div>
+                <button type="button" class="btn-secondary" data-open-shop="${shop.id}">ラーメン一覧（${sEntries.length}）</button>
+                <button type="button" class="btn-primary" data-add-entry="${shop.id}">＋ 記録</button>
+                ${allowEdit ? `<button type="button" class="btn-ghost" data-edit-shop="${shop.id}">編集</button>` : ""}
+                ${allowDel ? `<button type="button" class="btn-ghost" data-del-shop="${shop.id}">削除</button>` : ""}
               </div>
             </article>
           `;
