@@ -1479,6 +1479,7 @@
     .field input[type="url"],
     .field input[type="date"],
     .field input[type="number"],
+    .field input[type="password"],
     .field select,
     .field textarea {
       width: 100%;
@@ -1487,6 +1488,53 @@
       border-radius: 10px;
       background: var(--surface-2);
       font-size: 16px;
+    }
+
+    .pin-input {
+      letter-spacing: 0.35em;
+      font-weight: 800;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .pin-verify-box {
+      margin-top: 10px;
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid #f59e0b;
+      background: #fffbeb;
+      display: grid;
+      gap: 8px;
+    }
+
+    .pin-verify-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.86rem;
+      font-weight: 700;
+    }
+
+    .pin-verify-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .pin-verify-row input {
+      flex: 1;
+      padding: 8px 10px;
+      border: 1px solid #d6c8b8;
+      border-radius: 10px;
+      background: #fff;
+      font-size: 16px;
+    }
+
+    .pin-error-text {
+      font-size: 0.78rem;
+      color: var(--accent);
+      font-weight: 700;
     }
 
     .field input:disabled,
@@ -1501,6 +1549,7 @@
       .field input[type="url"],
       .field input[type="date"],
       .field input[type="number"],
+      .field input[type="password"],
       .field select,
       .field textarea {
         font-size: 0.92rem;
@@ -1830,8 +1879,9 @@
       </div>
 
       <div class="field">
-        <label>登録済みアカウント（タップで切り替え）</label>
+        <label>登録済みアカウント（タップして4桁パスワード入力）</label>
         <div class="user-list-box" id="accountListBox"></div>
+        <div id="pinVerifyBox" style="display:none;"></div>
       </div>
 
       <hr style="border:none; border-top:1px solid var(--line); margin:14px 0;" />
@@ -1840,6 +1890,10 @@
         <div class="field">
           <label for="newUserName">新しいアカウントを追加 *</label>
           <input type="text" id="newUserName" required placeholder="例: 田中、佐藤、鈴木" />
+        </div>
+        <div class="field">
+          <label for="newUserPin">パスワード（4桁の数字） *</label>
+          <input type="password" id="newUserPin" class="pin-input" inputmode="numeric" pattern="\d{4}" maxlength="4" required placeholder="0000" />
         </div>
         <div class="field">
           <label for="newUserAvatar">アイコン画像（任意・自動縮小）</label>
@@ -2039,9 +2093,13 @@
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
 
-    const APP_VERSION = "v1.5.2";
+    const APP_VERSION = "v1.5.3";
     const MASTER_NAME = "ASDF";
-    const USERS_STORAGE_KEY = "ramen_log_users_v1";
+    const DEFAULT_MASTER_PIN = "0000";
+    const TEST_USER_NAME = "TEST";
+    const DEFAULT_TEST_PIN = "1111";
+
+    const USERS_STORAGE_KEY = "ramen_log_users_v2";
     const ACTIVE_USER_STORAGE_KEY = "ramen_log_active_user_v1";
 
     const SHOPS_COL = "ramen_shops";
@@ -2049,29 +2107,48 @@
     const HEART_TAG = "♥";
     const GOOD_TAG = "👍";
 
+    function normalizePin(rawPin, fallbackPin = "0000") {
+      const digits = String(rawPin ?? "").replace(/\D/g, "").slice(0, 4);
+      if (/^\d{4}$/.test(digits)) return digits;
+      return fallbackPin;
+    }
+
+    function getDefaultUsers() {
+      return [
+        { name: MASTER_NAME, pin: DEFAULT_MASTER_PIN, avatar: "", isMaster: true },
+        { name: TEST_USER_NAME, pin: DEFAULT_TEST_PIN, avatar: "", isMaster: false }
+      ];
+    }
+
     function loadUsers() {
-      const fallback = [{ name: MASTER_NAME, avatar: "", isMaster: true }];
+      const defaults = getDefaultUsers();
       try {
         const raw = localStorage.getItem(USERS_STORAGE_KEY);
-        if (!raw) return fallback;
+        if (!raw) return defaults;
         const parsed = JSON.parse(raw);
-        if (!Array.isArray(parsed) || !parsed.length) return fallback;
+        if (!Array.isArray(parsed) || !parsed.length) return defaults;
+
         const map = new Map();
-        map.set(MASTER_NAME, { name: MASTER_NAME, avatar: "", isMaster: true });
+        for (const d of defaults) {
+          map.set(d.name, { ...d });
+        }
+
         for (const u of parsed) {
           const n = String(u?.name ?? "").trim();
           if (!n) continue;
           const isM = n === MASTER_NAME;
+          const fallbackPin = isM ? DEFAULT_MASTER_PIN : n === TEST_USER_NAME ? DEFAULT_TEST_PIN : "0000";
           const prev = map.get(n);
           map.set(n, {
             name: n,
+            pin: normalizePin(u?.pin ?? prev?.pin, fallbackPin),
             avatar: u?.avatar || prev?.avatar || "",
             isMaster: isM
           });
         }
         return Array.from(map.values());
       } catch (_) {
-        return fallback;
+        return defaults;
       }
     }
 
@@ -2098,8 +2175,11 @@
     }
 
     let users = loadUsers();
+    saveUsers();
     let activeUserName = loadActiveUserName();
     let currentNewUserAvatar = "";
+    let pendingSwitchUserName = "";
+    let pendingSwitchPinError = "";
 
     let shops = [];
     let entries = [];
@@ -2142,8 +2222,10 @@
     function getUserInfo(name) {
       const cleanName = String(name ?? "").trim() || MASTER_NAME;
       const found = users.find((u) => u.name === cleanName);
+      const fallbackPin = cleanName === MASTER_NAME ? DEFAULT_MASTER_PIN : cleanName === TEST_USER_NAME ? DEFAULT_TEST_PIN : "0000";
       return {
         name: cleanName,
+        pin: normalizePin(found?.pin, fallbackPin),
         avatar: found?.avatar || "",
         isMaster: cleanName === MASTER_NAME || Boolean(found?.isMaster)
       };
@@ -2201,12 +2283,84 @@
 
     function openAccountModal() {
       currentNewUserAvatar = "";
+      pendingSwitchUserName = "";
+      pendingSwitchPinError = "";
       $("newUserName").value = "";
+      $("newUserPin").value = "";
       $("newUserAvatar").value = "";
       $("newUserAvatarPreview").innerHTML = "?";
       $("clearNewUserAvatarBtn").style.display = "none";
       renderAccountListModal();
+      renderPinVerifyBox();
       openModal("accountModal");
+    }
+
+    function renderPinVerifyBox() {
+      const box = $("pinVerifyBox");
+      if (!pendingSwitchUserName) {
+        box.style.display = "none";
+        box.innerHTML = "";
+        return;
+      }
+
+      const targetUser = getUserInfo(pendingSwitchUserName);
+      box.style.display = "block";
+      box.innerHTML = `
+        <div class="pin-verify-box">
+          <div class="pin-verify-head">
+            <span>${renderColoredUserNameHtml(targetUser)} に切り替える4桁パスワード</span>
+            <button type="button" class="btn-ghost" id="cancelPinSwitchBtn">キャンセル</button>
+          </div>
+          <div class="pin-verify-row">
+            <input type="password" id="switchPinInput" class="pin-input" inputmode="numeric" pattern="\\d{4}" maxlength="4" placeholder="0000" autocomplete="off" />
+            <button type="button" class="btn-primary" id="confirmPinSwitchBtn">認証して切替</button>
+          </div>
+          ${pendingSwitchPinError ? `<div class="pin-error-text">${escapeHtml(pendingSwitchPinError)}</div>` : ""}
+        </div>
+      `;
+
+      const pinInp = $("switchPinInput");
+      const confirmBtn = $("confirmPinSwitchBtn");
+      const cancelBtn = $("cancelPinSwitchBtn");
+
+      const tryVerify = () => {
+        const entered = String(pinInp.value || "").replace(/\D/g, "");
+        if (entered.length !== 4) {
+          pendingSwitchPinError = "4桁の数字を入力してください";
+          renderPinVerifyBox();
+          $("switchPinInput")?.focus();
+          return;
+        }
+        if (entered !== targetUser.pin) {
+          pendingSwitchPinError = "パスワードが正しくありません";
+          renderPinVerifyBox();
+          $("switchPinInput")?.focus();
+          return;
+        }
+
+        pendingSwitchUserName = "";
+        pendingSwitchPinError = "";
+        setActiveUserName(targetUser.name);
+        renderAccountListModal();
+        renderPinVerifyBox();
+        render();
+        showToast(`${activeUserName} に切り替えました`);
+      };
+
+      confirmBtn.addEventListener("click", tryVerify);
+      pinInp.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          tryVerify();
+        }
+      });
+      cancelBtn.addEventListener("click", () => {
+        pendingSwitchUserName = "";
+        pendingSwitchPinError = "";
+        renderPinVerifyBox();
+      });
+
+      setTimeout(() => pinInp.focus(), 30);
     }
 
     function renderAccountListModal() {
@@ -2232,10 +2386,9 @@
 
       box.querySelectorAll("[data-switch-user]").forEach((btn) => {
         btn.addEventListener("click", () => {
-          setActiveUserName(btn.dataset.switchUser);
-          renderAccountListModal();
-          render();
-          showToast(`${activeUserName} に切り替えました`);
+          pendingSwitchUserName = btn.dataset.switchUser;
+          pendingSwitchPinError = "";
+          renderPinVerifyBox();
         });
       });
     }
@@ -2265,15 +2418,27 @@
       }
     });
 
+    $("newUserPin").addEventListener("input", () => {
+      $("newUserPin").value = $("newUserPin").value.replace(/\D/g, "").slice(0, 4);
+    });
+
     $("newUserForm").addEventListener("submit", (e) => {
       e.preventDefault();
       const name = $("newUserName").value.trim();
       if (!name) return;
 
+      const pinDigits = $("newUserPin").value.replace(/\D/g, "");
+      if (!/^\d{4}$/.test(pinDigits)) {
+        showToast("パスワードは4桁の数字で入力してください");
+        $("newUserPin").focus();
+        return;
+      }
+
       const isMaster = name === MASTER_NAME;
       const existingIdx = users.findIndex((u) => u.name === name);
       const userObj = {
         name,
+        pin: pinDigits,
         avatar: currentNewUserAvatar || (existingIdx >= 0 ? users[existingIdx].avatar : ""),
         isMaster
       };
@@ -2286,6 +2451,8 @@
 
       saveUsers();
       setActiveUserName(name);
+      pendingSwitchUserName = "";
+      pendingSwitchPinError = "";
       closeModal("accountModal");
       render();
       showToast(`${name} でログインしました`);
@@ -3345,7 +3512,6 @@
       });
     }
 
-    // 店舗＋ラーメン名ごとに、対象項目の「全記録の平均値」を計算する
     function getAverageRankedByItem(validEntries, shopMap, chosenItem) {
       const groups = new Map();
 
@@ -3633,7 +3799,6 @@
         return;
       }
 
-      // rankMode === "item"（対象項目の全記録の平均値で集計）
       const itemSel = $("rankItemSelect");
       const prevItem = itemSel.value;
       const allItems = getAllRatingItemsForRanking(validEntries);
