@@ -1,8 +1,5 @@
 import {
   MASTER_NAME,
-  DEFAULT_MASTER_PASSWORD,
-  TEST_USER_NAME,
-  DEFAULT_TEST_PASSWORD,
   GOOD_TAG,
   HEART_TAG,
   normalizeAccountName,
@@ -12,8 +9,6 @@ import {
   setActiveUser,
   getFavoriteDocId,
   rebuildFavoriteSet,
-  isShopHeart,
-  getUserInfo,
   canMasterDeleteUser,
   getOwnerName,
   canEditInfo,
@@ -60,6 +55,29 @@ import {
 } from "./views.js";
 
 const $ = (id) => document.getElementById(id);
+
+function toggleAppSwitchMenu(forceState = null) {
+  const menu = $("appSwitchMenu");
+  if (!menu) return;
+  const next = typeof forceState === "boolean" ? forceState : !menu.classList.contains("open");
+  menu.classList.toggle("open", next);
+}
+
+$("switchToRamenBtn")?.addEventListener("click", () => {
+  toggleAppSwitchMenu(false);
+});
+
+$("switchToIzakayaBtn")?.addEventListener("click", () => {
+  toggleAppSwitchMenu(false);
+  showToast("居酒屋帳はこれから実装予定です");
+});
+
+document.addEventListener("click", (e) => {
+  const menu = $("appSwitchMenu");
+  if (!menu || !menu.classList.contains("open")) return;
+  if (e.target.closest("#appSwitchMenu") || e.target.closest("#brandSwitchBtn")) return;
+  menu.classList.remove("open");
+});
 
 function showToast(msg) {
   const el = $("toast");
@@ -732,6 +750,7 @@ document.querySelectorAll("[data-quick-label]").forEach((chip) => {
 
 function openShopDetail(shopId) {
   if (!state.shops.some((s) => s.id === shopId)) return;
+  toggleAppSwitchMenu(false);
   state.activeTab = "shops";
   state.selectedShopId = shopId;
   window.scrollTo({ top: 0, behavior: "instant" });
@@ -739,12 +758,14 @@ function openShopDetail(shopId) {
 }
 
 function backToShopList() {
+  toggleAppSwitchMenu(false);
   state.selectedShopId = null;
   window.scrollTo({ top: 0, behavior: "instant" });
   render();
 }
 
 function switchTab(tab) {
+  toggleAppSwitchMenu(false);
   state.activeTab = tab;
   state.selectedShopId = null;
   if (tab !== "ramens") {
@@ -1101,6 +1122,7 @@ async function insertSampleData() {
 }
 
 const viewHandlers = {
+  onToggleAppSwitchMenu: toggleAppSwitchMenu,
   onOpenShopModal: openShopModal,
   onOpenShopDetail: openShopDetail,
   onBackToShopList: backToShopList,
@@ -1195,9 +1217,9 @@ subscribeCollections({
   getActiveUserName: () => state.activeUserName,
   setActiveUserName: setActiveUser,
   MASTER_NAME,
-  DEFAULT_MASTER_PASSWORD,
-  TEST_USER_NAME,
-  DEFAULT_TEST_PASSWORD,
+  DEFAULT_MASTER_PASSWORD: "0000",
+  TEST_USER_NAME: "TEST",
+  DEFAULT_TEST_PASSWORD: "1111",
   rebuildFavoriteSet,
   setSyncState,
   onUsersUpdated: (nextUsers) => {
