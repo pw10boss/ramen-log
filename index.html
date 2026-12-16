@@ -45,7 +45,7 @@
       background: var(--bg);
       color: var(--ink);
       line-height: 1.5;
-      padding-bottom: max(32px, env(safe-area-inset-bottom));
+      padding-bottom: calc(74px + env(safe-area-inset-bottom));
     }
 
     button, input, select, textarea {
@@ -598,6 +598,20 @@
       font-size: 0.78rem;
       color: var(--muted);
       margin-bottom: 6px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .entry-shop-link {
+      padding: 0;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--accent);
+      text-decoration: underline;
+      text-underline-offset: 2px;
+      text-align: left;
     }
 
     .entry-ratings {
@@ -679,6 +693,56 @@
       display: flex;
       justify-content: flex-end;
       gap: 6px;
+    }
+
+    /* Bottom Navigation Bar */
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 30;
+      background: #1c1917;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      padding: 6px 12px max(6px, env(safe-area-inset-bottom));
+      box-shadow: 0 -2px 12px rgba(0, 0, 0, 0.16);
+    }
+
+    .bottom-nav-inner {
+      max-width: 860px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .bottom-tab {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      padding: 6px 8px;
+      border-radius: 10px;
+      color: #a8a29e;
+      font-size: 0.78rem;
+      font-weight: 700;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .bottom-tab:hover {
+      color: #fff;
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .bottom-tab.active {
+      color: #fbbf24;
+      background: rgba(251, 191, 36, 0.14);
+    }
+
+    .bottom-tab-icon {
+      font-size: 1rem;
+      line-height: 1.1;
     }
 
     /* Modal */
@@ -917,7 +981,7 @@
 
     .toast {
       position: fixed;
-      bottom: 20px;
+      bottom: calc(68px + env(safe-area-inset-bottom));
       left: 50%;
       transform: translateX(-50%) translateY(20px);
       background: #1c1917;
@@ -975,8 +1039,41 @@
       <section id="contentArea"></section>
     </div>
 
+    <div id="ramenListView" style="display:none;">
+      <section class="toolbar">
+        <input type="search" class="search-input" id="ramenSearchInput" placeholder="ラーメン名・店名・タグ・感想で検索..." />
+        <div class="toolbar-meta">
+          <span id="ramenFilteredCount">全 0 杯</span>
+          <div>
+            <label for="ramenSortSelect">並び替え: </label>
+            <select id="ramenSortSelect" class="sort-select">
+              <option value="recentDesc">食べた日が新しい順</option>
+              <option value="scoreDesc">点数が高い順</option>
+              <option value="ramenAsc">ラーメン名順</option>
+              <option value="shopAsc">店名順</option>
+            </select>
+          </div>
+        </div>
+      </section>
+
+      <section id="ramenContentArea"></section>
+    </div>
+
     <div id="detailView" style="display:none;"></div>
   </main>
+
+  <nav class="bottom-nav" aria-label="画面切り替え">
+    <div class="bottom-nav-inner">
+      <button type="button" class="bottom-tab active" id="tabShops">
+        <span class="bottom-tab-icon">🏠</span>
+        <span>店一覧</span>
+      </button>
+      <button type="button" class="bottom-tab" id="tabRamens">
+        <span class="bottom-tab-icon">🍜</span>
+        <span>ラーメン一覧</span>
+      </button>
+    </div>
+  </nav>
 
   <!-- Shop Modal -->
   <div class="modal-backdrop" id="shopModal">
@@ -1140,6 +1237,7 @@
 
     let shops = [];
     let entries = [];
+    let activeTab = "shops"; // "shops" | "ramens"
     let selectedShopId = null;
     let currentShopPhotoData = "";
     let currentPhotoData = "";
@@ -1218,8 +1316,13 @@
     function searchByTag(tag) {
       const val = String(tag ?? "").trim();
       if (!val) return;
-      selectedShopId = null;
-      $("searchInput").value = val;
+      if (activeTab === "ramens" && !selectedShopId) {
+        $("ramenSearchInput").value = val;
+      } else {
+        activeTab = "shops";
+        selectedShopId = null;
+        $("searchInput").value = val;
+      }
       window.scrollTo({ top: 0, behavior: "instant" });
       render();
       showToast(`「${val}」で検索しました`);
@@ -1571,6 +1674,7 @@
 
     function openShopDetail(shopId) {
       if (!shops.some((s) => s.id === shopId)) return;
+      activeTab = "shops";
       selectedShopId = shopId;
       window.scrollTo({ top: 0, behavior: "instant" });
       render();
@@ -1580,6 +1684,21 @@
       selectedShopId = null;
       window.scrollTo({ top: 0, behavior: "instant" });
       render();
+    }
+
+    function switchTab(tab) {
+      activeTab = tab;
+      selectedShopId = null;
+      window.scrollTo({ top: 0, behavior: "instant" });
+      render();
+    }
+
+    $("tabShops").addEventListener("click", () => switchTab("shops"));
+    $("tabRamens").addEventListener("click", () => switchTab("ramens"));
+
+    function updateBottomNavUI() {
+      $("tabShops").classList.toggle("active", activeTab === "shops");
+      $("tabRamens").classList.toggle("active", activeTab === "ramens");
     }
 
     function renderTopbar(activeShop) {
@@ -1606,43 +1725,65 @@
       }
     }
 
+    function renderEntryCardHtml(en, showShopName = false) {
+      const rList = normalizeEntryRatings(en).filter((r) => r.label.trim() !== "");
+      const ratingChips = rList
+        .map(
+          (r) =>
+            `<span class="rating-chip">${escapeHtml(r.label)} ${renderStarMeterHtml(r.value, "sm")} <strong>${formatRating(r.value)}</strong></span>`
+        )
+        .join("");
+      const eTags = normalizeTags(en.tags);
+      const entryTagHtml = renderSearchableTagList(eTags);
+      const shop = showShopName ? shops.find((s) => s.id === en.shopId) : null;
+      const shopLinkHtml =
+        showShopName && shop
+          ? `<button type="button" class="entry-shop-link" data-jump-shop="${escapeHtml(shop.id)}">${escapeHtml(shop.name)}</button>`
+          : "";
+
+      return `
+        <article class="entry-item">
+          <div class="entry-top">
+            <span class="entry-title">${escapeHtml(en.ramenName)}</span>
+            <span class="entry-score">${escapeHtml(en.score)}点</span>
+          </div>
+          <div class="entry-meta">
+            ${shopLinkHtml}
+            <span>${escapeHtml(en.date || "")}</span>
+          </div>
+          ${entryTagHtml}
+          <div class="entry-ratings">${ratingChips}</div>
+          ${en.photo ? `<img src="${en.photo}" class="entry-photo" alt="${escapeHtml(en.ramenName)}" />` : ""}
+          ${en.memo ? `<div class="entry-memo">${escapeHtml(en.memo)}</div>` : ""}
+          <div class="entry-foot">
+            <button type="button" class="btn-ghost" data-edit-entry="${en.id}">編集</button>
+            <button type="button" class="btn-ghost" data-del-entry="${en.id}">削除</button>
+          </div>
+        </article>
+      `;
+    }
+
+    function bindEntryCardActions(rootEl) {
+      bindSearchableTagButtons(rootEl);
+      rootEl.querySelectorAll("[data-jump-shop]").forEach((btn) => {
+        btn.addEventListener("click", () => openShopDetail(btn.dataset.jumpShop));
+      });
+      rootEl.querySelectorAll("[data-edit-entry]").forEach((btn) => {
+        const en = entries.find((e) => e.id === btn.dataset.editEntry);
+        if (en) btn.addEventListener("click", () => openEntryModal(en.shopId, en));
+      });
+      rootEl.querySelectorAll("[data-del-entry]").forEach((btn) =>
+        btn.addEventListener("click", () => deleteEntry(btn.dataset.delEntry))
+      );
+    }
+
     function renderDetailView(shop) {
       const sEntries = getShopEntries(shop.id);
       const avg = getShopAvgScore(shop.id);
       const sTags = normalizeTags(shop.tags);
 
       const entriesHtml = sEntries.length
-        ? sEntries
-            .map((en) => {
-              const rList = normalizeEntryRatings(en).filter((r) => r.label.trim() !== "");
-              const ratingChips = rList
-                .map(
-                  (r) =>
-                    `<span class="rating-chip">${escapeHtml(r.label)} ${renderStarMeterHtml(r.value, "sm")} <strong>${formatRating(r.value)}</strong></span>`
-                )
-                .join("");
-              const eTags = normalizeTags(en.tags);
-              const entryTagHtml = renderSearchableTagList(eTags);
-
-              return `
-                <article class="entry-item">
-                  <div class="entry-top">
-                    <span class="entry-title">${escapeHtml(en.ramenName)}</span>
-                    <span class="entry-score">${escapeHtml(en.score)}点</span>
-                  </div>
-                  <div class="entry-meta">${escapeHtml(en.date || "")}</div>
-                  ${entryTagHtml}
-                  <div class="entry-ratings">${ratingChips}</div>
-                  ${en.photo ? `<img src="${en.photo}" class="entry-photo" alt="${escapeHtml(en.ramenName)}" />` : ""}
-                  ${en.memo ? `<div class="entry-memo">${escapeHtml(en.memo)}</div>` : ""}
-                  <div class="entry-foot">
-                    <button type="button" class="btn-ghost" data-edit-entry="${en.id}">編集</button>
-                    <button type="button" class="btn-ghost" data-del-entry="${en.id}">削除</button>
-                  </div>
-                </article>
-              `;
-            })
-            .join("")
+        ? sEntries.map((en) => renderEntryCardHtml(en, false)).join("")
         : `
           <div class="empty-box">
             <div class="empty-title">まだラーメンが記録されていません</div>
@@ -1684,20 +1825,89 @@
         <section class="entries">${entriesHtml}</section>
       `;
 
-      bindSearchableTagButtons($("detailView"));
+      bindEntryCardActions($("detailView"));
       $("bannerAddEntryBtn").addEventListener("click", () => openEntryModal(shop.id, null));
       $("bannerEditShopBtn").addEventListener("click", () => openShopModal(shop));
       $("bannerDelShopBtn").addEventListener("click", () => deleteShop(shop.id));
       const emptyBtn = $("emptyAddEntryBtn");
       if (emptyBtn) emptyBtn.addEventListener("click", () => openEntryModal(shop.id, null));
+    }
 
-      $("detailView").querySelectorAll("[data-edit-entry]").forEach((btn) => {
-        const en = entries.find((e) => e.id === btn.dataset.editEntry);
-        if (en) btn.addEventListener("click", () => openEntryModal(en.shopId, en));
+    function renderAllRamensView() {
+      const q = ($("ramenSearchInput").value || "").trim().toLowerCase();
+      const sortMode = $("ramenSortSelect").value;
+
+      const shopMap = new Map(shops.map((s) => [s.id, s]));
+      const validEntries = entries.filter((e) => shopMap.has(e.shopId));
+
+      let filtered = validEntries.filter((en) => {
+        if (!q) return true;
+        const shop = shopMap.get(en.shopId);
+        return (
+          (en.ramenName || "").toLowerCase().includes(q) ||
+          (en.memo || "").toLowerCase().includes(q) ||
+          normalizeTags(en.tags).some((t) => t.toLowerCase().includes(q)) ||
+          (shop?.name || "").toLowerCase().includes(q) ||
+          (shop?.area || "").toLowerCase().includes(q) ||
+          normalizeTags(shop?.tags).some((t) => t.toLowerCase().includes(q))
+        );
       });
-      $("detailView").querySelectorAll("[data-del-entry]").forEach((btn) =>
-        btn.addEventListener("click", () => deleteEntry(btn.dataset.delEntry))
-      );
+
+      filtered.sort((a, b) => {
+        if (sortMode === "scoreDesc") {
+          const sa = typeof a.score === "number" ? a.score : -1;
+          const sb = typeof b.score === "number" ? b.score : -1;
+          if (sb !== sa) return sb - sa;
+          return (b.date || "").localeCompare(a.date || "");
+        }
+        if (sortMode === "ramenAsc") {
+          return (a.ramenName || "").localeCompare(b.ramenName || "", "ja");
+        }
+        if (sortMode === "shopAsc") {
+          const na = shopMap.get(a.shopId)?.name || "";
+          const nb = shopMap.get(b.shopId)?.name || "";
+          const c = na.localeCompare(nb, "ja");
+          if (c !== 0) return c;
+          return (b.date || "").localeCompare(a.date || "");
+        }
+        const dCmp = (b.date || "").localeCompare(a.date || "");
+        if (dCmp !== 0) return dCmp;
+        return (b.updatedAt || 0) - (a.updatedAt || 0);
+      });
+
+      $("ramenFilteredCount").textContent = `全 ${filtered.length} 杯`;
+
+      const area = $("ramenContentArea");
+      if (!validEntries.length) {
+        area.innerHTML = `
+          <div class="empty-box">
+            <div class="empty-icon">麺</div>
+            <div class="empty-title">まだラーメンが記録されていません</div>
+            <div class="empty-desc">「店一覧」からお店を選んで食べたラーメンを記録しましょう。</div>
+            <div class="empty-actions">
+              <button type="button" class="btn-danger-solid" id="goShopsFromRamenBtn">店一覧へ移動</button>
+            </div>
+          </div>
+        `;
+        $("goShopsFromRamenBtn").addEventListener("click", () => switchTab("shops"));
+        return;
+      }
+
+      if (!filtered.length) {
+        area.innerHTML = `
+          <div class="empty-box">
+            <div class="empty-title">一致するラーメンが見つかりません</div>
+            <div class="empty-desc">検索キーワードやタグを変えてみてください。</div>
+          </div>
+        `;
+        return;
+      }
+
+      area.innerHTML = `<div class="entries">${filtered
+        .map((en) => renderEntryCardHtml(en, true))
+        .join("")}</div>`;
+
+      bindEntryCardActions(area);
     }
 
     function render() {
@@ -1706,6 +1916,7 @@
         selectedShopId = null;
       }
 
+      updateBottomNavUI();
       renderTopbar(activeShop);
 
       if (activeShop) {
@@ -1717,6 +1928,7 @@
         $("totalEntries").textContent = String(sEntries.length);
 
         $("listView").style.display = "none";
+        $("ramenListView").style.display = "none";
         $("detailView").style.display = "block";
         renderDetailView(activeShop);
         return;
@@ -1727,8 +1939,17 @@
       $("totalShops").nextElementSibling.textContent = "店舗";
       $("totalEntries").textContent = String(entries.length);
 
-      $("listView").style.display = "block";
       $("detailView").style.display = "none";
+
+      if (activeTab === "ramens") {
+        $("listView").style.display = "none";
+        $("ramenListView").style.display = "block";
+        renderAllRamensView();
+        return;
+      }
+
+      $("listView").style.display = "block";
+      $("ramenListView").style.display = "none";
 
       const q = ($("searchInput").value || "").trim().toLowerCase();
       const sortMode = $("sortSelect").value;
@@ -2203,6 +2424,8 @@
 
     $("searchInput").addEventListener("input", render);
     $("sortSelect").addEventListener("change", render);
+    $("ramenSearchInput").addEventListener("input", render);
+    $("ramenSortSelect").addEventListener("change", render);
 
     onSnapshot(
       collection(db, SHOPS_COL),
