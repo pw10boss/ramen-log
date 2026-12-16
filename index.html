@@ -550,6 +550,36 @@
       opacity: 0.78;
     }
 
+    .shop-fav-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 30px;
+      height: 30px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--surface-2);
+      color: var(--muted);
+      font-size: 0.96rem;
+      line-height: 1;
+      flex-shrink: 0;
+      transition: background 0.15s, border-color 0.15s, color 0.15s, transform 0.12s;
+    }
+
+    .shop-fav-btn:hover {
+      background: var(--heart-bg);
+      border-color: var(--heart-border);
+      color: var(--heart);
+      transform: scale(1.05);
+    }
+
+    .shop-fav-btn.active {
+      background: var(--heart-bg);
+      border-color: var(--heart);
+      color: var(--heart);
+      font-weight: 800;
+    }
+
     .side-heart-badge {
       display: inline-flex;
       align-items: center;
@@ -922,26 +952,6 @@
       flex-wrap: wrap;
       align-items: center;
       gap: 8px;
-    }
-
-    .heart-toggle-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 8px 14px;
-      border-radius: 999px;
-      border: 1px solid var(--line);
-      background: var(--surface-2);
-      color: var(--muted);
-      font-weight: 700;
-      font-size: 0.88rem;
-      transition: background 0.15s, border-color 0.15s, color 0.15s;
-    }
-
-    .heart-toggle-btn.active {
-      background: var(--heart-bg);
-      border-color: var(--heart);
-      color: var(--heart);
     }
 
     .good-toggle-btn {
@@ -2026,14 +2036,6 @@
         </div>
 
         <div class="field">
-          <label>お気に入り（♥・現在のアカウント専用）</label>
-          <button type="button" class="heart-toggle-btn" id="shopHeartBtn" aria-pressed="false">
-            <span id="shopHeartIcon">♥</span>
-            <span id="shopHeartText">お気に入りに追加</span>
-          </button>
-        </div>
-
-        <div class="field">
           <label for="shopArea">住所</label>
           <input type="text" id="shopArea" placeholder="例: 神奈川県鎌倉市小町1-..." />
         </div>
@@ -2191,7 +2193,7 @@
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
 
-    const APP_VERSION = "v1.5.7";
+    const APP_VERSION = "v1.5.8";
     const MASTER_NAME = "ADMIN";
     const LEGACY_MASTER_NAME = "ASDF";
     const DEFAULT_MASTER_PASSWORD = "0000";
@@ -2262,7 +2264,6 @@
     let currentPhotoData = "";
     let currentRatings = [];
     let currentShopTags = [];
-    let currentShopHeart = false;
     let currentEntryTags = [];
     let currentEntryGood = false;
     let editingScoresLocked = false;
@@ -2389,7 +2390,6 @@
 
     function getShopFavoritesMap(shop) {
       const map = normalizeUserFlagMap(shop?.favoritesByUser);
-      // 旧仕様（ドキュメント直下の heart: true）が未移行の場合のみ作成者へフォールバック
       if (Object.keys(map).length === 0 && Boolean(shop?.heart)) {
         map[getOwnerName(shop)] = true;
       }
@@ -2398,7 +2398,6 @@
 
     function getEntryGoodsMap(entry) {
       const map = normalizeUserFlagMap(entry?.goodsByUser);
-      // 旧仕様（ドキュメント直下の good: true）が未移行の場合のみ作成者へフォールバック
       if (Object.keys(map).length === 0 && Boolean(entry?.good)) {
         map[getOwnerName(entry)] = true;
       }
@@ -2417,6 +2416,62 @@
       const cleanUser = normalizeAccountName(userName);
       const goodMap = getEntryGoodsMap(entry);
       return Boolean(goodMap[cleanUser]);
+    }
+
+    async function toggleShopFavorite(shopId) {
+      const shop = shops.find((s) => s.id === shopId);
+      if (!shop) return;
+
+      const currentUser = normalizeAccountName(activeUserName);
+      const nextFav = !isShopHeart(shop, currentUser);
+      const nextFavoritesByUser = getShopFavoritesMap(shop);
+
+      if (nextFav) {
+        nextFavoritesByUser[currentUser] = true;
+      } else {
+        delete nextFavoritesByUser[currentUser];
+      }
+
+      // 楽観的更新で即時反映
+      shop.favoritesByUser = nextFavoritesByUser;
+      render();
+      setSyncState("同期中...", true);
+
+      try {
+        await setDoc(
+          doc(db, SHOPS_COL, shopId),
+          {
+            favoritesByUser: nextFavoritesByUser,
+            updatedAt: Date.now()
+          },
+          { merge: true }
+        );
+        showToast(
+          nextFav
+            ? `${currentUser} のお気に入りに追加しました（♥）`
+            : `${currentUser} のお気に入りから外しました（♡）`
+        );
+      } catch (err) {
+        console.error(err);
+        showToast("お気に入りの更新に失敗しました");
+      }
+    }
+
+    function renderShopFavToggleBtnHtml(shop) {
+      const hasHeart = isShopHeart(shop, activeUserName);
+      const label = hasHeart
+        ? `${activeUserName} のお気に入り解除（♥）`
+        : `${activeUserName} のお気に入りに追加（♡）`;
+      return `
+        <button
+          type="button"
+          class="shop-fav-btn ${hasHeart ? "active" : ""}"
+          data-toggle-fav="${escapeHtml(shop.id)}"
+          aria-pressed="${String(hasHeart)}"
+          title="${escapeHtml(label)}"
+          aria-label="${escapeHtml(label)}"
+        >${hasHeart ? "♥" : "♡"}</button>
+      `;
     }
 
     function renderAvatarHtml(userInfo, sizeClass = "user-avatar-xs") {
@@ -2818,11 +2873,13 @@
       const qTrim = String(currentQuery ?? "").trim();
       const heartActive = isHeartQuery(qTrim);
       const { areas, categories } = getCategorizedPopularTags(10);
+      const favShopCount = shops.filter((s) => isShopHeart(s, activeUserName)).length;
 
       const heartRowHtml = `
         <div class="filter-strip-row">
           <button type="button" class="filter-chip heart-chip ${heartActive ? "active" : ""}" data-quick-tag="${HEART_TAG}">
             <span>♥ お気に入り</span>
+            <span class="filter-chip-count">${favShopCount}</span>
           </button>
         </div>
       `;
@@ -3058,21 +3115,6 @@
         .filter(Boolean);
     }
 
-    function syncShopHeartUI() {
-      const btn = $("shopHeartBtn");
-      btn.classList.toggle("active", currentShopHeart);
-      btn.setAttribute("aria-pressed", String(currentShopHeart));
-      $("shopHeartIcon").textContent = "♥";
-      $("shopHeartText").textContent = currentShopHeart
-        ? `${activeUserName} のお気に入り登録済み（♥）`
-        : `${activeUserName} のお気に入りに追加`;
-    }
-
-    $("shopHeartBtn").addEventListener("click", () => {
-      currentShopHeart = !currentShopHeart;
-      syncShopHeartUI();
-    });
-
     function renderShopTagEditor() {
       const visibleTags = currentShopTags.filter((t) => !isSpecialBadgeTag(t));
       renderTagChips($("shopTagList"), visibleTags, (idx) => {
@@ -3086,10 +3128,6 @@
       const inp = $("shopTagInput");
       const parts = parseTagInput(inp.value);
       if (!parts.length) return;
-      if (parts.some((p) => isHeartQuery(p))) {
-        currentShopHeart = true;
-        syncShopHeartUI();
-      }
       const cleanParts = parts.filter((p) => !isSpecialBadgeTag(p));
       currentShopTags = normalizeTags([...currentShopTags, ...cleanParts]);
       inp.value = "";
@@ -3541,7 +3579,6 @@
       const sEntries = getShopEntries(shop.id);
       const avg = getShopAvgScore(shop.id);
       const sAreaTags = getShopAreaTags(shop);
-      const hasHeart = isShopHeart(shop, activeUserName);
       const allowEdit = canEditInfo(shop);
       const allowDel = canDeleteItem(shop);
 
@@ -3564,7 +3601,7 @@
               <div class="shop-three-lines">
                 <div class="shop-title-row">
                   <h2 class="detail-shop-title">${escapeHtml(shop.name)}</h2>
-                  ${hasHeart ? `<button type="button" class="side-heart-badge" data-search-tag="${HEART_TAG}" title="${escapeHtml(activeUserName)} のお気に入り（♥）で絞り込む">♥</button>` : ""}
+                  ${renderShopFavToggleBtnHtml(shop)}
                   ${renderExtLinkIconHtml(shop.url)}
                 </div>
                 ${renderAddressHtml(shop.area)}
@@ -3591,6 +3628,9 @@
 
       bindSearchableTagButtons($("detailView"));
       bindEntryCardActions($("detailView"));
+      $("detailView").querySelectorAll("[data-toggle-fav]").forEach((btn) =>
+        btn.addEventListener("click", () => toggleShopFavorite(btn.dataset.toggleFav))
+      );
       $("bannerAddEntryBtn").addEventListener("click", () => openEntryModal(shop.id, null));
       if (allowEdit) $("bannerEditShopBtn").addEventListener("click", () => openShopModal(shop));
       if (allowDel) $("bannerDelShopBtn").addEventListener("click", () => deleteShop(shop.id));
@@ -4289,7 +4329,6 @@
           const avg = getShopAvgScore(shop.id);
           const areaTags = getShopAreaTags(shop);
           const catTags = getShopRamenCategoryTags(shop.id);
-          const hasHeart = isShopHeart(shop, activeUserName);
           const allowEdit = canEditInfo(shop);
           const allowDel = canDeleteItem(shop);
 
@@ -4303,7 +4342,7 @@
                         <span>${escapeHtml(shop.name)}</span>
                         <span class="shop-name-arrow">›</span>
                       </button>
-                      ${hasHeart ? `<button type="button" class="side-heart-badge" data-search-tag="${HEART_TAG}" title="${escapeHtml(activeUserName)} のお気に入り（♥）で絞り込む">♥</button>` : ""}
+                      ${renderShopFavToggleBtnHtml(shop)}
                       ${renderExtLinkIconHtml(shop.url)}
                     </div>
                     ${renderAddressHtml(shop.area)}
@@ -4329,6 +4368,9 @@
         .join("")}</div>`;
 
       bindSearchableTagButtons(area);
+      area.querySelectorAll("[data-toggle-fav]").forEach((btn) =>
+        btn.addEventListener("click", () => toggleShopFavorite(btn.dataset.toggleFav))
+      );
       area.querySelectorAll("[data-open-shop]").forEach((btn) =>
         btn.addEventListener("click", () => openShopDetail(btn.dataset.openShop))
       );
@@ -4397,9 +4439,6 @@
       $("shopEditId").value = shop ? shop.id : "";
       $("shopName").value = shop ? shop.name || "" : "";
 
-      currentShopHeart = shop ? isShopHeart(shop, activeUserName) : false;
-      syncShopHeartUI();
-
       $("shopArea").value = shop ? shop.area || "" : "";
       $("shopUrl").value = shop ? shop.url || "" : "";
       currentShopTags = shop ? normalizeTags(shop.tags).filter((t) => !isSpecialBadgeTag(t)) : [];
@@ -4429,13 +4468,7 @@
       const cleanTags = normalizeTags(currentShopTags.filter((t) => !isSpecialBadgeTag(t)));
       const currentUser = normalizeAccountName(activeUserName);
       const owner = existing ? getOwnerName(existing) : currentUser;
-
       const nextFavoritesByUser = getShopFavoritesMap(existing);
-      if (currentShopHeart) {
-        nextFavoritesByUser[currentUser] = true;
-      } else {
-        delete nextFavoritesByUser[currentUser];
-      }
 
       const payload = {
         id,
