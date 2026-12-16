@@ -361,14 +361,44 @@
       box-shadow: var(--shadow);
     }
 
+    .search-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 8px;
+      min-width: 0;
+    }
+
     .search-input {
-      width: 100%;
+      flex: 1;
+      min-width: 0;
       padding: 10px 12px;
       border: 1px solid var(--line);
       border-radius: 10px;
       background: var(--surface-2);
       font-size: 16px;
-      margin-bottom: 8px;
+    }
+
+    .clear-search-btn {
+      padding: 9px 11px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: var(--surface-2);
+      color: var(--muted);
+      font-size: 0.8rem;
+      font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .clear-search-btn:hover:not(:disabled) {
+      color: var(--ink);
+      background: #f5f0e8;
+    }
+
+    .clear-search-btn:disabled {
+      opacity: 0.45;
+      cursor: default;
     }
 
     .filter-strip-wrap {
@@ -1504,14 +1534,14 @@
       font-size: 16px;
     }
 
-    .pin-input {
+    .password-input {
       letter-spacing: 0.35em;
       font-weight: 800;
       text-align: center;
       font-variant-numeric: tabular-nums;
     }
 
-    .pin-verify-box {
+    .password-verify-box {
       margin-top: 10px;
       padding: 12px;
       border-radius: 12px;
@@ -1521,7 +1551,7 @@
       gap: 8px;
     }
 
-    .pin-verify-head {
+    .password-verify-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -1530,13 +1560,13 @@
       font-weight: 700;
     }
 
-    .pin-verify-row {
+    .password-verify-row {
       display: flex;
       gap: 8px;
       align-items: center;
     }
 
-    .pin-verify-row input {
+    .password-verify-row input {
       flex: 1;
       padding: 8px 10px;
       border: 1px solid #d6c8b8;
@@ -1545,7 +1575,7 @@
       font-size: 16px;
     }
 
-    .pin-error-text {
+    .password-error-text {
       font-size: 0.78rem;
       color: var(--accent);
       font-weight: 700;
@@ -1812,7 +1842,10 @@
 
     <div id="listView">
       <section class="toolbar">
-        <input type="search" class="search-input" id="searchInput" placeholder="店舗名・住所・ラーメン名・タグで検索..." />
+        <div class="search-row">
+          <input type="search" class="search-input" id="searchInput" placeholder="店舗名・住所・ラーメン名・タグで検索..." />
+          <button type="button" class="clear-search-btn" id="clearShopSearchBtn" disabled>クリア</button>
+        </div>
         <div class="filter-strip-wrap" id="shopQuickFilterStrip"></div>
         <div class="toolbar-meta">
           <span id="filteredCount">全 0 店舗</span>
@@ -1833,7 +1866,10 @@
 
     <div id="ramenListView" style="display:none;">
       <section class="toolbar">
-        <input type="search" class="search-input" id="ramenSearchInput" placeholder="ラーメン名・店舗名・タグ・感想で検索..." />
+        <div class="search-row">
+          <input type="search" class="search-input" id="ramenSearchInput" placeholder="ラーメン名・店舗名・タグ・感想で検索..." />
+          <button type="button" class="clear-search-btn" id="clearRamenSearchBtn" disabled>クリア</button>
+        </div>
         <div class="filter-strip-wrap" id="ramenQuickFilterStrip"></div>
         <div class="toolbar-meta">
           <span id="ramenFilteredCount">全 0 杯</span>
@@ -1902,7 +1938,7 @@
       <div class="field">
         <label>登録済みアカウント（タップして4桁パスワード入力）</label>
         <div class="user-list-box" id="accountListBox"></div>
-        <div id="pinVerifyBox" style="display:none;"></div>
+        <div id="passwordVerifyBox" style="display:none;"></div>
       </div>
 
       <hr style="border:none; border-top:1px solid var(--line); margin:14px 0;" />
@@ -1913,8 +1949,8 @@
           <input type="text" id="newUserName" required placeholder="例: 田中、佐藤、鈴木" />
         </div>
         <div class="field">
-          <label for="newUserPin">パスワード（4桁の数字） *</label>
-          <input type="password" id="newUserPin" class="pin-input" inputmode="numeric" pattern="\d{4}" maxlength="4" required placeholder="0000" />
+          <label for="newUserPassword">パスワード（4桁の数字） *</label>
+          <input type="password" id="newUserPassword" class="password-input" inputmode="numeric" pattern="\d{4}" maxlength="4" required placeholder="0000" />
         </div>
         <div class="field">
           <label for="newUserAvatar">アイコン画像（任意・自動縮小）</label>
@@ -2114,92 +2150,66 @@
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
 
-    const APP_VERSION = "v1.5.4";
-    const MASTER_NAME = "ASDF";
-    const DEFAULT_MASTER_PIN = "0000";
+    const APP_VERSION = "v1.5.5";
+    const MASTER_NAME = "ADMIN";
+    const LEGACY_MASTER_NAME = "ASDF";
+    const DEFAULT_MASTER_PASSWORD = "0000";
     const TEST_USER_NAME = "TEST";
-    const DEFAULT_TEST_PIN = "1111";
+    const DEFAULT_TEST_PASSWORD = "1111";
 
-    const USERS_STORAGE_KEY = "ramen_log_users_v2";
     const ACTIVE_USER_STORAGE_KEY = "ramen_log_active_user_v1";
 
+    const USERS_COL = "ramen_users";
     const SHOPS_COL = "ramen_shops";
     const ENTRIES_COL = "ramen_entries";
     const HEART_TAG = "♥";
     const GOOD_TAG = "👍";
 
-    function normalizePin(rawPin, fallbackPin = "0000") {
-      const digits = String(rawPin ?? "").replace(/\D/g, "").slice(0, 4);
+    function normalizeAccountName(rawName) {
+      const trimmed = String(rawName ?? "").trim();
+      if (!trimmed) return MASTER_NAME;
+      if (trimmed.toUpperCase() === MASTER_NAME || trimmed.toUpperCase() === LEGACY_MASTER_NAME) {
+        return MASTER_NAME;
+      }
+      return trimmed;
+    }
+
+    function normalizePassword(rawPassword, fallbackPassword = "0000") {
+      const digits = String(rawPassword ?? "").replace(/\D/g, "").slice(0, 4);
       if (/^\d{4}$/.test(digits)) return digits;
-      return fallbackPin;
+      return fallbackPassword;
     }
 
     function getDefaultUsers() {
       return [
-        { name: MASTER_NAME, pin: DEFAULT_MASTER_PIN, avatar: "", isMaster: true },
-        { name: TEST_USER_NAME, pin: DEFAULT_TEST_PIN, avatar: "", isMaster: false }
+        { name: MASTER_NAME, password: DEFAULT_MASTER_PASSWORD, avatar: "", isMaster: true, order: 1 },
+        { name: TEST_USER_NAME, password: DEFAULT_TEST_PASSWORD, avatar: "", isMaster: false, order: 2 }
       ];
-    }
-
-    function loadUsers() {
-      const defaults = getDefaultUsers();
-      try {
-        const raw = localStorage.getItem(USERS_STORAGE_KEY);
-        if (!raw) return defaults;
-        const parsed = JSON.parse(raw);
-        if (!Array.isArray(parsed) || !parsed.length) return defaults;
-
-        const map = new Map();
-        const masterDef = defaults[0];
-        map.set(masterDef.name, { ...masterDef });
-
-        for (const u of parsed) {
-          const n = String(u?.name ?? "").trim();
-          if (!n) continue;
-          const isM = n === MASTER_NAME;
-          const fallbackPin = isM ? DEFAULT_MASTER_PIN : n === TEST_USER_NAME ? DEFAULT_TEST_PIN : "0000";
-          const prev = map.get(n);
-          map.set(n, {
-            name: n,
-            pin: normalizePin(u?.pin ?? prev?.pin, fallbackPin),
-            avatar: u?.avatar || prev?.avatar || "",
-            isMaster: isM
-          });
-        }
-        return Array.from(map.values());
-      } catch (_) {
-        return defaults;
-      }
-    }
-
-    function saveUsers() {
-      try {
-        localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(users));
-      } catch (_) {}
     }
 
     function loadActiveUserName() {
       try {
         const saved = localStorage.getItem(ACTIVE_USER_STORAGE_KEY);
-        if (saved && users.some((u) => u.name === saved)) return saved;
+        if (saved) return normalizeAccountName(saved);
       } catch (_) {}
       return MASTER_NAME;
     }
 
     function setActiveUserName(name) {
-      if (!users.some((u) => u.name === name)) return;
-      activeUserName = name;
+      const normalized = normalizeAccountName(name);
+      activeUserName = normalized;
       try {
-        localStorage.setItem(ACTIVE_USER_STORAGE_KEY, name);
+        localStorage.setItem(ACTIVE_USER_STORAGE_KEY, normalized);
       } catch (_) {}
     }
 
-    let users = loadUsers();
-    saveUsers();
+    let users = getDefaultUsers();
+    let usersLoadedFromFirestore = false;
+    let seedingDefaultUsers = false;
     let activeUserName = loadActiveUserName();
     let currentNewUserAvatar = "";
     let pendingSwitchUserName = "";
-    let pendingSwitchPinError = "";
+    let pendingSwitchPasswordError = "";
 
     let shops = [];
     let entries = [];
@@ -2240,59 +2250,72 @@
     }
 
     function getUserInfo(name) {
-      const cleanName = String(name ?? "").trim() || MASTER_NAME;
+      const cleanName = normalizeAccountName(name);
       const found = users.find((u) => u.name === cleanName);
-      const fallbackPin = cleanName === MASTER_NAME ? DEFAULT_MASTER_PIN : cleanName === TEST_USER_NAME ? DEFAULT_TEST_PIN : "0000";
+      const fallbackPw =
+        cleanName === MASTER_NAME
+          ? DEFAULT_MASTER_PASSWORD
+          : cleanName === TEST_USER_NAME
+          ? DEFAULT_TEST_PASSWORD
+          : "0000";
       return {
         name: cleanName,
-        pin: normalizePin(found?.pin, fallbackPin),
+        password: normalizePassword(found?.password ?? found?.pin, fallbackPw),
         avatar: found?.avatar || "",
-        isMaster: cleanName === MASTER_NAME || Boolean(found?.isMaster)
+        isMaster: cleanName === MASTER_NAME || Boolean(found?.isMaster),
+        order: typeof found?.order === "number" ? found.order : 99
       };
     }
 
     function isCurrentUserMaster() {
-      return activeUserName === MASTER_NAME;
+      return normalizeAccountName(activeUserName) === MASTER_NAME;
     }
 
     function canMasterDeleteUser(targetUserName) {
       if (!isCurrentUserMaster()) return false;
-      if (!targetUserName || targetUserName === MASTER_NAME) return false;
-      if (targetUserName === activeUserName) return false;
-      return users.some((u) => u.name === targetUserName);
+      const cleanTarget = normalizeAccountName(targetUserName);
+      if (!cleanTarget || cleanTarget === MASTER_NAME) return false;
+      if (cleanTarget === normalizeAccountName(activeUserName)) return false;
+      return users.some((u) => u.name === cleanTarget);
     }
 
-    function deleteAccountByMaster(targetUserName) {
-      if (!canMasterDeleteUser(targetUserName)) return;
-      if (!confirm(`アカウント「${targetUserName}」を削除しますか？`)) return;
+    async function deleteAccountByMaster(targetUserName) {
+      const cleanTarget = normalizeAccountName(targetUserName);
+      if (!canMasterDeleteUser(cleanTarget)) return;
+      if (!confirm(`アカウント「${cleanTarget}」を削除しますか？`)) return;
 
-      users = users.filter((u) => u.name !== targetUserName);
-      if (!users.some((u) => u.name === MASTER_NAME)) {
-        users.unshift({ name: MASTER_NAME, pin: DEFAULT_MASTER_PIN, avatar: "", isMaster: true });
-      }
-      saveUsers();
+      const targetDoc = users.find((u) => u.name === cleanTarget);
+      const docId = targetDoc?.docId || cleanTarget;
 
-      if (pendingSwitchUserName === targetUserName) {
+      if (pendingSwitchUserName === cleanTarget) {
         pendingSwitchUserName = "";
-        pendingSwitchPinError = "";
+        pendingSwitchPasswordError = "";
       }
 
-      if (activeUserName === targetUserName) {
+      if (normalizeAccountName(activeUserName) === cleanTarget) {
         setActiveUserName(MASTER_NAME);
       }
 
-      renderAccountListModal();
-      renderPinVerifyBox();
-      render();
-      showToast(`アカウント「${targetUserName}」を削除しました`);
+      setSyncState("同期中...", true);
+      try {
+        await deleteDoc(doc(db, USERS_COL, docId));
+        users = users.filter((u) => u.name !== cleanTarget);
+        renderAccountListModal();
+        renderPasswordVerifyBox();
+        render();
+        showToast(`アカウント「${cleanTarget}」を削除しました`);
+      } catch (err) {
+        console.error(err);
+        showToast("アカウントの削除に失敗しました");
+      }
     }
 
     function getOwnerName(item) {
-      return String(item?.createdBy ?? "").trim() || MASTER_NAME;
+      return normalizeAccountName(item?.createdBy);
     }
 
     function isOwnItem(item) {
-      return getOwnerName(item) === activeUserName;
+      return getOwnerName(item) === normalizeAccountName(activeUserName);
     }
 
     function canEditInfo(item) {
@@ -2336,19 +2359,19 @@
     function openAccountModal() {
       currentNewUserAvatar = "";
       pendingSwitchUserName = "";
-      pendingSwitchPinError = "";
+      pendingSwitchPasswordError = "";
       $("newUserName").value = "";
-      $("newUserPin").value = "";
+      $("newUserPassword").value = "";
       $("newUserAvatar").value = "";
       $("newUserAvatarPreview").innerHTML = "?";
       $("clearNewUserAvatarBtn").style.display = "none";
       renderAccountListModal();
-      renderPinVerifyBox();
+      renderPasswordVerifyBox();
       openModal("accountModal");
     }
 
-    function renderPinVerifyBox() {
-      const box = $("pinVerifyBox");
+    function renderPasswordVerifyBox() {
+      const box = $("passwordVerifyBox");
       if (!pendingSwitchUserName) {
         box.style.display = "none";
         box.innerHTML = "";
@@ -2358,49 +2381,49 @@
       const targetUser = getUserInfo(pendingSwitchUserName);
       box.style.display = "block";
       box.innerHTML = `
-        <div class="pin-verify-box">
-          <div class="pin-verify-head">
+        <div class="password-verify-box">
+          <div class="password-verify-head">
             <span>${renderColoredUserNameHtml(targetUser)} に切り替える4桁パスワード</span>
-            <button type="button" class="btn-ghost" id="cancelPinSwitchBtn">キャンセル</button>
+            <button type="button" class="btn-ghost" id="cancelPasswordSwitchBtn">キャンセル</button>
           </div>
-          <div class="pin-verify-row">
-            <input type="password" id="switchPinInput" class="pin-input" inputmode="numeric" pattern="\\d{4}" maxlength="4" placeholder="0000" autocomplete="off" />
-            <button type="button" class="btn-primary" id="confirmPinSwitchBtn">認証して切替</button>
+          <div class="password-verify-row">
+            <input type="password" id="switchPasswordInput" class="password-input" inputmode="numeric" pattern="\\d{4}" maxlength="4" placeholder="0000" autocomplete="off" />
+            <button type="button" class="btn-primary" id="confirmPasswordSwitchBtn">認証して切替</button>
           </div>
-          ${pendingSwitchPinError ? `<div class="pin-error-text">${escapeHtml(pendingSwitchPinError)}</div>` : ""}
+          ${pendingSwitchPasswordError ? `<div class="password-error-text">${escapeHtml(pendingSwitchPasswordError)}</div>` : ""}
         </div>
       `;
 
-      const pinInp = $("switchPinInput");
-      const confirmBtn = $("confirmPinSwitchBtn");
-      const cancelBtn = $("cancelPinSwitchBtn");
+      const pwInp = $("switchPasswordInput");
+      const confirmBtn = $("confirmPasswordSwitchBtn");
+      const cancelBtn = $("cancelPasswordSwitchBtn");
 
       const tryVerify = () => {
-        const entered = String(pinInp.value || "").replace(/\D/g, "");
+        const entered = String(pwInp.value || "").replace(/\D/g, "");
         if (entered.length !== 4) {
-          pendingSwitchPinError = "4桁の数字を入力してください";
-          renderPinVerifyBox();
-          $("switchPinInput")?.focus();
+          pendingSwitchPasswordError = "4桁の数字を入力してください";
+          renderPasswordVerifyBox();
+          $("switchPasswordInput")?.focus();
           return;
         }
-        if (entered !== targetUser.pin) {
-          pendingSwitchPinError = "パスワードが正しくありません";
-          renderPinVerifyBox();
-          $("switchPinInput")?.focus();
+        if (entered !== targetUser.password) {
+          pendingSwitchPasswordError = "パスワードが正しくありません";
+          renderPasswordVerifyBox();
+          $("switchPasswordInput")?.focus();
           return;
         }
 
         pendingSwitchUserName = "";
-        pendingSwitchPinError = "";
+        pendingSwitchPasswordError = "";
         setActiveUserName(targetUser.name);
         renderAccountListModal();
-        renderPinVerifyBox();
+        renderPasswordVerifyBox();
         render();
         showToast(`${activeUserName} に切り替えました`);
       };
 
       confirmBtn.addEventListener("click", tryVerify);
-      pinInp.addEventListener("keydown", (e) => {
+      pwInp.addEventListener("keydown", (e) => {
         if (e.key === "Enter") {
           e.preventDefault();
           tryVerify();
@@ -2408,18 +2431,18 @@
       });
       cancelBtn.addEventListener("click", () => {
         pendingSwitchUserName = "";
-        pendingSwitchPinError = "";
-        renderPinVerifyBox();
+        pendingSwitchPasswordError = "";
+        renderPasswordVerifyBox();
       });
 
-      setTimeout(() => pinInp.focus(), 30);
+      setTimeout(() => pwInp.focus(), 30);
     }
 
     function renderAccountListModal() {
       const box = $("accountListBox");
       box.innerHTML = users
         .map((u) => {
-          const isCurrent = u.name === activeUserName;
+          const isCurrent = u.name === normalizeAccountName(activeUserName);
           const canDel = canMasterDeleteUser(u.name);
           return `
             <div class="user-select-card ${isCurrent ? "active" : ""}">
@@ -2447,8 +2470,8 @@
       box.querySelectorAll("[data-switch-user]").forEach((btn) => {
         btn.addEventListener("click", () => {
           pendingSwitchUserName = btn.dataset.switchUser;
-          pendingSwitchPinError = "";
-          renderPinVerifyBox();
+          pendingSwitchPasswordError = "";
+          renderPasswordVerifyBox();
         });
       });
 
@@ -2484,44 +2507,78 @@
       }
     });
 
-    $("newUserPin").addEventListener("input", () => {
-      $("newUserPin").value = $("newUserPin").value.replace(/\D/g, "").slice(0, 4);
+    $("newUserPassword").addEventListener("input", () => {
+      $("newUserPassword").value = $("newUserPassword").value.replace(/\D/g, "").slice(0, 4);
     });
 
-    $("newUserForm").addEventListener("submit", (e) => {
+    $("newUserForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      const name = $("newUserName").value.trim();
-      if (!name) return;
+      const rawName = $("newUserName").value.trim();
+      if (!rawName) return;
 
-      const pinDigits = $("newUserPin").value.replace(/\D/g, "");
-      if (!/^\d{4}$/.test(pinDigits)) {
+      const pwDigits = $("newUserPassword").value.replace(/\D/g, "");
+      if (!/^\d{4}$/.test(pwDigits)) {
         showToast("パスワードは4桁の数字で入力してください");
-        $("newUserPin").focus();
+        $("newUserPassword").focus();
         return;
       }
 
+      const name = normalizeAccountName(rawName);
       const isMaster = name === MASTER_NAME;
-      const existingIdx = users.findIndex((u) => u.name === name);
+      const existing = users.find((u) => u.name === name);
+      const docId = existing?.docId || `user_${encodeURIComponent(name)}`;
+
       const userObj = {
+        docId,
         name,
-        pin: pinDigits,
-        avatar: currentNewUserAvatar || (existingIdx >= 0 ? users[existingIdx].avatar : ""),
-        isMaster
+        password: pwDigits,
+        avatar: currentNewUserAvatar || existing?.avatar || "",
+        isMaster,
+        order: existing?.order ?? users.length + 10
       };
 
-      if (existingIdx >= 0) {
-        users[existingIdx] = userObj;
-      } else {
-        users.push(userObj);
-      }
-
-      saveUsers();
-      setActiveUserName(name);
       pendingSwitchUserName = "";
-      pendingSwitchPinError = "";
+      pendingSwitchPasswordError = "";
+      setActiveUserName(name);
       closeModal("accountModal");
+      setSyncState("同期中...", true);
+
+      try {
+        await setDoc(doc(db, USERS_COL, docId), {
+          name: userObj.name,
+          password: userObj.password,
+          avatar: userObj.avatar,
+          isMaster: userObj.isMaster,
+          order: userObj.order,
+          updatedAt: Date.now()
+        });
+        render();
+        showToast(`${name} でログインしました`);
+      } catch (err) {
+        console.error(err);
+        showToast("アカウントの保存に失敗しました");
+      }
+    });
+
+    function updateSearchClearButtons() {
+      const shopHasText = Boolean(($("searchInput").value || "").trim());
+      const ramenHasText = Boolean(($("ramenSearchInput").value || "").trim());
+      $("clearShopSearchBtn").disabled = !shopHasText;
+      $("clearRamenSearchBtn").disabled = !ramenHasText;
+    }
+
+    $("clearShopSearchBtn").addEventListener("click", () => {
+      if (!($("searchInput").value || "").trim()) return;
+      $("searchInput").value = "";
       render();
-      showToast(`${name} でログインしました`);
+      showToast("検索・絞り込みをクリアしました");
+    });
+
+    $("clearRamenSearchBtn").addEventListener("click", () => {
+      if (!($("ramenSearchInput").value || "").trim()) return;
+      $("ramenSearchInput").value = "";
+      render();
+      showToast("検索・絞り込みをクリアしました");
     });
 
     function getGoogleMapsUrl(address) {
@@ -3430,6 +3487,7 @@
 
     function renderAllRamensView() {
       const rawQ = $("ramenSearchInput").value || "";
+      updateSearchClearButtons();
       renderRamenQuickFilterStrip($("ramenQuickFilterStrip"), rawQ);
 
       const q = rawQ.trim().toLowerCase();
@@ -4004,6 +4062,7 @@
       $("rankingView").style.display = "none";
 
       const rawQ = $("searchInput").value || "";
+      updateSearchClearButtons();
       renderShopQuickFilterStrip($("shopQuickFilterStrip"), rawQ);
 
       const q = rawQ.trim().toLowerCase();
@@ -4232,7 +4291,7 @@
 
       const id = editId || `shop_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
       const cleanTags = normalizeTags(currentShopTags.filter((t) => !isSpecialBadgeTag(t)));
-      const owner = existing ? getOwnerName(existing) : activeUserName;
+      const owner = existing ? getOwnerName(existing) : normalizeAccountName(activeUserName);
 
       const payload = {
         id,
@@ -4443,7 +4502,7 @@
       }
 
       const finalTags = normalizeTags(currentEntryTags.filter((t) => !isSpecialBadgeTag(t)));
-      const owner = existing ? getOwnerName(existing) : activeUserName;
+      const owner = existing ? getOwnerName(existing) : normalizeAccountName(activeUserName);
 
       const payload = {
         id,
@@ -4565,10 +4624,109 @@
       }
     }
 
+    async function seedDefaultUsersIfEmpty() {
+      if (seedingDefaultUsers) return;
+      seedingDefaultUsers = true;
+      try {
+        const batch = writeBatch(db);
+        const defs = getDefaultUsers();
+        for (const u of defs) {
+          const id = `user_${encodeURIComponent(u.name)}`;
+          batch.set(doc(db, USERS_COL, id), {
+            name: u.name,
+            password: u.password,
+            avatar: u.avatar,
+            isMaster: u.isMaster,
+            order: u.order,
+            updatedAt: Date.now()
+          });
+        }
+        await batch.commit();
+      } catch (err) {
+        console.error(err);
+      } finally {
+        seedingDefaultUsers = false;
+      }
+    }
+
     $("searchInput").addEventListener("input", render);
     $("sortSelect").addEventListener("change", render);
     $("ramenSearchInput").addEventListener("input", render);
     $("ramenSortSelect").addEventListener("change", render);
+
+    onSnapshot(
+      collection(db, USERS_COL),
+      async (snap) => {
+        if (snap.empty && !usersLoadedFromFirestore) {
+          usersLoadedFromFirestore = true;
+          users = getDefaultUsers();
+          await seedDefaultUsersIfEmpty();
+          renderAccountListModal();
+          render();
+          return;
+        }
+        usersLoadedFromFirestore = true;
+
+        const map = new Map();
+        for (const d of snap.docs) {
+          const data = d.data();
+          const cleanName = normalizeAccountName(data?.name || d.id.replace(/^user_/, ""));
+          const isM = cleanName === MASTER_NAME;
+          const fallbackPw =
+            isM
+              ? DEFAULT_MASTER_PASSWORD
+              : cleanName === TEST_USER_NAME
+              ? DEFAULT_TEST_PASSWORD
+              : "0000";
+          const pw = normalizePassword(data?.password ?? data?.pin, fallbackPw);
+          const item = {
+            docId: d.id,
+            name: cleanName,
+            password: pw,
+            avatar: data?.avatar || "",
+            isMaster: isM,
+            order: typeof data?.order === "number" ? data.order : 99
+          };
+          const prev = map.get(cleanName);
+          if (!prev || isM) {
+            map.set(cleanName, item);
+          }
+        }
+
+        if (!map.has(MASTER_NAME)) {
+          map.set(MASTER_NAME, {
+            docId: `user_${encodeURIComponent(MASTER_NAME)}`,
+            name: MASTER_NAME,
+            password: DEFAULT_MASTER_PASSWORD,
+            avatar: "",
+            isMaster: true,
+            order: 1
+          });
+        }
+
+        users = Array.from(map.values()).sort((a, b) => {
+          if (a.isMaster && !b.isMaster) return -1;
+          if (!a.isMaster && b.isMaster) return 1;
+          if (a.order !== b.order) return a.order - b.order;
+          return a.name.localeCompare(b.name, "ja");
+        });
+
+        if (!users.some((u) => u.name === normalizeAccountName(activeUserName))) {
+          setActiveUserName(MASTER_NAME);
+        }
+
+        setSyncState("Firestore同期済み", false);
+        if ($("accountModal").classList.contains("open")) {
+          renderAccountListModal();
+          renderPasswordVerifyBox();
+        }
+        render();
+      },
+      (err) => {
+        console.error(err);
+        setSyncState("同期エラー", true);
+      }
+    );
 
     onSnapshot(
       collection(db, SHOPS_COL),
@@ -4578,7 +4736,7 @@
           return {
             id: d.id,
             ...data,
-            createdBy: String(data?.createdBy ?? "").trim() || MASTER_NAME
+            createdBy: normalizeAccountName(data?.createdBy)
           };
         });
         setSyncState("Firestore同期済み", false);
@@ -4598,7 +4756,7 @@
           return {
             id: d.id,
             ...data,
-            createdBy: String(data?.createdBy ?? "").trim() || MASTER_NAME
+            createdBy: normalizeAccountName(data?.createdBy)
           };
         });
         setSyncState("Firestore同期済み", false);
