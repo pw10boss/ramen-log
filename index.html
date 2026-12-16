@@ -2175,7 +2175,7 @@
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
 
-    const APP_VERSION = "v1.5.10";
+    const APP_VERSION = "v1.5.11";
     const MASTER_NAME = "ADMIN";
     const LEGACY_MASTER_NAME = "ASDF";
     const DEFAULT_MASTER_PASSWORD = "0000";
@@ -2183,6 +2183,7 @@
     const DEFAULT_TEST_PASSWORD = "1111";
 
     const ACTIVE_USER_STORAGE_KEY = "ramen_log_active_user_v1";
+    const FAV_RESET_DONE_KEY = "ramen_log_fav_reset_v1511_done";
 
     const USERS_COL = "ramen_users";
     const SHOPS_COL = "ramen_shops";
@@ -2228,9 +2229,24 @@
       } catch (_) {}
     }
 
+    function hasCompletedOneTimeFavReset() {
+      try {
+        return localStorage.getItem(FAV_RESET_DONE_KEY) === "1";
+      } catch (_) {
+        return false;
+      }
+    }
+
+    function markOneTimeFavResetDone() {
+      try {
+        localStorage.setItem(FAV_RESET_DONE_KEY, "1");
+      } catch (_) {}
+    }
+
     let users = getDefaultUsers();
     let usersLoadedFromFirestore = false;
     let seedingDefaultUsers = false;
+    let resettingFavoritesOnce = false;
     let activeUserName = loadActiveUserName();
     let currentNewUserAvatar = "";
     let pendingSwitchUserName = "";
@@ -2394,6 +2410,46 @@
       const cleanUser = normalizeAccountName(userName);
       const goodMap = getEntryGoodsMap(entry);
       return Boolean(goodMap[cleanUser]);
+    }
+
+    async function resetAllShopFavoritesOnce(shopList) {
+      if (resettingFavoritesOnce || hasCompletedOneTimeFavReset()) return;
+      resettingFavoritesOnce = true;
+      markOneTimeFavResetDone();
+
+      if (!Array.isArray(shopList) || shopList.length === 0) {
+        resettingFavoritesOnce = false;
+        return;
+      }
+
+      setSyncState("お気に入りリセット中...", true);
+      try {
+        const batch = writeBatch(db);
+        const now = Date.now();
+        for (const s of shopList) {
+          batch.set(
+            doc(db, SHOPS_COL, s.id),
+            {
+              favoritesByUser: {},
+              heart: deleteField(),
+              updatedAt: now
+            },
+            { merge: true }
+          );
+        }
+        await batch.commit();
+        shops = shopList.map((s) => ({
+          ...s,
+          favoritesByUser: {}
+        }));
+        render();
+        showToast("データベース上のお気に入り店舗を0件にリセットしました");
+      } catch (err) {
+        console.error(err);
+        showToast("お気に入りリセットの反映に失敗しました");
+      } finally {
+        resettingFavoritesOnce = false;
+      }
     }
 
     async function toggleShopFavorite(shopId) {
@@ -4710,7 +4766,7 @@
         batch.set(doc(db, SHOPS_COL, s1), {
           id: s1,
           name: "中華そば 鎌倉亭",
-          favoritesByUser: { [MASTER_NAME]: true },
+          favoritesByUser: {},
           area: "神奈川県鎌倉市小町",
           url: "",
           tags: ["神奈川県", "鎌倉駅"],
@@ -4883,14 +4939,11 @@
 
     onSnapshot(
       collection(db, SHOPS_COL),
-      (snap) => {
-        shops = snap.docs.map((d) => {
+      async (snap) => {
+        const parsedShops = snap.docs.map((d) => {
           const data = d.data();
           const owner = normalizeAccountName(data?.createdBy);
           const favMap = normalizeUserFlagMap(data?.favoritesByUser);
-          if (Object.keys(favMap).length === 0 && Boolean(data?.heart)) {
-            favMap[owner] = true;
-          }
           const cleanShop = {
             id: d.id,
             ...data,
@@ -4900,6 +4953,14 @@
           delete cleanShop.heart;
           return cleanShop;
         });
+
+        if (!hasCompletedOneTimeFavReset() && !resettingFavoritesOnce) {
+          shops = parsedShops.map((s) => ({ ...s, favoritesByUser: {} }));
+          await resetAllShopFavoritesOnce(parsedShops);
+        } else {
+          shops = parsedShops;
+        }
+
         setSyncState("Firestore同期済み", false);
         render();
       },
