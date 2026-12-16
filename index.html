@@ -2175,7 +2175,7 @@
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
 
-    const APP_VERSION = "v1.5.9";
+    const APP_VERSION = "v1.5.10";
     const MASTER_NAME = "ADMIN";
     const LEGACY_MASTER_NAME = "ASDF";
     const DEFAULT_MASTER_PASSWORD = "0000";
@@ -2371,11 +2371,7 @@
     }
 
     function getShopFavoritesMap(shop) {
-      const map = normalizeUserFlagMap(shop?.favoritesByUser);
-      if (Object.keys(map).length === 0 && Boolean(shop?.heart)) {
-        map[getOwnerName(shop)] = true;
-      }
-      return map;
+      return normalizeUserFlagMap(shop?.favoritesByUser);
     }
 
     function getEntryGoodsMap(entry) {
@@ -2406,7 +2402,7 @@
 
       const currentUser = normalizeAccountName(activeUserName);
       const nextFav = !isShopHeart(shop, currentUser);
-      const nextFavoritesByUser = getShopFavoritesMap(shop);
+      const nextFavoritesByUser = { ...getShopFavoritesMap(shop) };
 
       if (nextFav) {
         nextFavoritesByUser[currentUser] = true;
@@ -2414,9 +2410,7 @@
         delete nextFavoritesByUser[currentUser];
       }
 
-      // 旧仕様の heart フィールドを消去し、現在の状態に同期
       shop.favoritesByUser = nextFavoritesByUser;
-      delete shop.heart;
       render();
       setSyncState("同期中...", true);
 
@@ -4442,7 +4436,7 @@
       const cleanTags = normalizeTags(currentShopTags.filter((t) => !isSpecialBadgeTag(t)));
       const currentUser = normalizeAccountName(activeUserName);
       const owner = existing ? getOwnerName(existing) : currentUser;
-      const nextFavoritesByUser = getShopFavoritesMap(existing);
+      const nextFavoritesByUser = { ...getShopFavoritesMap(existing) };
 
       const payload = {
         id,
@@ -4656,7 +4650,7 @@
       const currentUser = normalizeAccountName(activeUserName);
       const owner = existing ? getOwnerName(existing) : currentUser;
 
-      const nextGoodsByUser = getEntryGoodsMap(existing);
+      const nextGoodsByUser = { ...getEntryGoodsMap(existing) };
       if (currentEntryGood) {
         nextGoodsByUser[currentUser] = true;
       } else {
@@ -4892,11 +4886,19 @@
       (snap) => {
         shops = snap.docs.map((d) => {
           const data = d.data();
-          return {
+          const owner = normalizeAccountName(data?.createdBy);
+          const favMap = normalizeUserFlagMap(data?.favoritesByUser);
+          if (Object.keys(favMap).length === 0 && Boolean(data?.heart)) {
+            favMap[owner] = true;
+          }
+          const cleanShop = {
             id: d.id,
             ...data,
-            createdBy: normalizeAccountName(data?.createdBy)
+            createdBy: owner,
+            favoritesByUser: favMap
           };
+          delete cleanShop.heart;
+          return cleanShop;
         });
         setSyncState("Firestore同期済み", false);
         render();
