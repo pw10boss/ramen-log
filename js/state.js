@@ -1,4 +1,4 @@
-export const APP_VERSION = "v1.0.0";
+export const APP_VERSION = "v1.1.0";
 export const MASTER_NAME = "ADMIN";
 export const LEGACY_MASTER_NAME = "ASDF";
 export const DEFAULT_MASTER_PASSWORD = "0000";
