@@ -1135,7 +1135,6 @@
       gap: 6px;
     }
 
-    /* Ranking View: Top 3 Launchpad Grid + 4th+ List */
     .rank-mode-tabs {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -1444,7 +1443,6 @@
       margin-top: 2px;
     }
 
-    /* Bottom Navigation Bar */
     .bottom-nav {
       position: fixed;
       left: 0;
@@ -1494,7 +1492,6 @@
       line-height: 1.1;
     }
 
-    /* Modal */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -2098,7 +2095,6 @@
           </div>
         </div>
 
-        <!-- 0.0 - 5.0 項目別評価（星表示＋数値入力） -->
         <div class="rating-group">
           <div class="rating-group-head">
             <span>項目別評価（0.0 〜 5.0 / 星タップ可）</span>
@@ -2117,7 +2113,6 @@
           </div>
         </div>
 
-        <!-- タグ（分類別：ラーメンの種類） -->
         <div class="field">
           <label for="entryTagInput">タグ（分類別：ラーメンの種類）</label>
           <div class="tag-input-row">
@@ -2157,7 +2152,6 @@
       doc,
       setDoc,
       deleteDoc,
-      deleteField,
       onSnapshot,
       writeBatch
     } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
@@ -2175,7 +2169,7 @@
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
 
-    const APP_VERSION = "v1.5.11";
+    const APP_VERSION = "v1.5.12";
     const MASTER_NAME = "ADMIN";
     const LEGACY_MASTER_NAME = "ASDF";
     const DEFAULT_MASTER_PASSWORD = "0000";
@@ -2183,11 +2177,11 @@
     const DEFAULT_TEST_PASSWORD = "1111";
 
     const ACTIVE_USER_STORAGE_KEY = "ramen_log_active_user_v1";
-    const FAV_RESET_DONE_KEY = "ramen_log_fav_reset_v1511_done";
 
     const USERS_COL = "ramen_users";
     const SHOPS_COL = "ramen_shops";
     const ENTRIES_COL = "ramen_entries";
+    const FAVORITES_COL = "ramen_favorites";
     const HEART_TAG = "♥";
     const GOOD_TAG = "👍";
 
@@ -2229,24 +2223,9 @@
       } catch (_) {}
     }
 
-    function hasCompletedOneTimeFavReset() {
-      try {
-        return localStorage.getItem(FAV_RESET_DONE_KEY) === "1";
-      } catch (_) {
-        return false;
-      }
-    }
-
-    function markOneTimeFavResetDone() {
-      try {
-        localStorage.setItem(FAV_RESET_DONE_KEY, "1");
-      } catch (_) {}
-    }
-
     let users = getDefaultUsers();
     let usersLoadedFromFirestore = false;
     let seedingDefaultUsers = false;
-    let resettingFavoritesOnce = false;
     let activeUserName = loadActiveUserName();
     let currentNewUserAvatar = "";
     let pendingSwitchUserName = "";
@@ -2254,6 +2233,9 @@
 
     let shops = [];
     let entries = [];
+    let favorites = []; // { id, userName, shopId, createdAt }
+    let favoriteIdSet = new Set(); // `${userName}__${shopId}`
+
     let activeTab = "shops"; // "shops" | "ramens" | "rankings"
     let rankMode = "tag"; // "tag" | "item"
     let selectedShopId = null;
@@ -2288,6 +2270,86 @@
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;")
         .replace(/'/g, "&#39;");
+    }
+
+    function getFavoriteDocId(userName, shopId) {
+      const cleanUser = normalizeAccountName(userName);
+      return `${encodeURIComponent(cleanUser)}__${encodeURIComponent(String(shopId))}`;
+    }
+
+    function rebuildFavoriteSet(favDocs) {
+      const nextSet = new Set();
+      for (const f of favDocs) {
+        const cleanUser = normalizeAccountName(f.userName);
+        if (cleanUser && f.shopId) {
+          nextSet.add(`${cleanUser}__${f.shopId}`);
+        }
+      }
+      favoriteIdSet = nextSet;
+    }
+
+    function isShopHeart(shop, userName = activeUserName) {
+      if (!shop?.id) return false;
+      const cleanUser = normalizeAccountName(userName);
+      return favoriteIdSet.has(`${cleanUser}__${shop.id}`);
+    }
+
+    async function toggleShopFavorite(shopId) {
+      const shop = shops.find((s) => s.id === shopId);
+      if (!shop) return;
+
+      const currentUser = normalizeAccountName(activeUserName);
+      const key = `${currentUser}__${shopId}`;
+      const favDocId = getFavoriteDocId(currentUser, shopId);
+      const currentlyFav = favoriteIdSet.has(key);
+
+      if (currentlyFav) {
+        favoriteIdSet.delete(key);
+        favorites = favorites.filter((f) => !(normalizeAccountName(f.userName) === currentUser && f.shopId === shopId));
+      } else {
+        favoriteIdSet.add(key);
+        favorites = [
+          ...favorites.filter((f) => !(normalizeAccountName(f.userName) === currentUser && f.shopId === shopId)),
+          { id: favDocId, userName: currentUser, shopId, createdAt: Date.now() }
+        ];
+      }
+
+      render();
+      setSyncState("同期中...", true);
+
+      try {
+        if (currentlyFav) {
+          await deleteDoc(doc(db, FAVORITES_COL, favDocId));
+          showToast(`${currentUser} のお気に入りから外しました（♡）`);
+        } else {
+          await setDoc(doc(db, FAVORITES_COL, favDocId), {
+            userName: currentUser,
+            shopId,
+            createdAt: Date.now()
+          });
+          showToast(`${currentUser} のお気に入りに追加しました（♥）`);
+        }
+      } catch (err) {
+        console.error(err);
+        showToast("お気に入りの更新に失敗しました");
+      }
+    }
+
+    function renderShopFavToggleBtnHtml(shop) {
+      const hasHeart = isShopHeart(shop, activeUserName);
+      const label = hasHeart
+        ? `${activeUserName} のお気に入り解除（♥）`
+        : `${activeUserName} のお気に入りに追加（♡）`;
+      return `
+        <button
+          type="button"
+          class="shop-fav-btn ${hasHeart ? "active" : ""}"
+          data-toggle-fav="${escapeHtml(shop.id)}"
+          aria-pressed="${String(hasHeart)}"
+          title="${escapeHtml(label)}"
+          aria-label="${escapeHtml(label)}"
+        >${hasHeart ? "♥" : "♡"}</button>
+      `;
     }
 
     function getUserInfo(name) {
@@ -2386,10 +2448,6 @@
       return out;
     }
 
-    function getShopFavoritesMap(shop) {
-      return normalizeUserFlagMap(shop?.favoritesByUser);
-    }
-
     function getEntryGoodsMap(entry) {
       const map = normalizeUserFlagMap(entry?.goodsByUser);
       if (Object.keys(map).length === 0 && Boolean(entry?.good)) {
@@ -2398,114 +2456,11 @@
       return map;
     }
 
-    function isShopHeart(shop, userName = activeUserName) {
-      if (!shop) return false;
-      const cleanUser = normalizeAccountName(userName);
-      const favMap = getShopFavoritesMap(shop);
-      return Boolean(favMap[cleanUser]);
-    }
-
     function isEntryGood(entry, userName = activeUserName) {
       if (!entry) return false;
       const cleanUser = normalizeAccountName(userName);
       const goodMap = getEntryGoodsMap(entry);
       return Boolean(goodMap[cleanUser]);
-    }
-
-    async function resetAllShopFavoritesOnce(shopList) {
-      if (resettingFavoritesOnce || hasCompletedOneTimeFavReset()) return;
-      resettingFavoritesOnce = true;
-      markOneTimeFavResetDone();
-
-      if (!Array.isArray(shopList) || shopList.length === 0) {
-        resettingFavoritesOnce = false;
-        return;
-      }
-
-      setSyncState("お気に入りリセット中...", true);
-      try {
-        const batch = writeBatch(db);
-        const now = Date.now();
-        for (const s of shopList) {
-          batch.set(
-            doc(db, SHOPS_COL, s.id),
-            {
-              favoritesByUser: {},
-              heart: deleteField(),
-              updatedAt: now
-            },
-            { merge: true }
-          );
-        }
-        await batch.commit();
-        shops = shopList.map((s) => ({
-          ...s,
-          favoritesByUser: {}
-        }));
-        render();
-        showToast("データベース上のお気に入り店舗を0件にリセットしました");
-      } catch (err) {
-        console.error(err);
-        showToast("お気に入りリセットの反映に失敗しました");
-      } finally {
-        resettingFavoritesOnce = false;
-      }
-    }
-
-    async function toggleShopFavorite(shopId) {
-      const shop = shops.find((s) => s.id === shopId);
-      if (!shop) return;
-
-      const currentUser = normalizeAccountName(activeUserName);
-      const nextFav = !isShopHeart(shop, currentUser);
-      const nextFavoritesByUser = { ...getShopFavoritesMap(shop) };
-
-      if (nextFav) {
-        nextFavoritesByUser[currentUser] = true;
-      } else {
-        delete nextFavoritesByUser[currentUser];
-      }
-
-      shop.favoritesByUser = nextFavoritesByUser;
-      render();
-      setSyncState("同期中...", true);
-
-      try {
-        await setDoc(
-          doc(db, SHOPS_COL, shopId),
-          {
-            favoritesByUser: nextFavoritesByUser,
-            heart: deleteField(),
-            updatedAt: Date.now()
-          },
-          { merge: true }
-        );
-        showToast(
-          nextFav
-            ? `${currentUser} のお気に入りに追加しました（♥）`
-            : `${currentUser} のお気に入りから外しました（♡）`
-        );
-      } catch (err) {
-        console.error(err);
-        showToast("お気に入りの更新に失敗しました");
-      }
-    }
-
-    function renderShopFavToggleBtnHtml(shop) {
-      const hasHeart = isShopHeart(shop, activeUserName);
-      const label = hasHeart
-        ? `${activeUserName} のお気に入り解除（♥）`
-        : `${activeUserName} のお気に入りに追加（♡）`;
-      return `
-        <button
-          type="button"
-          class="shop-fav-btn ${hasHeart ? "active" : ""}"
-          data-toggle-fav="${escapeHtml(shop.id)}"
-          aria-pressed="${String(hasHeart)}"
-          title="${escapeHtml(label)}"
-          aria-label="${escapeHtml(label)}"
-        >${hasHeart ? "♥" : "♡"}</button>
-      `;
     }
 
     function renderAvatarHtml(userInfo, sizeClass = "user-avatar-xs") {
@@ -4492,12 +4447,10 @@
       const cleanTags = normalizeTags(currentShopTags.filter((t) => !isSpecialBadgeTag(t)));
       const currentUser = normalizeAccountName(activeUserName);
       const owner = existing ? getOwnerName(existing) : currentUser;
-      const nextFavoritesByUser = { ...getShopFavoritesMap(existing) };
 
       const payload = {
         id,
         name,
-        favoritesByUser: nextFavoritesByUser,
         area: $("shopArea").value.trim(),
         url: $("shopUrl").value.trim(),
         tags: cleanTags,
@@ -4539,6 +4492,9 @@
         entries
           .filter((e) => e.shopId === shopId)
           .forEach((en) => batch.delete(doc(db, ENTRIES_COL, en.id)));
+        favorites
+          .filter((f) => f.shopId === shopId)
+          .forEach((fav) => batch.delete(doc(db, FAVORITES_COL, fav.id)));
         await batch.commit();
         showToast("削除しました");
       } catch (err) {
@@ -4766,7 +4722,6 @@
         batch.set(doc(db, SHOPS_COL, s1), {
           id: s1,
           name: "中華そば 鎌倉亭",
-          favoritesByUser: {},
           area: "神奈川県鎌倉市小町",
           url: "",
           tags: ["神奈川県", "鎌倉駅"],
@@ -4779,7 +4734,6 @@
         batch.set(doc(db, SHOPS_COL, s2), {
           id: s2,
           name: "麺処 大船軒",
-          favoritesByUser: {},
           area: "神奈川県鎌倉市大船",
           url: "",
           tags: ["神奈川県", "大船駅"],
@@ -4939,28 +4893,41 @@
 
     onSnapshot(
       collection(db, SHOPS_COL),
-      async (snap) => {
-        const parsedShops = snap.docs.map((d) => {
+      (snap) => {
+        shops = snap.docs.map((d) => {
           const data = d.data();
           const owner = normalizeAccountName(data?.createdBy);
-          const favMap = normalizeUserFlagMap(data?.favoritesByUser);
           const cleanShop = {
             id: d.id,
             ...data,
-            createdBy: owner,
-            favoritesByUser: favMap
+            createdBy: owner
           };
           delete cleanShop.heart;
+          delete cleanShop.favoritesByUser;
           return cleanShop;
         });
+        setSyncState("Firestore同期済み", false);
+        render();
+      },
+      (err) => {
+        console.error(err);
+        setSyncState("同期エラー", true);
+      }
+    );
 
-        if (!hasCompletedOneTimeFavReset() && !resettingFavoritesOnce) {
-          shops = parsedShops.map((s) => ({ ...s, favoritesByUser: {} }));
-          await resetAllShopFavoritesOnce(parsedShops);
-        } else {
-          shops = parsedShops;
-        }
-
+    onSnapshot(
+      collection(db, FAVORITES_COL),
+      (snap) => {
+        favorites = snap.docs.map((d) => {
+          const data = d.data();
+          return {
+            id: d.id,
+            userName: normalizeAccountName(data?.userName),
+            shopId: String(data?.shopId || ""),
+            createdAt: data?.createdAt || 0
+          };
+        });
+        rebuildFavoriteSet(favorites);
         setSyncState("Firestore同期済み", false);
         render();
       },
