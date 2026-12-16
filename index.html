@@ -279,6 +279,20 @@
       background: var(--surface-2);
     }
 
+    .btn-danger-ghost {
+      background: #fff1f2;
+      border: 1px solid #fecdd3;
+      color: var(--accent);
+      font-weight: 700;
+      padding: 5px 9px;
+      border-radius: 8px;
+      font-size: 0.76rem;
+    }
+
+    .btn-danger-ghost:hover {
+      background: #ffe4e6;
+    }
+
     .container {
       max-width: 860px;
       margin: 0 auto;
@@ -1742,6 +1756,13 @@
       min-width: 0;
     }
 
+    .user-select-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
     .modal-foot {
       display: flex;
       justify-content: flex-end;
@@ -2093,7 +2114,7 @@
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
 
-    const APP_VERSION = "v1.5.3";
+    const APP_VERSION = "v1.5.4";
     const MASTER_NAME = "ASDF";
     const DEFAULT_MASTER_PIN = "0000";
     const TEST_USER_NAME = "TEST";
@@ -2129,9 +2150,8 @@
         if (!Array.isArray(parsed) || !parsed.length) return defaults;
 
         const map = new Map();
-        for (const d of defaults) {
-          map.set(d.name, { ...d });
-        }
+        const masterDef = defaults[0];
+        map.set(masterDef.name, { ...masterDef });
 
         for (const u of parsed) {
           const n = String(u?.name ?? "").trim();
@@ -2233,6 +2253,38 @@
 
     function isCurrentUserMaster() {
       return activeUserName === MASTER_NAME;
+    }
+
+    function canMasterDeleteUser(targetUserName) {
+      if (!isCurrentUserMaster()) return false;
+      if (!targetUserName || targetUserName === MASTER_NAME) return false;
+      if (targetUserName === activeUserName) return false;
+      return users.some((u) => u.name === targetUserName);
+    }
+
+    function deleteAccountByMaster(targetUserName) {
+      if (!canMasterDeleteUser(targetUserName)) return;
+      if (!confirm(`アカウント「${targetUserName}」を削除しますか？`)) return;
+
+      users = users.filter((u) => u.name !== targetUserName);
+      if (!users.some((u) => u.name === MASTER_NAME)) {
+        users.unshift({ name: MASTER_NAME, pin: DEFAULT_MASTER_PIN, avatar: "", isMaster: true });
+      }
+      saveUsers();
+
+      if (pendingSwitchUserName === targetUserName) {
+        pendingSwitchUserName = "";
+        pendingSwitchPinError = "";
+      }
+
+      if (activeUserName === targetUserName) {
+        setActiveUserName(MASTER_NAME);
+      }
+
+      renderAccountListModal();
+      renderPinVerifyBox();
+      render();
+      showToast(`アカウント「${targetUserName}」を削除しました`);
     }
 
     function getOwnerName(item) {
@@ -2368,17 +2420,25 @@
       box.innerHTML = users
         .map((u) => {
           const isCurrent = u.name === activeUserName;
+          const canDel = canMasterDeleteUser(u.name);
           return `
             <div class="user-select-card ${isCurrent ? "active" : ""}">
               <div class="user-select-left">
                 ${renderAvatarHtml(u, "user-avatar-sm")}
                 <span style="font-size:0.9rem;">${renderColoredUserNameHtml(u)}</span>
               </div>
-              ${
-                isCurrent
-                  ? `<span style="font-size:0.76rem; font-weight:800; color:#b45309;">使用中</span>`
-                  : `<button type="button" class="btn-secondary" style="padding:5px 10px; font-size:0.78rem;" data-switch-user="${escapeHtml(u.name)}">切り替え</button>`
-              }
+              <div class="user-select-actions">
+                ${
+                  isCurrent
+                    ? `<span style="font-size:0.76rem; font-weight:800; color:#b45309;">使用中</span>`
+                    : `<button type="button" class="btn-secondary" style="padding:5px 10px; font-size:0.78rem;" data-switch-user="${escapeHtml(u.name)}">切り替え</button>`
+                }
+                ${
+                  canDel
+                    ? `<button type="button" class="btn-danger-ghost" data-delete-user="${escapeHtml(u.name)}">削除</button>`
+                    : ""
+                }
+              </div>
             </div>
           `;
         })
@@ -2389,6 +2449,12 @@
           pendingSwitchUserName = btn.dataset.switchUser;
           pendingSwitchPinError = "";
           renderPinVerifyBox();
+        });
+      });
+
+      box.querySelectorAll("[data-delete-user]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          deleteAccountByMaster(btn.dataset.deleteUser);
         });
       });
     }
