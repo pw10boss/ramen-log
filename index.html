@@ -21,6 +21,9 @@
       --gold: #e09f3e;
       --gold-dark: #d97706;
       --star-empty: #d6d3d1;
+      --heart: #e11d48;
+      --heart-bg: #fff1f2;
+      --heart-border: #fecdd3;
       --ok: #15803d;
       --ok-bg: #dcfce7;
       --sync-bg: #fef3c7;
@@ -242,7 +245,64 @@
       border-radius: 10px;
       background: var(--surface-2);
       font-size: 16px;
+      margin-bottom: 8px;
+    }
+
+    /* Quick Tag & Heart Filter Strip */
+    .filter-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
       margin-bottom: 10px;
+    }
+
+    .filter-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      color: #44403c;
+      padding: 4px 10px;
+      border-radius: 999px;
+      line-height: 1.3;
+      transition: background 0.15s, border-color 0.15s, color 0.15s;
+    }
+
+    .filter-chip:hover {
+      background: #f5f0e8;
+      border-color: #d6c8b8;
+    }
+
+    .filter-chip.active {
+      background: #1c1917;
+      border-color: #1c1917;
+      color: #fff;
+    }
+
+    .filter-chip.heart-chip {
+      background: var(--heart-bg);
+      border-color: var(--heart-border);
+      color: var(--heart);
+      font-weight: 700;
+    }
+
+    .filter-chip.heart-chip:hover {
+      background: #ffe4e6;
+    }
+
+    .filter-chip.heart-chip.active {
+      background: var(--heart);
+      border-color: var(--heart);
+      color: #fff;
+    }
+
+    .filter-chip-count {
+      font-size: 0.7rem;
+      opacity: 0.78;
     }
 
     .toolbar-meta {
@@ -500,6 +560,19 @@
       color: var(--ink);
     }
 
+    .tag-search-btn.is-heart {
+      background: var(--heart-bg);
+      border-color: var(--heart-border);
+      color: var(--heart);
+      font-weight: 700;
+    }
+
+    .tag-search-btn.is-heart:hover {
+      background: #ffe4e6;
+      border-color: #fda4af;
+      color: var(--heart);
+    }
+
     .tag-remove-btn {
       padding: 0 2px;
       font-size: 0.82rem;
@@ -527,6 +600,32 @@
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
+    }
+
+    /* Heart toggle button in Entry Modal */
+    .heart-toggle-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--surface-2);
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 0.88rem;
+      transition: background 0.15s, border-color 0.15s, color 0.15s;
+    }
+
+    .heart-toggle-btn.active {
+      background: var(--heart-bg);
+      border-color: var(--heart);
+      color: var(--heart);
+    }
+
+    .heart-toggle-icon {
+      font-size: 1.05rem;
+      line-height: 1;
     }
 
     /* 店舗詳細（登録したラーメン一覧画面） */
@@ -695,6 +794,152 @@
       gap: 6px;
     }
 
+    /* Ranking View */
+    .rank-mode-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .rank-mode-btn {
+      padding: 9px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: var(--surface-2);
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 0.86rem;
+      text-align: center;
+    }
+
+    .rank-mode-btn.active {
+      background: #1c1917;
+      border-color: #1c1917;
+      color: #fbbf24;
+    }
+
+    .rank-controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .rank-controls-row select {
+      flex: 1 1 160px;
+      padding: 8px 10px;
+      border-radius: 9px;
+      border: 1px solid var(--line);
+      background: var(--surface-2);
+      color: var(--ink);
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    @media (min-width: 640px) {
+      .rank-controls-row select {
+        font-size: 0.88rem;
+      }
+    }
+
+    .rank-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px 14px;
+      box-shadow: var(--shadow);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .rank-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .rank-medal {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      color: var(--muted);
+      font-weight: 800;
+      font-size: 0.9rem;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .rank-medal.top1 {
+      background: #fef3c7;
+      border-color: #f59e0b;
+      color: #b45309;
+    }
+
+    .rank-medal.top2 {
+      background: #f3f4f6;
+      border-color: #9ca3af;
+      color: #374151;
+    }
+
+    .rank-medal.top3 {
+      background: #ffedd5;
+      border-color: #fb923c;
+      color: #c2410c;
+    }
+
+    .rank-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .rank-title {
+      font-weight: 800;
+      font-size: 0.98rem;
+      color: var(--ink);
+      overflow-wrap: anywhere;
+    }
+
+    .rank-sub {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 2px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .rank-right {
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    .rank-score {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--accent);
+      line-height: 1.1;
+    }
+
+    .rank-score.is-star {
+      color: var(--gold-dark);
+    }
+
+    .rank-sub-score {
+      font-size: 0.74rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
     /* Bottom Navigation Bar */
     .bottom-nav {
       position: fixed;
@@ -712,8 +957,8 @@
       max-width: 860px;
       margin: 0 auto;
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 6px;
     }
 
     .bottom-tab {
@@ -722,10 +967,10 @@
       align-items: center;
       justify-content: center;
       gap: 2px;
-      padding: 6px 8px;
+      padding: 6px 6px;
       border-radius: 10px;
       color: #a8a29e;
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       font-weight: 700;
       transition: background 0.15s, color 0.15s;
     }
@@ -1022,6 +1267,7 @@
     <div id="listView">
       <section class="toolbar">
         <input type="search" class="search-input" id="searchInput" placeholder="店名・場所・ラーメン名・タグで検索..." />
+        <div class="filter-strip" id="shopQuickFilterStrip"></div>
         <div class="toolbar-meta">
           <span id="filteredCount">全 0 店舗</span>
           <div>
@@ -1042,6 +1288,7 @@
     <div id="ramenListView" style="display:none;">
       <section class="toolbar">
         <input type="search" class="search-input" id="ramenSearchInput" placeholder="ラーメン名・店名・タグ・感想で検索..." />
+        <div class="filter-strip" id="ramenQuickFilterStrip"></div>
         <div class="toolbar-meta">
           <span id="ramenFilteredCount">全 0 杯</span>
           <div>
@@ -1059,6 +1306,29 @@
       <section id="ramenContentArea"></section>
     </div>
 
+    <div id="rankingView" style="display:none;">
+      <section class="toolbar">
+        <div class="rank-mode-tabs">
+          <button type="button" class="rank-mode-btn active" id="rankModeTagBtn">🏷️ タグ別ランキング</button>
+          <button type="button" class="rank-mode-btn" id="rankModeItemBtn">⭐ 項目別ランキング</button>
+        </div>
+
+        <div id="rankTagControls" class="rank-controls-row">
+          <select id="rankTagSelect" aria-label="ランキング対象タグ"></select>
+          <select id="rankTagTargetSelect" aria-label="集計対象">
+            <option value="ramen">ラーメン別（点数順）</option>
+            <option value="shop">店舗別（平均点順）</option>
+          </select>
+        </div>
+
+        <div id="rankItemControls" class="rank-controls-row" style="display:none;">
+          <select id="rankItemSelect" aria-label="ランキング対象項目"></select>
+        </div>
+      </section>
+
+      <section id="rankingContentArea"></section>
+    </div>
+
     <div id="detailView" style="display:none;"></div>
   </main>
 
@@ -1071,6 +1341,10 @@
       <button type="button" class="bottom-tab" id="tabRamens">
         <span class="bottom-tab-icon">🍜</span>
         <span>ラーメン一覧</span>
+      </button>
+      <button type="button" class="bottom-tab" id="tabRankings">
+        <span class="bottom-tab-icon">🏆</span>
+        <span>ランキング</span>
       </button>
     </div>
   </nav>
@@ -1144,6 +1418,15 @@
           <label for="entryRamenName">ラーメン・メニュー名 *</label>
           <input type="text" id="entryRamenName" required placeholder="例: 特製醤油らーめん" />
         </div>
+
+        <div class="field">
+          <label>お気に入り（♡タグ）</label>
+          <button type="button" class="heart-toggle-btn" id="entryHeartBtn" aria-pressed="false">
+            <span class="heart-toggle-icon" id="entryHeartIcon">♡</span>
+            <span id="entryHeartText">お気に入りに追加</span>
+          </button>
+        </div>
+
         <div class="field">
           <label for="entryDate">食べた日 *</label>
           <input type="date" id="entryDate" required />
@@ -1234,16 +1517,19 @@
 
     const SHOPS_COL = "ramen_shops";
     const ENTRIES_COL = "ramen_entries";
+    const HEART_TAG = "♡";
 
     let shops = [];
     let entries = [];
-    let activeTab = "shops"; // "shops" | "ramens"
+    let activeTab = "shops"; // "shops" | "ramens" | "rankings"
+    let rankMode = "tag"; // "tag" | "item"
     let selectedShopId = null;
     let currentShopPhotoData = "";
     let currentPhotoData = "";
     let currentRatings = [];
     let currentShopTags = [];
     let currentEntryTags = [];
+    let currentEntryHeart = false;
 
     const $ = (id) => document.getElementById(id);
 
@@ -1313,34 +1599,6 @@
       return `<img src="${photo}" class="shop-thumb-side" alt="${escapeHtml(shopName || "店舗写真")}" />`;
     }
 
-    function searchByTag(tag) {
-      const val = String(tag ?? "").trim();
-      if (!val) return;
-      if (activeTab === "ramens" && !selectedShopId) {
-        $("ramenSearchInput").value = val;
-      } else {
-        activeTab = "shops";
-        selectedShopId = null;
-        $("searchInput").value = val;
-      }
-      window.scrollTo({ top: 0, behavior: "instant" });
-      render();
-      showToast(`「${val}」で検索しました`);
-    }
-
-    function renderSearchableTagList(tagList) {
-      if (!tagList.length) return "";
-      return `<div class="tag-list">${tagList
-        .map((t) => `<button type="button" class="tag-search-btn" data-search-tag="${escapeHtml(t)}">${escapeHtml(t)}</button>`)
-        .join("")}</div>`;
-    }
-
-    function bindSearchableTagButtons(rootEl) {
-      rootEl.querySelectorAll("[data-search-tag]").forEach((btn) => {
-        btn.addEventListener("click", () => searchByTag(btn.dataset.searchTag));
-      });
-    }
-
     function normalizeTags(raw) {
       if (!Array.isArray(raw)) return [];
       const seen = new Set();
@@ -1354,11 +1612,125 @@
       return out;
     }
 
+    function isHeartTag(tag) {
+      return tag === HEART_TAG || tag === "♥";
+    }
+
+    function orderTagsHeartFirst(tags) {
+      const hearts = tags.filter((t) => isHeartTag(t));
+      const others = tags.filter((t) => !isHeartTag(t));
+      return hearts.length ? [HEART_TAG, ...others] : others;
+    }
+
     function getCombinedShopListTags(shop) {
       const entryTags = entries
         .filter((e) => e.shopId === shop.id)
         .flatMap((e) => normalizeTags(e.tags));
-      return normalizeTags([...normalizeTags(shop?.tags), ...entryTags]);
+      return orderTagsHeartFirst(normalizeTags([...normalizeTags(shop?.tags), ...entryTags]));
+    }
+
+    function getPopularTags(limit = 10) {
+      const counts = new Map();
+      const shopMap = new Map(shops.map((s) => [s.id, s]));
+
+      for (const shop of shops) {
+        const combined = getCombinedShopListTags(shop);
+        for (const t of combined) {
+          if (isHeartTag(t)) continue;
+          counts.set(t, (counts.get(t) || 0) + 1);
+        }
+      }
+      for (const en of entries) {
+        if (!shopMap.has(en.shopId)) continue;
+        for (const t of normalizeTags(en.tags)) {
+          if (isHeartTag(t)) continue;
+          if (!counts.has(t)) counts.set(t, 1);
+        }
+      }
+
+      return Array.from(counts.entries())
+        .sort((a, b) => {
+          if (b[1] !== a[1]) return b[1] - a[1];
+          return a[0].localeCompare(b[0], "ja");
+        })
+        .slice(0, limit);
+    }
+
+    function renderQuickFilterStrip(stripEl, currentQuery) {
+      const qTrim = String(currentQuery ?? "").trim();
+      const isHeartActive = isHeartTag(qTrim);
+      const popular = getPopularTags(10);
+
+      const heartBtn = `
+        <button type="button" class="filter-chip heart-chip ${isHeartActive ? "active" : ""}" data-quick-tag="${HEART_TAG}">
+          <span>♥ お気に入り</span>
+        </button>
+      `;
+
+      const popularBtns = popular
+        .map(([tag, cnt]) => {
+          const isActive = qTrim.toLowerCase() === tag.toLowerCase();
+          return `
+            <button type="button" class="filter-chip ${isActive ? "active" : ""}" data-quick-tag="${escapeHtml(tag)}">
+              <span>#${escapeHtml(tag)}</span>
+              <span class="filter-chip-count">${cnt}</span>
+            </button>
+          `;
+        })
+        .join("");
+
+      stripEl.innerHTML = heartBtn + popularBtns;
+
+      stripEl.querySelectorAll("[data-quick-tag]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const tag = btn.dataset.quickTag;
+          const inputEl = stripEl.id === "ramenQuickFilterStrip" ? $("ramenSearchInput") : $("searchInput");
+          const cur = (inputEl.value || "").trim();
+          if ((isHeartTag(tag) && isHeartTag(cur)) || cur.toLowerCase() === tag.toLowerCase()) {
+            inputEl.value = "";
+            render();
+            showToast("絞り込みを解除しました");
+          } else {
+            inputEl.value = tag;
+            render();
+            showToast(isHeartTag(tag) ? "お気に入りで絞り込みました" : `「${tag}」で絞り込みました`);
+          }
+        });
+      });
+    }
+
+    function searchByTag(tag) {
+      const val = String(tag ?? "").trim();
+      if (!val) return;
+      if (activeTab === "ramens" && !selectedShopId) {
+        $("ramenSearchInput").value = val;
+      } else {
+        activeTab = "shops";
+        selectedShopId = null;
+        $("searchInput").value = val;
+      }
+      window.scrollTo({ top: 0, behavior: "instant" });
+      render();
+      showToast(isHeartTag(val) ? "お気に入りで検索しました" : `「${val}」で検索しました`);
+    }
+
+    function renderSearchableTagList(tagList) {
+      const ordered = orderTagsHeartFirst(tagList);
+      if (!ordered.length) return "";
+      return `<div class="tag-list">${ordered
+        .map((t) => {
+          const heart = isHeartTag(t);
+          return `<button type="button" class="tag-search-btn ${heart ? "is-heart" : ""}" data-search-tag="${escapeHtml(t)}">${
+            heart ? "♥ お気に入り" : escapeHtml(t)
+          }</button>`;
+        })
+        .join("")}</div>`;
+    }
+
+    function bindSearchableTagButtons(rootEl) {
+      rootEl.querySelectorAll("[data-search-tag]").forEach((btn) => {
+        btn.addEventListener("click", () => searchByTag(btn.dataset.searchTag));
+      });
     }
 
     function renderTagChips(wrap, list, onRemove) {
@@ -1411,9 +1783,24 @@
       }
     });
 
+    function syncEntryHeartUI() {
+      const btn = $("entryHeartBtn");
+      btn.classList.toggle("active", currentEntryHeart);
+      btn.setAttribute("aria-pressed", String(currentEntryHeart));
+      $("entryHeartIcon").textContent = currentEntryHeart ? "♥" : "♡";
+      $("entryHeartText").textContent = currentEntryHeart ? "お気に入り登録済み（♡）" : "お気に入りに追加";
+    }
+
+    $("entryHeartBtn").addEventListener("click", () => {
+      currentEntryHeart = !currentEntryHeart;
+      syncEntryHeartUI();
+    });
+
     function renderEntryTagEditor() {
-      renderTagChips($("entryTagList"), currentEntryTags, (idx) => {
-        currentEntryTags.splice(idx, 1);
+      const visibleTags = currentEntryTags.filter((t) => !isHeartTag(t));
+      renderTagChips($("entryTagList"), visibleTags, (idx) => {
+        const target = visibleTags[idx];
+        currentEntryTags = currentEntryTags.filter((t) => t !== target);
         renderEntryTagEditor();
       });
     }
@@ -1422,7 +1809,12 @@
       const inp = $("entryTagInput");
       const parts = parseTagInput(inp.value);
       if (!parts.length) return;
-      currentEntryTags = normalizeTags([...currentEntryTags, ...parts]);
+      if (parts.some((p) => isHeartTag(p))) {
+        currentEntryHeart = true;
+        syncEntryHeartUI();
+      }
+      const nonHearts = parts.filter((p) => !isHeartTag(p));
+      currentEntryTags = normalizeTags([...currentEntryTags, ...nonHearts]);
       inp.value = "";
       renderEntryTagEditor();
     }
@@ -1695,10 +2087,12 @@
 
     $("tabShops").addEventListener("click", () => switchTab("shops"));
     $("tabRamens").addEventListener("click", () => switchTab("ramens"));
+    $("tabRankings").addEventListener("click", () => switchTab("rankings"));
 
     function updateBottomNavUI() {
       $("tabShops").classList.toggle("active", activeTab === "shops");
       $("tabRamens").classList.toggle("active", activeTab === "ramens");
+      $("tabRankings").classList.toggle("active", activeTab === "rankings");
     }
 
     function renderTopbar(activeShop) {
@@ -1834,7 +2228,10 @@
     }
 
     function renderAllRamensView() {
-      const q = ($("ramenSearchInput").value || "").trim().toLowerCase();
+      const rawQ = $("ramenSearchInput").value || "";
+      renderQuickFilterStrip($("ramenQuickFilterStrip"), rawQ);
+
+      const q = rawQ.trim().toLowerCase();
       const sortMode = $("ramenSortSelect").value;
 
       const shopMap = new Map(shops.map((s) => [s.id, s]));
@@ -1843,6 +2240,9 @@
       let filtered = validEntries.filter((en) => {
         if (!q) return true;
         const shop = shopMap.get(en.shopId);
+        if (isHeartTag(q)) {
+          return normalizeTags(en.tags).some((t) => isHeartTag(t));
+        }
         return (
           (en.ramenName || "").toLowerCase().includes(q) ||
           (en.memo || "").toLowerCase().includes(q) ||
@@ -1910,6 +2310,319 @@
       bindEntryCardActions(area);
     }
 
+    function getAllAvailableTagsForRanking() {
+      const shopMap = new Map(shops.map((s) => [s.id, s]));
+      const counts = new Map();
+
+      for (const s of shops) {
+        for (const t of getCombinedShopListTags(s)) {
+          counts.set(t, (counts.get(t) || 0) + 1);
+        }
+      }
+      for (const e of entries) {
+        if (!shopMap.has(e.shopId)) continue;
+        for (const t of normalizeTags(e.tags)) {
+          const norm = isHeartTag(t) ? HEART_TAG : t;
+          if (!counts.has(norm)) counts.set(norm, 1);
+        }
+      }
+
+      return Array.from(counts.entries()).sort((a, b) => {
+        if (isHeartTag(a[0])) return -1;
+        if (isHeartTag(b[0])) return 1;
+        if (b[1] !== a[1]) return b[1] - a[1];
+        return a[0].localeCompare(b[0], "ja");
+      });
+    }
+
+    function getAllRatingItemsForRanking() {
+      const shopMap = new Map(shops.map((s) => [s.id, s]));
+      const counts = new Map();
+      counts.set("スープ", 0);
+      counts.set("麺", 0);
+
+      for (const en of entries) {
+        if (!shopMap.has(en.shopId)) continue;
+        for (const r of normalizeEntryRatings(en)) {
+          const lbl = (r.label || "").trim();
+          if (!lbl) continue;
+          counts.set(lbl, (counts.get(lbl) || 0) + 1);
+        }
+      }
+
+      return Array.from(counts.entries()).sort((a, b) => {
+        if (a[0] === "スープ") return -1;
+        if (b[0] === "スープ") return 1;
+        if (a[0] === "麺") return -1;
+        if (b[0] === "麺") return 1;
+        if (b[1] !== a[1]) return b[1] - a[1];
+        return a[0].localeCompare(b[0], "ja");
+      });
+    }
+
+    function renderMedalHtml(idx) {
+      const rank = idx + 1;
+      const cls = rank === 1 ? "top1" : rank === 2 ? "top2" : rank === 3 ? "top3" : "";
+      return `<div class="rank-medal ${cls}">${rank}</div>`;
+    }
+
+    function renderRankingView() {
+      $("rankModeTagBtn").classList.toggle("active", rankMode === "tag");
+      $("rankModeItemBtn").classList.toggle("active", rankMode === "item");
+      $("rankTagControls").style.display = rankMode === "tag" ? "flex" : "none";
+      $("rankItemControls").style.display = rankMode === "item" ? "flex" : "none";
+
+      const shopMap = new Map(shops.map((s) => [s.id, s]));
+      const validEntries = entries.filter((e) => shopMap.has(e.shopId));
+      const area = $("rankingContentArea");
+
+      if (!shops.length) {
+        area.innerHTML = `
+          <div class="empty-box">
+            <div class="empty-icon">🏆</div>
+            <div class="empty-title">ランキング表示するデータがまだありません</div>
+            <div class="empty-desc">お店とラーメンを記録すると、タグ別・項目別ランキングが自動で作られます。</div>
+          </div>
+        `;
+        return;
+      }
+
+      if (rankMode === "tag") {
+        const tagSel = $("rankTagSelect");
+        const prevTag = tagSel.value;
+        const allTags = getAllAvailableTagsForRanking();
+
+        const optionsHtml =
+          `<option value="__ALL__">すべてのタグ（総合）</option>` +
+          allTags
+            .map(([t, cnt]) => {
+              const label = isHeartTag(t) ? `♥ お気に入り (${cnt})` : `#${t} (${cnt})`;
+              return `<option value="${escapeHtml(t)}">${escapeHtml(label)}</option>`;
+            })
+            .join("");
+
+        tagSel.innerHTML = optionsHtml;
+        if (prevTag && (prevTag === "__ALL__" || allTags.some(([t]) => t === prevTag))) {
+          tagSel.value = prevTag;
+        } else {
+          tagSel.value = "__ALL__";
+        }
+
+        const chosenTag = tagSel.value;
+        const target = $("rankTagTargetSelect").value;
+
+        if (target === "shop") {
+          const matchedShops = shops
+            .filter((s) => {
+              if (chosenTag === "__ALL__") return true;
+              const combined = getCombinedShopListTags(s);
+              if (isHeartTag(chosenTag)) return combined.some((t) => isHeartTag(t));
+              return combined.some((t) => t.toLowerCase() === chosenTag.toLowerCase());
+            })
+            .map((s) => ({
+              shop: s,
+              avg: getShopAvgScore(s.id),
+              count: getShopEntries(s.id).length
+            }))
+            .filter((item) => item.avg !== null)
+            .sort((a, b) => {
+              if (b.avg !== a.avg) return b.avg - a.avg;
+              if (b.count !== a.count) return b.count - a.count;
+              return (a.shop.name || "").localeCompare(b.shop.name || "", "ja");
+            });
+
+          if (!matchedShops.length) {
+            area.innerHTML = `
+              <div class="empty-box">
+                <div class="empty-title">該当する店舗ランキングがありません</div>
+                <div class="empty-desc">このタグが付いた店舗のラーメン記録を追加すると順位が表示されます。</div>
+              </div>
+            `;
+            return;
+          }
+
+          area.innerHTML = `<div class="entries">${matchedShops
+            .map(
+              (item, idx) => `
+                <article class="rank-card">
+                  <div class="rank-left">
+                    ${renderMedalHtml(idx)}
+                    <div class="rank-info">
+                      <button type="button" class="shop-name-btn" style="font-size:1rem;" data-rank-shop="${escapeHtml(item.shop.id)}">
+                        <span>${escapeHtml(item.shop.name)}</span>
+                        <span class="shop-name-arrow">›</span>
+                      </button>
+                      <div class="rank-sub">
+                        ${item.shop.area ? `<span>${escapeHtml(item.shop.area)}</span>` : ""}
+                        <span>${item.count}杯記録</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="rank-right">
+                    <div class="rank-score">${item.avg}点</div>
+                    <div class="rank-sub-score">店舗平均</div>
+                  </div>
+                </article>
+              `
+            )
+            .join("")}</div>`;
+
+          area.querySelectorAll("[data-rank-shop]").forEach((btn) =>
+            btn.addEventListener("click", () => openShopDetail(btn.dataset.rankShop))
+          );
+          return;
+        }
+
+        // target === "ramen"
+        const matchedEntries = validEntries
+          .filter((en) => {
+            if (chosenTag === "__ALL__") return true;
+            const shop = shopMap.get(en.shopId);
+            const eTags = normalizeTags(en.tags);
+            const sTags = normalizeTags(shop?.tags);
+            if (isHeartTag(chosenTag)) {
+              return eTags.some((t) => isHeartTag(t));
+            }
+            return (
+              eTags.some((t) => t.toLowerCase() === chosenTag.toLowerCase()) ||
+              sTags.some((t) => t.toLowerCase() === chosenTag.toLowerCase())
+            );
+          })
+          .sort((a, b) => {
+            const sa = typeof a.score === "number" ? a.score : -1;
+            const sb = typeof b.score === "number" ? b.score : -1;
+            if (sb !== sa) return sb - sa;
+            return (b.date || "").localeCompare(a.date || "");
+          });
+
+        if (!matchedEntries.length) {
+          area.innerHTML = `
+            <div class="empty-box">
+              <div class="empty-title">該当するラーメン記録がありません</div>
+              <div class="empty-desc">別のタグを選ぶか、新しくラーメンを記録してみてください。</div>
+            </div>
+          `;
+          return;
+        }
+
+        area.innerHTML = `<div class="entries">${matchedEntries
+          .map((en, idx) => {
+            const shop = shopMap.get(en.shopId);
+            const hasHeart = normalizeTags(en.tags).some((t) => isHeartTag(t));
+            return `
+              <article class="rank-card">
+                <div class="rank-left">
+                  ${renderMedalHtml(idx)}
+                  <div class="rank-info">
+                    <div class="rank-title">${escapeHtml(en.ramenName)} ${hasHeart ? `<span style="color:var(--heart);">♥</span>` : ""}</div>
+                    <div class="rank-sub">
+                      ${shop ? `<button type="button" class="entry-shop-link" data-rank-shop="${escapeHtml(shop.id)}">${escapeHtml(shop.name)}</button>` : ""}
+                      <span>${escapeHtml(en.date || "")}</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="rank-right">
+                  <div class="rank-score">${escapeHtml(en.score)}点</div>
+                </div>
+              </article>
+            `;
+          })
+          .join("")}</div>`;
+
+        area.querySelectorAll("[data-rank-shop]").forEach((btn) =>
+          btn.addEventListener("click", () => openShopDetail(btn.dataset.rankShop))
+        );
+        return;
+      }
+
+      // rankMode === "item" (スープ・麺・トッピングなど項目別ランキング)
+      const itemSel = $("rankItemSelect");
+      const prevItem = itemSel.value;
+      const allItems = getAllRatingItemsForRanking();
+
+      itemSel.innerHTML = allItems
+        .map(([lbl, cnt]) => `<option value="${escapeHtml(lbl)}">${escapeHtml(lbl)}（${cnt}件）</option>`)
+        .join("");
+
+      if (prevItem && allItems.some(([lbl]) => lbl === prevItem)) {
+        itemSel.value = prevItem;
+      } else if (allItems.length) {
+        itemSel.value = allItems[0][0];
+      }
+
+      const chosenItem = itemSel.value;
+      const rankedByItem = [];
+
+      for (const en of validEntries) {
+        const ratings = normalizeEntryRatings(en);
+        const found = ratings.find((r) => (r.label || "").trim() === chosenItem);
+        if (!found) continue;
+        rankedByItem.push({
+          entry: en,
+          shop: shopMap.get(en.shopId),
+          val: clampRating(found.value)
+        });
+      }
+
+      rankedByItem.sort((a, b) => {
+        if (b.val !== a.val) return b.val - a.val;
+        const sa = typeof a.entry.score === "number" ? a.entry.score : -1;
+        const sb = typeof b.entry.score === "number" ? b.entry.score : -1;
+        if (sb !== sa) return sb - sa;
+        return (b.entry.date || "").localeCompare(a.entry.date || "");
+      });
+
+      if (!rankedByItem.length) {
+        area.innerHTML = `
+          <div class="empty-box">
+            <div class="empty-title">「${escapeHtml(chosenItem)}」の評価記録がまだありません</div>
+            <div class="empty-desc">ラーメン記録画面で「${escapeHtml(chosenItem)}」の評価を付けるとランキングに表示されます。</div>
+          </div>
+        `;
+        return;
+      }
+
+      area.innerHTML = `<div class="entries">${rankedByItem
+        .map(
+          (row, idx) => `
+            <article class="rank-card">
+              <div class="rank-left">
+                ${renderMedalHtml(idx)}
+                <div class="rank-info">
+                  <div class="rank-title">${escapeHtml(row.entry.ramenName)}</div>
+                  <div class="rank-sub">
+                    ${row.shop ? `<button type="button" class="entry-shop-link" data-rank-shop="${escapeHtml(row.shop.id)}">${escapeHtml(row.shop.name)}</button>` : ""}
+                    <span>${escapeHtml(row.entry.date || "")}</span>
+                    <span>総合 ${escapeHtml(row.entry.score)}点</span>
+                  </div>
+                </div>
+              </div>
+              <div class="rank-right">
+                <div class="rank-score is-star">★ ${formatRating(row.val)}</div>
+                <div class="rank-sub-score">${escapeHtml(chosenItem)}</div>
+              </div>
+            </article>
+          `
+        )
+        .join("")}</div>`;
+
+      area.querySelectorAll("[data-rank-shop]").forEach((btn) =>
+        btn.addEventListener("click", () => openShopDetail(btn.dataset.rankShop))
+      );
+    }
+
+    $("rankModeTagBtn").addEventListener("click", () => {
+      rankMode = "tag";
+      renderRankingView();
+    });
+    $("rankModeItemBtn").addEventListener("click", () => {
+      rankMode = "item";
+      renderRankingView();
+    });
+    $("rankTagSelect").addEventListener("change", renderRankingView);
+    $("rankTagTargetSelect").addEventListener("change", renderRankingView);
+    $("rankItemSelect").addEventListener("change", renderRankingView);
+
     function render() {
       const activeShop = selectedShopId ? shops.find((s) => s.id === selectedShopId) : null;
       if (selectedShopId && !activeShop) {
@@ -1929,6 +2642,7 @@
 
         $("listView").style.display = "none";
         $("ramenListView").style.display = "none";
+        $("rankingView").style.display = "none";
         $("detailView").style.display = "block";
         renderDetailView(activeShop);
         return;
@@ -1943,19 +2657,38 @@
 
       if (activeTab === "ramens") {
         $("listView").style.display = "none";
+        $("rankingView").style.display = "none";
         $("ramenListView").style.display = "block";
         renderAllRamensView();
         return;
       }
 
+      if (activeTab === "rankings") {
+        $("listView").style.display = "none";
+        $("ramenListView").style.display = "none";
+        $("rankingView").style.display = "block";
+        renderRankingView();
+        return;
+      }
+
       $("listView").style.display = "block";
       $("ramenListView").style.display = "none";
+      $("rankingView").style.display = "none";
 
-      const q = ($("searchInput").value || "").trim().toLowerCase();
+      const rawQ = $("searchInput").value || "";
+      renderQuickFilterStrip($("shopQuickFilterStrip"), rawQ);
+
+      const q = rawQ.trim().toLowerCase();
       const sortMode = $("sortSelect").value;
 
       let filtered = shops.filter((shop) => {
         if (!q) return true;
+        if (isHeartTag(q)) {
+          return (
+            normalizeTags(shop.tags).some((t) => isHeartTag(t)) ||
+            entries.some((e) => e.shopId === shop.id && normalizeTags(e.tags).some((t) => isHeartTag(t)))
+          );
+        }
         const shopMatch =
           (shop.name || "").toLowerCase().includes(q) ||
           (shop.area || "").toLowerCase().includes(q) ||
@@ -2227,7 +2960,10 @@
       currentRatings = entry ? normalizeEntryRatings(entry) : defaultRatings();
       buildRatingInputsUI();
 
-      currentEntryTags = entry ? normalizeTags(entry.tags) : [];
+      const rawTags = entry ? normalizeTags(entry.tags) : [];
+      currentEntryHeart = rawTags.some((t) => isHeartTag(t));
+      syncEntryHeartUI();
+      currentEntryTags = rawTags.filter((t) => !isHeartTag(t));
       $("entryTagInput").value = "";
       renderEntryTagEditor();
 
@@ -2264,7 +3000,10 @@
       $("entryScoreRange").value = sc;
       currentRatings = normalizeEntryRatings(src);
       buildRatingInputsUI();
-      currentEntryTags = normalizeTags(src.tags);
+      const rawTags = normalizeTags(src.tags);
+      currentEntryHeart = rawTags.some((t) => isHeartTag(t));
+      syncEntryHeartUI();
+      currentEntryTags = rawTags.filter((t) => !isHeartTag(t));
       $("entryTagInput").value = "";
       renderEntryTagEditor();
       $("entryMemo").value = src.memo || "";
@@ -2318,6 +3057,11 @@
         }))
         .filter((r) => r.label !== "");
 
+      const finalTags = normalizeTags([
+        ...(currentEntryHeart ? [HEART_TAG] : []),
+        ...currentEntryTags.filter((t) => !isHeartTag(t))
+      ]);
+
       const payload = {
         id,
         shopId,
@@ -2325,7 +3069,7 @@
         date: $("entryDate").value,
         score,
         ratings: cleanedRatings,
-        tags: [...currentEntryTags],
+        tags: finalTags,
         memo: $("entryMemo").value.trim(),
         photo: currentPhotoData || "",
         updatedAt: Date.now()
@@ -2393,7 +3137,7 @@
             { id: "noodle", label: "麺", value: 4.2, fixed: true },
             { id: "c1", label: "チャーシュー", value: 4.6, fixed: false }
           ],
-          tags: ["醤油", "中華そば"],
+          tags: [HEART_TAG, "醤油", "中華そば"],
           memo: "後味すっきりなのに旨味がしっかり残る。",
           photo: "",
           updatedAt: Date.now()
