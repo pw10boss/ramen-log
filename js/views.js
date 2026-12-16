@@ -470,9 +470,12 @@ export function renderTopbar(activeShop, handlers) {
     $("detailAddEntryBtn").addEventListener("click", () => handlers.onOpenEntryModal(activeShop.id, null));
   } else {
     topbar.innerHTML = `
-      <div class="brand">
-        <span class="brand-badge">麺</span>
-        <span>ラーメン帳</span>
+      <div style="display:flex; align-items:center; gap:6px; min-width:0;">
+        <button type="button" class="brand" id="brandSwitchBtn" title="アプリを切り替える">
+          <span class="brand-badge">麺</span>
+          <span>ラーメン帳</span>
+          <span class="brand-caret">▼</span>
+        </button>
         <span class="version-tag">${escapeHtml(APP_VERSION)}</span>
       </div>
       <div class="topbar-right">
@@ -480,6 +483,10 @@ export function renderTopbar(activeShop, handlers) {
         <button type="button" class="btn-primary" id="openAddShopBtn">＋ 店舗を登録</button>
       </div>
     `;
+    $("brandSwitchBtn").addEventListener("click", (e) => {
+      e.stopPropagation();
+      handlers.onToggleAppSwitchMenu();
+    });
     $("openAddShopBtn").addEventListener("click", () => handlers.onOpenShopModal());
   }
 
