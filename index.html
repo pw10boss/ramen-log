@@ -20,6 +20,8 @@
       --accent-ink: #ffffff;
       --gold: #e09f3e;
       --gold-dark: #d97706;
+      --silver: #9ca3af;
+      --bronze: #c2410c;
       --star-empty: #d6d3d1;
       --heart: #e11d48;
       --heart-bg: #fff1f2;
@@ -83,7 +85,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
     }
 
     .brand {
@@ -91,7 +93,8 @@
       align-items: center;
       gap: 10px;
       font-weight: 700;
-      font-size: 1.1rem;
+      font-size: 1.08rem;
+      min-width: 0;
     }
 
     .brand-badge {
@@ -103,34 +106,119 @@
       place-items: center;
       font-size: 0.95rem;
       font-weight: 800;
+      flex-shrink: 0;
     }
 
     .topbar-right {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       flex-shrink: 0;
     }
 
     .version-tag {
-      font-size: 0.7rem;
+      font-size: 0.68rem;
       font-weight: 600;
       color: #a8a29e;
       letter-spacing: 0.02em;
       user-select: none;
     }
 
+    .user-pill-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: #fff;
+      font-size: 0.78rem;
+      font-weight: 700;
+      white-space: nowrap;
+      max-width: 146px;
+    }
+
+    .user-pill-btn:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    .user-avatar-sm {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      object-fit: cover;
+      background: #44403c;
+      color: #fbbf24;
+      display: inline-grid;
+      place-items: center;
+      font-size: 0.68rem;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .user-avatar-xs {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      object-fit: cover;
+      background: #e7e5e4;
+      color: #292524;
+      display: inline-grid;
+      place-items: center;
+      font-size: 0.65rem;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .user-avatar-lg {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      object-fit: cover;
+      background: #f5f0e8;
+      border: 1px solid var(--line);
+      color: #292524;
+      display: grid;
+      place-items: center;
+      font-size: 1.4rem;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .master-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: #fef3c7;
+      color: #92400e;
+      font-size: 0.66rem;
+      font-weight: 800;
+      line-height: 1.3;
+    }
+
+    .author-line {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.76rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
     .btn-back {
       background: rgba(255, 255, 255, 0.14);
       color: #fff;
       font-weight: 700;
-      padding: 7px 12px;
+      padding: 7px 11px;
       border-radius: 10px;
-      font-size: 0.88rem;
+      font-size: 0.85rem;
       display: inline-flex;
       align-items: center;
       gap: 4px;
       white-space: nowrap;
+      flex-shrink: 0;
     }
 
     .btn-back:hover {
@@ -141,12 +229,12 @@
       background: #e09f3e;
       color: #1c1917;
       font-weight: 700;
-      padding: 8px 14px;
+      padding: 8px 12px;
       border-radius: 10px;
-      font-size: 0.9rem;
+      font-size: 0.86rem;
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       white-space: nowrap;
     }
 
@@ -266,7 +354,6 @@
       margin-bottom: 8px;
     }
 
-    /* Quick Tag Filter Strip (エリア別・分類別) */
     .filter-strip-wrap {
       display: grid;
       gap: 6px;
@@ -376,7 +463,6 @@
       opacity: 0.78;
     }
 
-    /* Inline badges next to shop name / ramen title */
     .side-heart-badge {
       display: inline-flex;
       align-items: center;
@@ -747,10 +833,19 @@
     .shop-actions {
       display: flex;
       flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
       gap: 8px;
     }
 
-    /* Toggle buttons in Modals */
+    .shop-actions-left,
+    .shop-actions-right {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
     .heart-toggle-btn {
       display: inline-flex;
       align-items: center;
@@ -791,7 +886,6 @@
       color: var(--good);
     }
 
-    /* 店舗詳細（登録したラーメン一覧画面） */
     .detail-shop-banner {
       background: var(--surface);
       border: 1px solid var(--line);
@@ -871,7 +965,7 @@
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 6px;
+      gap: 8px;
     }
 
     .entry-shop-link {
@@ -961,11 +1055,18 @@
 
     .entry-foot {
       display: flex;
-      justify-content: flex-end;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .entry-foot-actions {
+      display: flex;
       gap: 6px;
     }
 
-    /* Ranking View */
+    /* Ranking View: Top 3 Launchpad Grid + 4th+ List */
     .rank-mode-tabs {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -1014,6 +1115,187 @@
       }
     }
 
+    .top3-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .launchpad-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 10px 8px 12px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      min-width: 0;
+      cursor: pointer;
+      transition: transform 0.14s, border-color 0.14s, box-shadow 0.14s;
+    }
+
+    .launchpad-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(28, 25, 23, 0.1);
+    }
+
+    .launchpad-card.rank-1 {
+      border-color: #f59e0b;
+      background: linear-gradient(180deg, #fffbeb 0%, #ffffff 42%);
+    }
+
+    .launchpad-card.rank-2 {
+      border-color: #9ca3af;
+      background: linear-gradient(180deg, #f9fafb 0%, #ffffff 42%);
+    }
+
+    .launchpad-card.rank-3 {
+      border-color: #fb923c;
+      background: linear-gradient(180deg, #fff7ed 0%, #ffffff 42%);
+    }
+
+    .launchpad-media {
+      position: relative;
+      width: 78px;
+      height: 78px;
+      margin-bottom: 8px;
+      display: grid;
+      place-items: center;
+    }
+
+    @media (min-width: 640px) {
+      .launchpad-media {
+        width: 104px;
+        height: 104px;
+      }
+      .launchpad-card {
+        padding: 14px 12px 16px;
+      }
+    }
+
+    .launchpad-wreath {
+      position: absolute;
+      inset: -4px;
+      width: calc(100% + 8px);
+      height: calc(100% + 8px);
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .launchpad-img {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid #fff;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+      z-index: 1;
+    }
+
+    .launchpad-placeholder {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background: #fef2f2;
+      color: var(--accent);
+      border: 2px solid #fecdd3;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 1.25rem;
+      z-index: 1;
+    }
+
+    @media (min-width: 640px) {
+      .launchpad-img,
+      .launchpad-placeholder {
+        width: 84px;
+        height: 84px;
+        font-size: 1.5rem;
+      }
+    }
+
+    .launchpad-rank-pill {
+      position: relative;
+      z-index: 3;
+      margin-top: -8px;
+      margin-bottom: 4px;
+      padding: 1px 8px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      line-height: 1.3;
+      border: 1px solid transparent;
+    }
+
+    .rank-1 .launchpad-rank-pill {
+      background: #fef3c7;
+      color: #b45309;
+      border-color: #f59e0b;
+    }
+
+    .rank-2 .launchpad-rank-pill {
+      background: #f3f4f6;
+      color: #374151;
+      border-color: #9ca3af;
+    }
+
+    .rank-3 .launchpad-rank-pill {
+      background: #ffedd5;
+      color: #c2410c;
+      border-color: #fb923c;
+    }
+
+    .launchpad-name {
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: var(--ink);
+      line-height: 1.3;
+      width: 100%;
+      overflow: hidden;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow-wrap: anywhere;
+    }
+
+    @media (min-width: 640px) {
+      .launchpad-name {
+        font-size: 0.96rem;
+      }
+    }
+
+    .launchpad-sub {
+      font-size: 0.68rem;
+      color: var(--muted);
+      margin-top: 2px;
+      width: 100%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .launchpad-score {
+      margin-top: 5px;
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: var(--accent);
+      line-height: 1.1;
+    }
+
+    .launchpad-score.is-star {
+      color: var(--gold-dark);
+    }
+
+    @media (min-width: 640px) {
+      .launchpad-score {
+        font-size: 1.15rem;
+      }
+    }
+
     .rank-card {
       background: var(--surface);
       border: 1px solid var(--line);
@@ -1047,24 +1329,6 @@
       display: grid;
       place-items: center;
       flex-shrink: 0;
-    }
-
-    .rank-medal.top1 {
-      background: #fef3c7;
-      border-color: #f59e0b;
-      color: #b45309;
-    }
-
-    .rank-medal.top2 {
-      background: #f3f4f6;
-      border-color: #9ca3af;
-      color: #374151;
-    }
-
-    .rank-medal.top3 {
-      background: #ffedd5;
-      border-color: #fb923c;
-      color: #c2410c;
     }
 
     .rank-info {
@@ -1231,6 +1495,13 @@
       font-size: 16px;
     }
 
+    .field input:disabled,
+    .field textarea:disabled {
+      background: #f3f1ed;
+      color: var(--muted);
+      cursor: not-allowed;
+    }
+
     @media (min-width: 640px) {
       .field input[type="text"],
       .field input[type="url"],
@@ -1251,6 +1522,17 @@
     .field textarea {
       min-height: 72px;
       resize: vertical;
+    }
+
+    .locked-note {
+      font-size: 0.76rem;
+      color: #92400e;
+      background: #fef3c7;
+      border: 1px solid #fde68a;
+      border-radius: 8px;
+      padding: 6px 10px;
+      margin-bottom: 8px;
+      font-weight: 600;
     }
 
     .score-row {
@@ -1388,6 +1670,35 @@
       border-color: #f59e0b;
     }
 
+    .user-list-box {
+      display: grid;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .user-select-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: var(--surface-2);
+    }
+
+    .user-select-card.active {
+      border-color: #e09f3e;
+      background: #fffbeb;
+    }
+
+    .user-select-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
     .modal-foot {
       display: flex;
       justify-content: flex-end;
@@ -1437,7 +1748,7 @@
 
     <div id="listView">
       <section class="toolbar">
-        <input type="search" class="search-input" id="searchInput" placeholder="店舗名・場所・ラーメン名・タグで検索..." />
+        <input type="search" class="search-input" id="searchInput" placeholder="店舗名・住所・ラーメン名・タグで検索..." />
         <div class="filter-strip-wrap" id="shopQuickFilterStrip"></div>
         <div class="toolbar-meta">
           <span id="filteredCount">全 0 店舗</span>
@@ -1515,6 +1826,44 @@
       </button>
     </div>
   </nav>
+
+  <!-- Account Modal -->
+  <div class="modal-backdrop" id="accountModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 class="modal-title">アカウント切り替え・登録</h2>
+        <button type="button" class="btn-ghost" data-close="accountModal">✕</button>
+      </div>
+
+      <div class="field">
+        <label>登録済みアカウント（タップで切り替え）</label>
+        <div class="user-list-box" id="accountListBox"></div>
+      </div>
+
+      <hr style="border:none; border-top:1px solid var(--line); margin:14px 0;" />
+
+      <form id="newUserForm">
+        <div class="field">
+          <label for="newUserName">新しいアカウントを追加 *</label>
+          <input type="text" id="newUserName" required placeholder="例: 田中、佐藤、鈴木" />
+        </div>
+        <div class="field">
+          <label for="newUserAvatar">アイコン画像（任意・自動縮小）</label>
+          <div style="display:flex; align-items:center; gap:12px; margin-top:4px;">
+            <div class="user-avatar-lg" id="newUserAvatarPreview">?</div>
+            <div style="flex:1; min-width:0;">
+              <input type="file" id="newUserAvatar" accept="image/*" />
+              <button type="button" class="btn-ghost" id="clearNewUserAvatarBtn" style="display:none; margin-top:6px;">アイコンを消去</button>
+            </div>
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn-secondary" data-close="accountModal">閉じる</button>
+          <button type="submit" class="btn-primary">追加して切り替え</button>
+        </div>
+      </form>
+    </div>
+  </div>
 
   <!-- Shop Modal -->
   <div class="modal-backdrop" id="shopModal">
@@ -1607,6 +1956,11 @@
           <label for="entryDate">食べた日 *</label>
           <input type="date" id="entryDate" required />
         </div>
+
+        <div id="scoreLockBanner" class="locked-note" style="display:none;">
+          マスター権限で他人の投稿を編集中：総合点と星は変更できません
+        </div>
+
         <div class="field">
           <label for="entryScore">総合評価（0〜100点）</label>
           <div class="score-row">
@@ -1624,7 +1978,7 @@
 
           <div id="ratingInputs"></div>
 
-          <div class="quick-chips">
+          <div class="quick-chips" id="quickChipsBox">
             <span style="font-size:0.75rem; color:var(--muted);">クイック追記:</span>
             <button type="button" class="quick-chip" data-quick-label="チャーシュー">＋ チャーシュー</button>
             <button type="button" class="quick-chip" data-quick-label="ノリ">＋ ノリ</button>
@@ -1691,11 +2045,67 @@
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
 
-    const APP_VERSION = "v1.4.1";
+    const APP_VERSION = "v1.5.0";
+    const MASTER_NAME = "ASDF";
+    const USERS_STORAGE_KEY = "ramen_log_users_v1";
+    const ACTIVE_USER_STORAGE_KEY = "ramen_log_active_user_v1";
+
     const SHOPS_COL = "ramen_shops";
     const ENTRIES_COL = "ramen_entries";
     const HEART_TAG = "♥";
     const GOOD_TAG = "👍";
+
+    function loadUsers() {
+      const fallback = [{ name: MASTER_NAME, avatar: "", isMaster: true }];
+      try {
+        const raw = localStorage.getItem(USERS_STORAGE_KEY);
+        if (!raw) return fallback;
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed) || !parsed.length) return fallback;
+        const map = new Map();
+        map.set(MASTER_NAME, { name: MASTER_NAME, avatar: "", isMaster: true });
+        for (const u of parsed) {
+          const n = String(u?.name ?? "").trim();
+          if (!n) continue;
+          const isM = n === MASTER_NAME;
+          const prev = map.get(n);
+          map.set(n, {
+            name: n,
+            avatar: u?.avatar || prev?.avatar || "",
+            isMaster: isM
+          });
+        }
+        return Array.from(map.values());
+      } catch (_) {
+        return fallback;
+      }
+    }
+
+    function saveUsers() {
+      try {
+        localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(users));
+      } catch (_) {}
+    }
+
+    function loadActiveUserName() {
+      try {
+        const saved = localStorage.getItem(ACTIVE_USER_STORAGE_KEY);
+        if (saved && users.some((u) => u.name === saved)) return saved;
+      } catch (_) {}
+      return MASTER_NAME;
+    }
+
+    function setActiveUserName(name) {
+      if (!users.some((u) => u.name === name)) return;
+      activeUserName = name;
+      try {
+        localStorage.setItem(ACTIVE_USER_STORAGE_KEY, name);
+      } catch (_) {}
+    }
+
+    let users = loadUsers();
+    let activeUserName = loadActiveUserName();
+    let currentNewUserAvatar = "";
 
     let shops = [];
     let entries = [];
@@ -1709,6 +2119,7 @@
     let currentShopHeart = false;
     let currentEntryTags = [];
     let currentEntryGood = false;
+    let editingScoresLocked = false;
 
     const $ = (id) => document.getElementById(id);
 
@@ -1733,6 +2144,159 @@
         .replace(/"/g, "&quot;")
         .replace(/'/g, "&#39;");
     }
+
+    function getUserInfo(name) {
+      const cleanName = String(name ?? "").trim() || MASTER_NAME;
+      const found = users.find((u) => u.name === cleanName);
+      return {
+        name: cleanName,
+        avatar: found?.avatar || "",
+        isMaster: cleanName === MASTER_NAME || Boolean(found?.isMaster)
+      };
+    }
+
+    function isCurrentUserMaster() {
+      return activeUserName === MASTER_NAME;
+    }
+
+    function getOwnerName(item) {
+      return String(item?.createdBy ?? "").trim() || MASTER_NAME;
+    }
+
+    function isOwnItem(item) {
+      return getOwnerName(item) === activeUserName;
+    }
+
+    // 権限判定：
+    // 自分の投稿：情報・点数・星すべて編集可
+    // 他人の投稿＋マスター(ASDF)：情報編集のみ可（点数・星は不可）
+    // 他人の投稿＋一般：編集・削除不可
+    function canEditInfo(item) {
+      if (!item) return true;
+      return isOwnItem(item) || isCurrentUserMaster();
+    }
+
+    function canEditScores(item) {
+      if (!item) return true;
+      return isOwnItem(item);
+    }
+
+    function canDeleteItem(item) {
+      if (!item) return false;
+      return isOwnItem(item) || isCurrentUserMaster();
+    }
+
+    function renderAvatarHtml(userInfo, sizeClass = "user-avatar-xs") {
+      const initial = escapeHtml((userInfo.name || "?").slice(0, 1));
+      if (userInfo.avatar) {
+        return `<img src="${userInfo.avatar}" class="${sizeClass}" alt="${escapeHtml(userInfo.name)}" />`;
+      }
+      return `<span class="${sizeClass}" aria-hidden="true">${initial}</span>`;
+    }
+
+    function renderAuthorBadgeHtml(creatorName) {
+      const info = getUserInfo(creatorName);
+      return `
+        <span class="author-line">
+          ${renderAvatarHtml(info, "user-avatar-xs")}
+          <span>${escapeHtml(info.name)}</span>
+          ${info.isMaster ? `<span class="master-badge">MASTER</span>` : ""}
+        </span>
+      `;
+    }
+
+    function openAccountModal() {
+      currentNewUserAvatar = "";
+      $("newUserName").value = "";
+      $("newUserAvatar").value = "";
+      $("newUserAvatarPreview").innerHTML = "?";
+      $("clearNewUserAvatarBtn").style.display = "none";
+      renderAccountListModal();
+      openModal("accountModal");
+    }
+
+    function renderAccountListModal() {
+      const box = $("accountListBox");
+      box.innerHTML = users
+        .map((u) => {
+          const isCurrent = u.name === activeUserName;
+          return `
+            <div class="user-select-card ${isCurrent ? "active" : ""}">
+              <div class="user-select-left">
+                ${renderAvatarHtml(u, "user-avatar-sm")}
+                <span style="font-weight:700; font-size:0.9rem;">${escapeHtml(u.name)}</span>
+                ${u.isMaster ? `<span class="master-badge">MASTER</span>` : ""}
+              </div>
+              ${
+                isCurrent
+                  ? `<span style="font-size:0.76rem; font-weight:800; color:#b45309;">使用中</span>`
+                  : `<button type="button" class="btn-secondary" style="padding:5px 10px; font-size:0.78rem;" data-switch-user="${escapeHtml(u.name)}">切り替え</button>`
+              }
+            </div>
+          `;
+        })
+        .join("");
+
+      box.querySelectorAll("[data-switch-user]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          setActiveUserName(btn.dataset.switchUser);
+          renderAccountListModal();
+          render();
+          showToast(`${activeUserName} に切り替えました`);
+        });
+      });
+    }
+
+    $("newUserAvatar").addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      compressImageFile(file, 160, 0.78, (dataUrl) => {
+        currentNewUserAvatar = dataUrl;
+        $("newUserAvatarPreview").innerHTML = `<img src="${dataUrl}" class="user-avatar-lg" alt="アイコン" />`;
+        $("clearNewUserAvatarBtn").style.display = "inline-block";
+      });
+    });
+
+    $("clearNewUserAvatarBtn").addEventListener("click", () => {
+      currentNewUserAvatar = "";
+      $("newUserAvatar").value = "";
+      const nameVal = $("newUserName").value.trim();
+      $("newUserAvatarPreview").textContent = nameVal ? nameVal.slice(0, 1) : "?";
+      $("clearNewUserAvatarBtn").style.display = "none";
+    });
+
+    $("newUserName").addEventListener("input", () => {
+      if (!currentNewUserAvatar) {
+        const v = $("newUserName").value.trim();
+        $("newUserAvatarPreview").textContent = v ? v.slice(0, 1) : "?";
+      }
+    });
+
+    $("newUserForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = $("newUserName").value.trim();
+      if (!name) return;
+
+      const isMaster = name === MASTER_NAME;
+      const existingIdx = users.findIndex((u) => u.name === name);
+      const userObj = {
+        name,
+        avatar: currentNewUserAvatar || (existingIdx >= 0 ? users[existingIdx].avatar : ""),
+        isMaster
+      };
+
+      if (existingIdx >= 0) {
+        users[existingIdx] = userObj;
+      } else {
+        users.push(userObj);
+      }
+
+      saveUsers();
+      setActiveUserName(name);
+      closeModal("accountModal");
+      render();
+      showToast(`${name} でログインしました`);
+    });
 
     function getGoogleMapsUrl(address) {
       const q = String(address ?? "").trim();
@@ -1805,26 +2369,22 @@
       return isHeartQuery(tag) || isGoodQuery(tag);
     }
 
-    // 店舗がお気に入り（♥）かどうか
     function isShopHeart(shop) {
       if (!shop) return false;
       if (Boolean(shop.heart)) return true;
       return normalizeTags(shop.tags).some((t) => isHeartQuery(t));
     }
 
-    // ラーメンがGOOD（👍）かどうか
     function isEntryGood(entry) {
       if (!entry) return false;
       if (Boolean(entry.good)) return true;
       return normalizeTags(entry.tags).some((t) => isGoodQuery(t));
     }
 
-    // 店のタグ = エリア別
     function getShopAreaTags(shop) {
       return normalizeTags(shop?.tags).filter((t) => !isSpecialBadgeTag(t));
     }
 
-    // ラーメンのタグ = 分類別
     function getShopRamenCategoryTags(shopId) {
       const entryTags = entries
         .filter((e) => e.shopId === shopId)
@@ -1833,7 +2393,6 @@
       return normalizeTags(entryTags);
     }
 
-    // エリア別・分類別のタグ集計
     function getCategorizedPopularTags(limitPerGroup = 10) {
       const areaCounts = new Map();
       const catCounts = new Map();
@@ -1867,7 +2426,6 @@
       };
     }
 
-    // 店舗一覧：♥ お気に入りのみ
     function renderShopQuickFilterStrip(stripEl, currentQuery) {
       const qTrim = String(currentQuery ?? "").trim();
       const heartActive = isHeartQuery(qTrim);
@@ -1923,7 +2481,6 @@
       bindQuickStripButtons(stripEl, $("searchInput"));
     }
 
-    // ラーメン一覧：👍 GOOD のみ
     function renderRamenQuickFilterStrip(stripEl, currentQuery) {
       const qTrim = String(currentQuery ?? "").trim();
       const goodActive = isGoodQuery(qTrim);
@@ -2290,6 +2847,10 @@
 
     function buildRatingInputsUI() {
       const wrap = $("ratingInputs");
+      const disAttr = editingScoresLocked ? "disabled" : "";
+      $("addCustomRatingBtn").style.display = editingScoresLocked ? "none" : "inline-block";
+      $("quickChipsBox").style.display = editingScoresLocked ? "none" : "flex";
+
       wrap.innerHTML = currentRatings
         .map((item, idx) => {
           const valStr = formatRating(item.value);
@@ -2299,25 +2860,27 @@
                 ${
                   item.fixed
                     ? `<span class="rating-label-fixed">${escapeHtml(item.label)}</span>`
-                    : `<input type="text" class="rating-label-input" data-r-label="${idx}" value="${escapeHtml(item.label)}" placeholder="項目名（例: チャーシュー、ノリ）" />`
+                    : `<input type="text" class="rating-label-input" data-r-label="${idx}" value="${escapeHtml(item.label)}" placeholder="項目名（例: チャーシュー、ノリ）" ${disAttr} />`
                 }
                 <div class="rating-star-wrap">
                   ${renderStarMeterHtml(item.value, "lg", idx)}
                   ${
-                    item.fixed
+                    item.fixed || editingScoresLocked
                       ? ""
                       : `<button type="button" class="btn-ghost" data-r-del="${idx}" title="削除">✕</button>`
                   }
                 </div>
               </div>
               <div class="rating-row-controls">
-                <input type="range" min="0" max="5" step="0.1" value="${valStr}" data-r-range="${idx}" />
-                <input type="number" class="rating-val-input" min="0" max="5" step="0.1" value="${valStr}" data-r-num="${idx}" />
+                <input type="range" min="0" max="5" step="0.1" value="${valStr}" data-r-range="${idx}" ${disAttr} />
+                <input type="number" class="rating-val-input" min="0" max="5" step="0.1" value="${valStr}" data-r-num="${idx}" ${disAttr} />
               </div>
             </div>
           `;
         })
         .join("");
+
+      if (editingScoresLocked) return;
 
       wrap.querySelectorAll("[data-r-label]").forEach((inp) => {
         inp.addEventListener("input", () => {
@@ -2388,6 +2951,7 @@
     }
 
     function addCustomRating(label = "") {
+      if (editingScoresLocked) return;
       currentRatings.push({
         id: `custom_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`,
         label,
@@ -2405,6 +2969,7 @@
 
     document.querySelectorAll("[data-quick-label]").forEach((chip) => {
       chip.addEventListener("click", () => {
+        if (editingScoresLocked) return;
         const lbl = chip.dataset.quickLabel;
         const exists = currentRatings.some((r) => r.label.trim() === lbl);
         if (exists) {
@@ -2470,15 +3035,23 @@
 
     function renderTopbar(activeShop) {
       const topbar = $("topbarInner");
+      const curUser = getUserInfo(activeUserName);
+      const userBtnHtml = `
+        <button type="button" class="user-pill-btn" id="openAccountModalBtn" title="アカウント切り替え・登録">
+          ${renderAvatarHtml(curUser, "user-avatar-sm")}
+          <span style="overflow:hidden; text-overflow:ellipsis;">${escapeHtml(curUser.name)}</span>
+        </button>
+      `;
+
       if (activeShop) {
         topbar.innerHTML = `
-          <div style="display:flex; align-items:center; gap:8px; min-width:0;">
-            <button type="button" class="btn-back" id="backToListBtn">← 店舗一覧</button>
-            <span style="font-weight:700; font-size:0.98rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(activeShop.name)}</span>
+          <div style="display:flex; align-items:center; gap:6px; min-width:0;">
+            <button type="button" class="btn-back" id="backToListBtn">← 一覧</button>
+            <span style="font-weight:700; font-size:0.94rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(activeShop.name)}</span>
           </div>
           <div class="topbar-right">
-            <span class="version-tag">${escapeHtml(APP_VERSION)}</span>
-            <button type="button" class="btn-primary" id="detailAddEntryBtn">＋ ラーメンを記録</button>
+            ${userBtnHtml}
+            <button type="button" class="btn-primary" id="detailAddEntryBtn">＋ 記録</button>
           </div>
         `;
         $("backToListBtn").addEventListener("click", backToShopList);
@@ -2491,11 +3064,14 @@
           </div>
           <div class="topbar-right">
             <span class="version-tag">${escapeHtml(APP_VERSION)}</span>
+            ${userBtnHtml}
             <button type="button" class="btn-primary" id="openAddShopBtn">＋ 店舗を登録</button>
           </div>
         `;
         $("openAddShopBtn").addEventListener("click", () => openShopModal());
       }
+
+      $("openAccountModalBtn").addEventListener("click", openAccountModal);
     }
 
     function renderEntryCardHtml(en, showShopName = false) {
@@ -2515,6 +3091,16 @@
           : "";
       const hasGood = isEntryGood(en);
 
+      const allowEdit = canEditInfo(en);
+      const allowDel = canDeleteItem(en);
+
+      const actionButtonsHtml = `
+        <div class="entry-foot-actions">
+          ${allowEdit ? `<button type="button" class="btn-ghost" data-edit-entry="${en.id}">編集</button>` : ""}
+          ${allowDel ? `<button type="button" class="btn-ghost" data-del-entry="${en.id}">削除</button>` : ""}
+        </div>
+      `;
+
       return `
         <article class="entry-item">
           <div class="entry-top">
@@ -2527,14 +3113,15 @@
           <div class="entry-meta">
             ${shopLinkHtml}
             <span>${escapeHtml(en.date || "")}</span>
+            ${renderAuthorBadgeHtml(getOwnerName(en))}
           </div>
           ${entryTagHtml}
           <div class="entry-ratings">${ratingChips}</div>
           ${en.photo ? `<img src="${en.photo}" class="entry-photo" alt="${escapeHtml(en.ramenName)}" />` : ""}
           ${en.memo ? `<div class="entry-memo">${escapeHtml(en.memo)}</div>` : ""}
           <div class="entry-foot">
-            <button type="button" class="btn-ghost" data-edit-entry="${en.id}">編集</button>
-            <button type="button" class="btn-ghost" data-del-entry="${en.id}">削除</button>
+            <div></div>
+            ${actionButtonsHtml}
           </div>
         </article>
       `;
@@ -2559,6 +3146,8 @@
       const avg = getShopAvgScore(shop.id);
       const sAreaTags = getShopAreaTags(shop);
       const hasHeart = isShopHeart(shop);
+      const allowEdit = canEditInfo(shop);
+      const allowDel = canDeleteItem(shop);
 
       const entriesHtml = sEntries.length
         ? sEntries.map((en) => renderEntryCardHtml(en, false)).join("")
@@ -2594,9 +3183,14 @@
           </div>
           ${shop.memo ? `<div class="shop-memo">${escapeHtml(shop.memo)}</div>` : ""}
           <div class="shop-actions">
-            <button type="button" class="btn-primary" id="bannerAddEntryBtn">＋ ラーメンを記録</button>
-            <button type="button" class="btn-ghost" id="bannerEditShopBtn">店舗を編集</button>
-            <button type="button" class="btn-ghost" id="bannerDelShopBtn">店舗を削除</button>
+            <div class="shop-actions-left">
+              <button type="button" class="btn-primary" id="bannerAddEntryBtn">＋ ラーメンを記録</button>
+              ${allowEdit ? `<button type="button" class="btn-ghost" id="bannerEditShopBtn">店舗を編集</button>` : ""}
+              ${allowDel ? `<button type="button" class="btn-ghost" id="bannerDelShopBtn">店舗を削除</button>` : ""}
+            </div>
+            <div class="shop-actions-right">
+              ${renderAuthorBadgeHtml(getOwnerName(shop))}
+            </div>
           </div>
         </section>
 
@@ -2607,8 +3201,8 @@
       bindSearchableTagButtons($("detailView"));
       bindEntryCardActions($("detailView"));
       $("bannerAddEntryBtn").addEventListener("click", () => openEntryModal(shop.id, null));
-      $("bannerEditShopBtn").addEventListener("click", () => openShopModal(shop));
-      $("bannerDelShopBtn").addEventListener("click", () => deleteShop(shop.id));
+      if (allowEdit) $("bannerEditShopBtn").addEventListener("click", () => openShopModal(shop));
+      if (allowDel) $("bannerDelShopBtn").addEventListener("click", () => deleteShop(shop.id));
       const emptyBtn = $("emptyAddEntryBtn");
       if (emptyBtn) emptyBtn.addEventListener("click", () => openEntryModal(shop.id, null));
     }
@@ -2635,6 +3229,7 @@
         return (
           (en.ramenName || "").toLowerCase().includes(q) ||
           (en.memo || "").toLowerCase().includes(q) ||
+          getOwnerName(en).toLowerCase().includes(q) ||
           normalizeTags(en.tags)
             .filter((t) => !isSpecialBadgeTag(t))
             .some((t) => t.toLowerCase().includes(q)) ||
@@ -2703,7 +3298,6 @@
       bindEntryCardActions(area);
     }
 
-    // ランキング用：エリア別・分類別タグ一覧
     function getGroupedTagsForRanking() {
       const shopMap = new Map(shops.map((s) => [s.id, s]));
       const areaCounts = new Map();
@@ -2740,7 +3334,6 @@
       };
     }
 
-    // 同じ店舗に同じ名称のラーメンが複数ある場合は最新の1件だけを残す
     function getDeduplicatedEntriesByShopAndName(entryList) {
       const latestMap = new Map();
       for (const en of entryList) {
@@ -2784,10 +3377,78 @@
       });
     }
 
-    function renderMedalHtml(idx) {
-      const rank = idx + 1;
-      const cls = rank === 1 ? "top1" : rank === 2 ? "top2" : rank === 3 ? "top3" : "";
-      return `<div class="rank-medal ${cls}">${rank}</div>`;
+    function renderWreathSvgHtml(rank) {
+      const color = rank === 1 ? "#eab308" : rank === 2 ? "#9ca3af" : "#c2410c";
+      const leaves = [];
+      for (let i = 0; i < 8; i++) {
+        const angleLeft = -145 + i * 24;
+        const angleRight = 145 - i * 24;
+        leaves.push(
+          `<ellipse cx="50" cy="14" rx="4.2" ry="9" fill="${color}" opacity="0.88" transform="rotate(${angleLeft} 50 50)" />`
+        );
+        leaves.push(
+          `<ellipse cx="50" cy="14" rx="4.2" ry="9" fill="${color}" opacity="0.88" transform="rotate(${angleRight} 50 50)" />`
+        );
+      }
+      return `
+        <svg class="launchpad-wreath" viewBox="0 0 100 100" aria-hidden="true">
+          ${leaves.join("")}
+        </svg>
+      `;
+    }
+
+    function renderLaunchpadCardHtml({ rank, photo, title, subText, scoreText, isStar = false, shopId = "" }) {
+      const rankClass = `rank-${rank}`;
+      const avatarHtml = photo
+        ? `<img src="${photo}" class="launchpad-img" alt="${escapeHtml(title)}" />`
+        : `<div class="launchpad-placeholder">${isStar ? "★" : "麺"}</div>`;
+
+      return `
+        <div class="launchpad-card ${rankClass}" ${shopId ? `data-rank-shop="${escapeHtml(shopId)}"` : ""}>
+          <div class="launchpad-media">
+            ${renderWreathSvgHtml(rank)}
+            ${avatarHtml}
+          </div>
+          <div class="launchpad-rank-pill">${rank}位</div>
+          <div class="launchpad-name">${escapeHtml(title)}</div>
+          ${subText ? `<div class="launchpad-sub">${escapeHtml(subText)}</div>` : ""}
+          <div class="launchpad-score ${isStar ? "is-star" : ""}">${escapeHtml(scoreText)}</div>
+        </div>
+      `;
+    }
+
+    function renderListRankCardHtml({ rank, title, subHtml, scoreText, isStar = false, shopId = "" }) {
+      const badgeStyle =
+        rank === 1
+          ? "background:#fef3c7; border-color:#f59e0b; color:#b45309;"
+          : rank === 2
+          ? "background:#f3f4f6; border-color:#9ca3af; color:#374151;"
+          : rank === 3
+          ? "background:#ffedd5; border-color:#fb923c; color:#c2410c;"
+          : "";
+
+      return `
+        <article class="rank-card">
+          <div class="rank-left">
+            <div class="rank-medal" style="${badgeStyle}">${rank}</div>
+            <div class="rank-info">
+              ${
+                shopId
+                  ? `<button type="button" class="shop-name-btn" style="font-size:1.02rem;" data-rank-shop="${escapeHtml(shopId)}">
+                      <span>${escapeHtml(title)}</span>
+                      <span class="shop-name-arrow">›</span>
+                    </button>`
+                  : `<div class="rank-title">${escapeHtml(title)}</div>`
+              }
+              <div class="rank-sub">${subHtml}</div>
+            </div>
+          </div>
+          <div class="rank-right">
+            <div class="rank-score ${isStar ? "is-star" : ""}">${escapeHtml(scoreText)}</div>
+            <div class="rank-sub-score">${isStar ? "項目評価" : "店舗評価"}</div>
+          </div>
+        </article>
+      `;
     }
 
     function renderRankingView() {
@@ -2888,41 +3549,52 @@
           return;
         }
 
-        area.innerHTML = `<div class="entries">${matchedShops
-          .map(
-            (item, idx) => `
-              <article class="rank-card">
-                <div class="rank-left">
-                  ${renderMedalHtml(idx)}
-                  <div class="rank-info">
-                    <button type="button" class="shop-name-btn" style="font-size:1.04rem;" data-rank-shop="${escapeHtml(item.shop.id)}">
-                      <span>${escapeHtml(item.shop.name)}</span>
-                      ${item.hasHeart ? `<span style="color:var(--heart); font-size:0.95rem;">♥</span>` : ""}
-                      <span class="shop-name-arrow">›</span>
-                    </button>
-                    <div class="rank-sub">
-                      ${item.shop.area ? `<span>${escapeHtml(item.shop.area)}</span>` : ""}
-                      <span>${item.count}杯記録</span>
-                      ${item.latestDate ? `<span>最終 ${escapeHtml(item.latestDate)}</span>` : ""}
-                    </div>
-                  </div>
-                </div>
-                <div class="rank-right">
-                  <div class="rank-score">${item.avg}点</div>
-                  <div class="rank-sub-score">店舗評価</div>
-                </div>
-              </article>
-            `
+        const top3 = matchedShops.slice(0, 3);
+        const rest = matchedShops.slice(3);
+
+        const top3Html = `<div class="top3-grid">${top3
+          .map((item, idx) =>
+            renderLaunchpadCardHtml({
+              rank: idx + 1,
+              photo: item.shop.photo || "",
+              title: `${item.shop.name}${item.hasHeart ? " ♥" : ""}`,
+              subText: item.shop.area || `${item.count}杯記録`,
+              scoreText: `${item.avg}点`,
+              isStar: false,
+              shopId: item.shop.id
+            })
           )
           .join("")}</div>`;
 
-        area.querySelectorAll("[data-rank-shop]").forEach((btn) =>
-          btn.addEventListener("click", () => openShopDetail(btn.dataset.rankShop))
+        const restHtml = rest.length
+          ? `<div class="entries">${rest
+              .map((item, idx) =>
+                renderListRankCardHtml({
+                  rank: idx + 4,
+                  title: `${item.shop.name}${item.hasHeart ? " ♥" : ""}`,
+                  subHtml: `
+                    ${item.shop.area ? `<span>${escapeHtml(item.shop.area)}</span>` : ""}
+                    <span>${item.count}杯記録</span>
+                    ${item.latestDate ? `<span>最終 ${escapeHtml(item.latestDate)}</span>` : ""}
+                    ${renderAuthorBadgeHtml(getOwnerName(item.shop))}
+                  `,
+                  scoreText: `${item.avg}点`,
+                  isStar: false,
+                  shopId: item.shop.id
+                })
+              )
+              .join("")}</div>`
+          : "";
+
+        area.innerHTML = top3Html + restHtml;
+
+        area.querySelectorAll("[data-rank-shop]").forEach((el) =>
+          el.addEventListener("click", () => openShopDetail(el.dataset.rankShop))
         );
         return;
       }
 
-      // rankMode === "item" (★別ランキング：同じ店・同じラーメン名は最新のみ表示)
+      // rankMode === "item"（ラーメン側の画像を使用、同じ店・同じラーメン名は最新のみ）
       const itemSel = $("rankItemSelect");
       const prevItem = itemSel.value;
       const allItems = getAllRatingItemsForRanking();
@@ -2970,32 +3642,56 @@
         return;
       }
 
-      area.innerHTML = `<div class="entries">${rankedByItem
-        .map(
-          (row, idx) => `
-            <article class="rank-card">
-              <div class="rank-left">
-                ${renderMedalHtml(idx)}
-                <div class="rank-info">
-                  <div class="rank-title">${escapeHtml(row.entry.ramenName)}</div>
-                  <div class="rank-sub">
-                    ${row.shop ? `<button type="button" class="entry-shop-link" data-rank-shop="${escapeHtml(row.shop.id)}">${escapeHtml(row.shop.name)}</button>` : ""}
-                    <span>${escapeHtml(row.entry.date || "")}</span>
-                    <span>総合 ${escapeHtml(row.entry.score)}点</span>
-                  </div>
-                </div>
-              </div>
-              <div class="rank-right">
-                <div class="rank-score is-star">★ ${formatRating(row.val)}</div>
-                <div class="rank-sub-score">${escapeHtml(chosenItem)}</div>
-              </div>
-            </article>
-          `
+      const top3 = rankedByItem.slice(0, 3);
+      const rest = rankedByItem.slice(3);
+
+      const top3Html = `<div class="top3-grid">${top3
+        .map((row, idx) =>
+          renderLaunchpadCardHtml({
+            rank: idx + 1,
+            photo: row.entry.photo || "",
+            title: row.entry.ramenName,
+            subText: row.shop?.name || "",
+            scoreText: `★ ${formatRating(row.val)}`,
+            isStar: true,
+            shopId: row.shop?.id || ""
+          })
         )
         .join("")}</div>`;
 
-      area.querySelectorAll("[data-rank-shop]").forEach((btn) =>
-        btn.addEventListener("click", () => openShopDetail(btn.dataset.rankShop))
+      const restHtml = rest.length
+        ? `<div class="entries">${rest
+            .map(
+              (row, idx) => `
+                <article class="rank-card">
+                  <div class="rank-left">
+                    <div class="rank-medal">${idx + 4}</div>
+                    <div class="rank-info">
+                      <div class="rank-title">${escapeHtml(row.entry.ramenName)}</div>
+                      <div class="rank-sub">
+                        ${row.shop ? `<button type="button" class="entry-shop-link" data-rank-shop="${escapeHtml(row.shop.id)}">${escapeHtml(row.shop.name)}</button>` : ""}
+                        <span>${escapeHtml(row.entry.date || "")}</span>
+                        <span>総合 ${escapeHtml(row.entry.score)}点</span>
+                        ${renderAuthorBadgeHtml(getOwnerName(row.entry))}
+                      </div>
+                    </div>
+                  </div>
+                  <div class="rank-right">
+                    <div class="rank-score is-star">★ ${formatRating(row.val)}</div>
+                    <div class="rank-sub-score">${escapeHtml(chosenItem)}</div>
+                  </div>
+                </article>
+              `
+            )
+            .join("")}</div>`
+        : "";
+
+      area.innerHTML = top3Html + restHtml;
+
+      area.querySelectorAll("[data-rank-shop]").forEach((el) =>
+        el.addEventListener("click", () => {
+          if (el.dataset.rankShop) openShopDetail(el.dataset.rankShop);
+        })
       );
     }
 
@@ -3080,6 +3776,7 @@
           (shop.name || "").toLowerCase().includes(q) ||
           (shop.area || "").toLowerCase().includes(q) ||
           (shop.memo || "").toLowerCase().includes(q) ||
+          getOwnerName(shop).toLowerCase().includes(q) ||
           normalizeTags(shop.tags)
             .filter((t) => !isSpecialBadgeTag(t))
             .some((t) => t.toLowerCase().includes(q));
@@ -3154,6 +3851,8 @@
           const areaTags = getShopAreaTags(shop);
           const catTags = getShopRamenCategoryTags(shop.id);
           const hasHeart = isShopHeart(shop);
+          const allowEdit = canEditInfo(shop);
+          const allowDel = canDeleteItem(shop);
 
           return `
             <article class="shop-card">
@@ -3180,10 +3879,15 @@
               </div>
               ${shop.memo ? `<div class="shop-memo">${escapeHtml(shop.memo)}</div>` : ""}
               <div class="shop-actions">
-                <button type="button" class="btn-secondary" data-open-shop="${shop.id}">ラーメン一覧（${sEntries.length}）</button>
-                <button type="button" class="btn-primary" data-add-entry="${shop.id}">＋ 記録</button>
-                <button type="button" class="btn-ghost" data-edit-shop="${shop.id}">編集</button>
-                <button type="button" class="btn-ghost" data-del-shop="${shop.id}">削除</button>
+                <div class="shop-actions-left">
+                  <button type="button" class="btn-secondary" data-open-shop="${shop.id}">ラーメン一覧（${sEntries.length}）</button>
+                  <button type="button" class="btn-primary" data-add-entry="${shop.id}">＋ 記録</button>
+                  ${allowEdit ? `<button type="button" class="btn-ghost" data-edit-shop="${shop.id}">編集</button>` : ""}
+                  ${allowDel ? `<button type="button" class="btn-ghost" data-del-shop="${shop.id}">削除</button>` : ""}
+                </div>
+                <div class="shop-actions-right">
+                  ${renderAuthorBadgeHtml(getOwnerName(shop))}
+                </div>
               </div>
             </article>
           `;
@@ -3251,6 +3955,10 @@
     });
 
     function openShopModal(shop = null) {
+      if (shop && !canEditInfo(shop)) {
+        showToast("この店舗を編集する権限がありません");
+        return;
+      }
       $("shopModalTitle").textContent = shop ? "店舗を編集" : "店舗を登録";
       $("shopEditId").value = shop ? shop.id : "";
       $("shopName").value = shop ? shop.name || "" : "";
@@ -3278,9 +3986,14 @@
 
       const editId = $("shopEditId").value;
       const existing = shops.find((s) => s.id === editId);
-      const id = editId || `shop_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+      if (existing && !canEditInfo(existing)) {
+        showToast("編集権限がありません");
+        return;
+      }
 
+      const id = editId || `shop_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
       const cleanTags = normalizeTags(currentShopTags.filter((t) => !isSpecialBadgeTag(t)));
+      const owner = existing ? getOwnerName(existing) : activeUserName;
 
       const payload = {
         id,
@@ -3291,6 +4004,7 @@
         tags: cleanTags,
         photo: currentShopPhotoData || "",
         memo: $("shopMemo").value.trim(),
+        createdBy: owner,
         createdAt: existing?.createdAt || Date.now(),
         updatedAt: Date.now()
       };
@@ -3309,6 +4023,10 @@
     async function deleteShop(shopId) {
       const shop = shops.find((s) => s.id === shopId);
       if (!shop) return;
+      if (!canDeleteItem(shop)) {
+        showToast("削除権限がありません");
+        return;
+      }
       if (!confirm(`「${shop.name}」と紐づく記録を削除しますか？`)) return;
 
       if (selectedShopId === shopId) {
@@ -3346,6 +4064,14 @@
     }
 
     function openEntryModal(shopId, entry = null) {
+      if (entry && !canEditInfo(entry)) {
+        showToast("この記録を編集する権限がありません");
+        return;
+      }
+
+      editingScoresLocked = Boolean(entry && !canEditScores(entry));
+      $("scoreLockBanner").style.display = editingScoresLocked ? "block" : "none";
+
       $("entryModalTitle").textContent = entry ? "ラーメン記録を編集" : "ラーメンを記録";
       $("entryShopId").value = shopId;
       $("entryEditId").value = entry ? entry.id : "";
@@ -3360,6 +4086,8 @@
       const scoreVal = entry && typeof entry.score === "number" ? entry.score : 80;
       $("entryScore").value = scoreVal;
       $("entryScoreRange").value = scoreVal;
+      $("entryScore").disabled = editingScoresLocked;
+      $("entryScoreRange").disabled = editingScoresLocked;
 
       currentRatings = entry ? normalizeEntryRatings(entry) : defaultRatings();
       buildRatingInputsUI();
@@ -3399,11 +4127,13 @@
       $("entryRamenName").value = src.ramenName || "";
       currentEntryGood = isEntryGood(src);
       syncEntryGoodUI();
-      const sc = typeof src.score === "number" ? src.score : 80;
-      $("entryScore").value = sc;
-      $("entryScoreRange").value = sc;
-      currentRatings = normalizeEntryRatings(src);
-      buildRatingInputsUI();
+      if (!editingScoresLocked) {
+        const sc = typeof src.score === "number" ? src.score : 80;
+        $("entryScore").value = sc;
+        $("entryScoreRange").value = sc;
+        currentRatings = normalizeEntryRatings(src);
+        buildRatingInputsUI();
+      }
       currentEntryTags = normalizeTags(src.tags).filter((t) => !isSpecialBadgeTag(t));
       $("entryTagInput").value = "";
       renderEntryTagEditor();
@@ -3413,10 +4143,12 @@
     });
 
     $("entryScoreRange").addEventListener("input", () => {
+      if (editingScoresLocked) return;
       $("entryScore").value = $("entryScoreRange").value;
     });
 
     $("entryScore").addEventListener("input", () => {
+      if (editingScoresLocked) return;
       let v = Number($("entryScore").value);
       if (Number.isNaN(v)) v = 0;
       v = Math.max(0, Math.min(100, v));
@@ -3443,22 +4175,36 @@
 
       const shopId = $("entryShopId").value;
       const editId = $("entryEditId").value;
+      const existing = entries.find((en) => en.id === editId);
+      if (existing && !canEditInfo(existing)) {
+        showToast("編集権限がありません");
+        return;
+      }
+
       const id = editId || `entry_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
 
-      let score = Number($("entryScore").value);
-      if (Number.isNaN(score)) score = 0;
-      score = Math.max(0, Math.min(100, Math.round(score)));
+      let score;
+      let cleanedRatings;
+      if (existing && editingScoresLocked) {
+        score = typeof existing.score === "number" ? existing.score : 0;
+        cleanedRatings = normalizeEntryRatings(existing);
+      } else {
+        score = Number($("entryScore").value);
+        if (Number.isNaN(score)) score = 0;
+        score = Math.max(0, Math.min(100, Math.round(score)));
 
-      const cleanedRatings = currentRatings
-        .map((r) => ({
-          id: r.id,
-          label: (r.label || "").trim(),
-          value: clampRating(r.value),
-          fixed: Boolean(r.fixed)
-        }))
-        .filter((r) => r.label !== "");
+        cleanedRatings = currentRatings
+          .map((r) => ({
+            id: r.id,
+            label: (r.label || "").trim(),
+            value: clampRating(r.value),
+            fixed: Boolean(r.fixed)
+          }))
+          .filter((r) => r.label !== "");
+      }
 
       const finalTags = normalizeTags(currentEntryTags.filter((t) => !isSpecialBadgeTag(t)));
+      const owner = existing ? getOwnerName(existing) : activeUserName;
 
       const payload = {
         id,
@@ -3471,6 +4217,7 @@
         tags: finalTags,
         memo: $("entryMemo").value.trim(),
         photo: currentPhotoData || "",
+        createdBy: owner,
         updatedAt: Date.now()
       };
 
@@ -3486,6 +4233,12 @@
     });
 
     async function deleteEntry(entryId) {
+      const en = entries.find((e) => e.id === entryId);
+      if (!en) return;
+      if (!canDeleteItem(en)) {
+        showToast("削除権限がありません");
+        return;
+      }
       if (!confirm("このラーメン記録を削除しますか？")) return;
       setSyncState("同期中...", true);
       try {
@@ -3512,6 +4265,7 @@
           tags: ["神奈川県", "鎌倉駅"],
           photo: "",
           memo: "煮干しと鶏のWスープ。昼時は回転が速い。",
+          createdBy: MASTER_NAME,
           createdAt: Date.now() - 20000,
           updatedAt: Date.now()
         });
@@ -3524,6 +4278,7 @@
           tags: ["神奈川県", "大船駅"],
           photo: "",
           memo: "自家製中太麺。味玉トッピングが好相性。",
+          createdBy: MASTER_NAME,
           createdAt: Date.now() - 10000,
           updatedAt: Date.now()
         });
@@ -3542,6 +4297,7 @@
           tags: ["醤油", "中華そば"],
           memo: "後味すっきりなのに旨味がしっかり残る。",
           photo: "",
+          createdBy: MASTER_NAME,
           updatedAt: Date.now()
         });
         batch.set(doc(db, ENTRIES_COL, "sample_entry_2"), {
@@ -3559,6 +4315,7 @@
           tags: ["醤油"],
           memo: "もちもちした麺の食感が心地よい。",
           photo: "",
+          createdBy: MASTER_NAME,
           updatedAt: Date.now()
         });
         await batch.commit();
@@ -3577,7 +4334,14 @@
     onSnapshot(
       collection(db, SHOPS_COL),
       (snap) => {
-        shops = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        shops = snap.docs.map((d) => {
+          const data = d.data();
+          return {
+            id: d.id,
+            ...data,
+            createdBy: String(data?.createdBy ?? "").trim() || MASTER_NAME
+          };
+        });
         setSyncState("Firestore同期済み", false);
         render();
       },
@@ -3590,7 +4354,14 @@
     onSnapshot(
       collection(db, ENTRIES_COL),
       (snap) => {
-        entries = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        entries = snap.docs.map((d) => {
+          const data = d.data();
+          return {
+            id: d.id,
+            ...data,
+            createdBy: String(data?.createdBy ?? "").trim() || MASTER_NAME
+          };
+        });
         setSyncState("Firestore同期済み", false);
         render();
       },
