@@ -3,16 +3,15 @@ import {
   GOOD_TAG,
   HEART_TAG,
   PREFECTURES,
-  ACTIVE_USER_STORAGE_KEY,
   isValidPrefecture,
   normalizeAccountName,
   normalizePassword,
   getDefaultUsers,
   state,
-  isLoggedIn,
   setActiveUser,
   getFavoriteDocId,
   rebuildFavoriteSet,
+  canMasterDeleteUser,
   getOwnerName,
   canEditInfo,
   canEditScores,
@@ -36,6 +35,7 @@ import {
 import {
   subscribeCollections,
   saveUserDoc,
+  deleteUserDoc,
   saveShopDoc,
   deleteShopCascade,
   saveEntryDoc,
@@ -58,21 +58,6 @@ import {
 } from "./views.js";
 
 const $ = (id) => document.getElementById(id);
-
-let allowAutoRestoreFromFirebase = false;
-let hasExplicitLoginInSession = false;
-
-try {
-  const rawSaved = localStorage.getItem(ACTIVE_USER_STORAGE_KEY);
-  if (rawSaved === null) {
-    localStorage.setItem(ACTIVE_USER_STORAGE_KEY, "");
-    state.activeUserName = "";
-  } else if (normalizeAccountName(rawSaved)) {
-    allowAutoRestoreFromFirebase = true;
-  }
-} catch (_) {
-  state.activeUserName = "";
-}
 
 function toggleSetKey(setObj, key) {
   if (setObj.has(key)) {
@@ -117,13 +102,6 @@ function showToast(msg) {
   el.textContent = msg;
   el.classList.add("show");
   setTimeout(() => el.classList.remove("show"), 2200);
-}
-
-function requireLoginOrPrompt() {
-  if (isLoggedIn()) return true;
-  showToast("ログインしてください");
-  openAccountModal();
-  return false;
 }
 
 function setSyncState(text, isSyncing = false) {
@@ -312,8 +290,6 @@ $("clearPrefBtn").addEventListener("click", () => {
 });
 
 async function toggleShopFavorite(shopId) {
-  if (!requireLoginOrPrompt()) return;
-
   const shop = state.shops.find((s) => s.id === shopId);
   if (!shop) return;
 
@@ -356,6 +332,37 @@ async function toggleShopFavorite(shopId) {
   }
 }
 
+async function deleteAccountByMaster(targetUserName) {
+  const cleanTarget = normalizeAccountName(targetUserName);
+  if (!canMasterDeleteUser(cleanTarget)) return;
+  if (!confirm(`アカウント「${cleanTarget}」を削除しますか？`)) return;
+
+  const targetDoc = state.users.find((u) => u.name === cleanTarget);
+  const docId = targetDoc?.docId || cleanTarget;
+
+  if (state.pendingSwitchUserName === cleanTarget) {
+    state.pendingSwitchUserName = "";
+    state.pendingSwitchPasswordError = "";
+  }
+
+  if (normalizeAccountName(state.activeUserName) === cleanTarget) {
+    setActiveUser(MASTER_NAME);
+  }
+
+  setSyncState("同期中...", true);
+  try {
+    await deleteUserDoc(docId);
+    state.users = state.users.filter((u) => u.name !== cleanTarget);
+    renderAccountListModal();
+    renderPasswordVerifyBox();
+    render();
+    showToast(`アカウント「${cleanTarget}」を削除しました`);
+  } catch (err) {
+    console.error(err);
+    showToast("アカウントの削除に失敗しました");
+  }
+}
+
 function openRamensByUser(rawUserName) {
   const cleanName = normalizeAccountName(rawUserName);
   if (!cleanName) return;
@@ -375,133 +382,132 @@ function clearRamenUserFilter() {
   showToast("ユーザー絞り込みを解除しました");
 }
 
-function renderAccountStatusBox() {
-  const box = $("accountStatusBox");
-  const currentUser = normalizeAccountName(state.activeUserName);
-  if (!currentUser) {
-    box.innerHTML = `
-      <div class="account-status-card is-guest">
-        <div class="account-status-left">
-          <span class="user-avatar-sm" aria-hidden="true">👤</span>
-          <span>現在：未ログイン（閲覧専用モード）</span>
-        </div>
-      </div>
-    `;
-    return;
-  }
-
-  const uInfo = state.users.find((u) => u.name === currentUser) || {
-    name: currentUser,
-    avatar: "",
-    isMaster: currentUser === MASTER_NAME
-  };
-
-  box.innerHTML = `
-    <div class="account-status-card">
-      <div class="account-status-left">
-        ${renderAvatarHtml(uInfo, "user-avatar-sm")}
-        <span>ログイン中：${renderColoredUserNameHtml(uInfo)}</span>
-      </div>
-      <button type="button" class="btn-ghost" id="switchToGuestBtn">ゲストに戻す</button>
-    </div>
-  `;
-
-  $("switchToGuestBtn")?.addEventListener("click", () => {
-    hasExplicitLoginInSession = false;
-    allowAutoRestoreFromFirebase = false;
-    state.ramenUserFilter = "";
-    setActiveUser("");
-    renderAccountModal();
-    render();
-    showToast("ゲスト（閲覧のみ）に戻りました");
-  });
-}
-
-function renderRegisteredUserDatalist() {
-  const dl = $("registeredUserNames");
-  if (!dl) return;
-  dl.innerHTML = state.users
-    .map((u) => `<option value="${escapeHtml(u.name)}"></option>`)
-    .join("");
-}
-
-function renderAccountModal() {
-  renderAccountStatusBox();
-  renderRegisteredUserDatalist();
-}
-
 function openAccountModal() {
   state.currentNewUserAvatar = "";
-  $("loginUserName").value = "";
-  $("loginUserPassword").value = "";
-  $("loginErrorText").style.display = "none";
-  $("loginErrorText").textContent = "";
-
+  state.pendingSwitchUserName = "";
+  state.pendingSwitchPasswordError = "";
   $("newUserName").value = "";
   $("newUserPassword").value = "";
   $("newUserAvatar").value = "";
   $("newUserAvatarPreview").innerHTML = "?";
   $("clearNewUserAvatarBtn").style.display = "none";
-
-  renderAccountModal();
+  renderAccountListModal();
+  renderPasswordVerifyBox();
   openModal("accountModal");
 }
 
-$("loginUserPassword").addEventListener("input", () => {
-  $("loginUserPassword").value = $("loginUserPassword").value.replace(/\D/g, "").slice(0, 4);
-});
+function renderPasswordVerifyBox() {
+  const box = $("passwordVerifyBox");
+  if (!state.pendingSwitchUserName) {
+    box.style.display = "none";
+    box.innerHTML = "";
+    return;
+  }
 
-$("loginUserForm").addEventListener("submit", (e) => {
-  e.preventDefault();
-  const rawName = $("loginUserName").value.trim();
-  const enteredPw = $("loginUserPassword").value.replace(/\D/g, "");
-  const errEl = $("loginErrorText");
+  const targetUser = getUserInfo(state.pendingSwitchUserName);
+  box.style.display = "block";
+  box.innerHTML = `
+    <div class="password-verify-box">
+      <div class="password-verify-head">
+        <span>${renderColoredUserNameHtml(targetUser)} に切り替える4桁パスワード</span>
+        <button type="button" class="btn-ghost" id="cancelPasswordSwitchBtn">キャンセル</button>
+      </div>
+      <div class="password-verify-row">
+        <input type="password" id="switchPasswordInput" class="password-input" inputmode="numeric" pattern="\\d{4}" maxlength="4" placeholder="0000" autocomplete="off" />
+        <button type="button" class="btn-primary" id="confirmPasswordSwitchBtn">認証して切替</button>
+      </div>
+      ${state.pendingSwitchPasswordError ? `<div class="password-error-text">${escapeHtml(state.pendingSwitchPasswordError)}</div>` : ""}
+    </div>
+  `;
 
-  const showLoginErr = (msg) => {
-    errEl.textContent = msg;
-    errEl.style.display = "block";
+  const pwInp = $("switchPasswordInput");
+  const confirmBtn = $("confirmPasswordSwitchBtn");
+  const cancelBtn = $("cancelPasswordSwitchBtn");
+
+  const tryVerify = () => {
+    const entered = String(pwInp.value || "").replace(/\D/g, "");
+    if (entered.length !== 4) {
+      state.pendingSwitchPasswordError = "4桁の数字を入力してください";
+      renderPasswordVerifyBox();
+      $("switchPasswordInput")?.focus();
+      return;
+    }
+    if (entered !== targetUser.password) {
+      state.pendingSwitchPasswordError = "パスワードが正しくありません";
+      renderPasswordVerifyBox();
+      $("switchPasswordInput")?.focus();
+      return;
+    }
+
+    state.pendingSwitchUserName = "";
+    state.pendingSwitchPasswordError = "";
+    state.ramenUserFilter = "";
+    setActiveUser(targetUser.name);
+    renderAccountListModal();
+    renderPasswordVerifyBox();
+    render();
+    showToast(`${state.activeUserName} に切り替えました`);
   };
 
-  if (!rawName) {
-    showLoginErr("ユーザー名を入力してください");
-    $("loginUserName").focus();
-    return;
-  }
-  if (!/^\d{4}$/.test(enteredPw)) {
-    showLoginErr("4桁の数字パスワードを入力してください");
-    $("loginUserPassword").focus();
-    return;
-  }
+  confirmBtn.addEventListener("click", tryVerify);
+  pwInp.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      tryVerify();
+    }
+  });
+  cancelBtn.addEventListener("click", () => {
+    state.pendingSwitchUserName = "";
+    state.pendingSwitchPasswordError = "";
+    renderPasswordVerifyBox();
+  });
 
-  const normalizedInput = normalizeAccountName(rawName);
-  const matched = state.users.find(
-    (u) =>
-      u.name === normalizedInput ||
-      u.name.toLowerCase() === rawName.toLowerCase()
-  );
+  setTimeout(() => pwInp.focus(), 30);
+}
 
-  if (!matched) {
-    showLoginErr("該当するアカウントが見つかりません");
-    $("loginUserName").focus();
-    return;
-  }
+function renderAccountListModal() {
+  const box = $("accountListBox");
+  box.innerHTML = state.users
+    .map((u) => {
+      const isCurrent = u.name === normalizeAccountName(state.activeUserName);
+      const canDel = canMasterDeleteUser(u.name);
+      return `
+        <div class="user-select-card ${isCurrent ? "active" : ""}">
+          <div class="user-select-left">
+            ${renderAvatarHtml(u, "user-avatar-sm")}
+            <span style="font-size:0.9rem;">${renderColoredUserNameHtml(u)}</span>
+          </div>
+          <div class="user-select-actions">
+            ${
+              isCurrent
+                ? `<span style="font-size:0.76rem; font-weight:800; color:#b45309;">使用中</span>`
+                : `<button type="button" class="btn-secondary" style="padding:5px 10px; font-size:0.78rem;" data-switch-user="${escapeHtml(u.name)}">切り替え</button>`
+            }
+            ${
+              canDel
+                ? `<button type="button" class="btn-danger-ghost" data-delete-user="${escapeHtml(u.name)}">削除</button>`
+                : ""
+            }
+          </div>
+        </div>
+      `;
+    })
+    .join("");
 
-  const expectedPw = normalizePassword(matched.password ?? matched.pin, "0000");
-  if (enteredPw !== expectedPw) {
-    showLoginErr("パスワードが正しくありません");
-    $("loginUserPassword").focus();
-    return;
-  }
+  box.querySelectorAll("[data-switch-user]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      state.pendingSwitchUserName = btn.dataset.switchUser;
+      state.pendingSwitchPasswordError = "";
+      renderPasswordVerifyBox();
+    });
+  });
 
-  errEl.style.display = "none";
-  hasExplicitLoginInSession = true;
-  allowAutoRestoreFromFirebase = true;
-  state.ramenUserFilter = "";
-  setActiveUser(matched.name);
-  closeModal("accountModal");
-  render();
-  showToast(`${matched.name} でログインしました`);
-});
+  box.querySelectorAll("[data-delete-user]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      deleteAccountByMaster(btn.dataset.deleteUser);
+    });
+  });
+}
 
 $("newUserAvatar").addEventListener("change", (e) => {
   const file = e.target.files?.[0];
@@ -558,8 +564,8 @@ $("newUserForm").addEventListener("submit", async (e) => {
     order: existing?.order ?? state.users.length + 10
   };
 
-  hasExplicitLoginInSession = true;
-  allowAutoRestoreFromFirebase = true;
+  state.pendingSwitchUserName = "";
+  state.pendingSwitchPasswordError = "";
   state.ramenUserFilter = "";
   setActiveUser(name);
   closeModal("accountModal");
@@ -635,9 +641,6 @@ $("ramenTagSelect").addEventListener("change", () => {
 });
 
 function handleQuickTag(tag, inputEl) {
-  if ((isHeartQuery(tag) || isGoodQuery(tag)) && !requireLoginOrPrompt()) {
-    return;
-  }
   const cur = (inputEl.value || "").trim();
   const sameHeart = isHeartQuery(tag) && isHeartQuery(cur);
   const sameGood = isGoodQuery(tag) && isGoodQuery(cur);
@@ -658,7 +661,6 @@ function searchByTag(tag) {
   const val = String(tag ?? "").trim();
   if (!val) return;
   if (isGoodQuery(val)) {
-    if (!requireLoginOrPrompt()) return;
     state.activeTab = "ramens";
     state.selectedShopId = null;
     $("ramenSearchInput").value = GOOD_TAG;
@@ -668,7 +670,6 @@ function searchByTag(tag) {
     return;
   }
   if (isHeartQuery(val)) {
-    if (!requireLoginOrPrompt()) return;
     state.activeTab = "shops";
     state.selectedShopId = null;
     $("searchInput").value = HEART_TAG;
@@ -752,7 +753,6 @@ function syncEntryGoodUI() {
 }
 
 $("entryGoodBtn").addEventListener("click", () => {
-  if (!requireLoginOrPrompt()) return;
   state.currentEntryGood = !state.currentEntryGood;
   syncEntryGoodUI();
 });
@@ -997,7 +997,6 @@ $("shopPhoto").addEventListener("change", (e) => {
 });
 
 function openShopModal(shop = null) {
-  if (!requireLoginOrPrompt()) return;
   if (shop && !canEditInfo(shop)) {
     showToast("この店舗を編集する権限がありません");
     return;
@@ -1027,8 +1026,6 @@ function openShopModal(shop = null) {
 
 $("shopForm").addEventListener("submit", async (e) => {
   e.preventDefault();
-  if (!requireLoginOrPrompt()) return;
-
   const name = $("shopName").value.trim();
   if (!name) return;
 
@@ -1081,8 +1078,6 @@ $("shopForm").addEventListener("submit", async (e) => {
 });
 
 async function deleteShop(shopId) {
-  if (!requireLoginOrPrompt()) return;
-
   const shop = state.shops.find((s) => s.id === shopId);
   if (!shop) return;
   if (!canDeleteItem(shop)) {
@@ -1124,8 +1119,6 @@ function setPhotoPreview(dataUrl) {
 }
 
 function openEntryModal(shopId, entry = null) {
-  if (!requireLoginOrPrompt()) return;
-
   if (entry && !canEditInfo(entry)) {
     showToast("この記録を編集する権限がありません");
     return;
@@ -1230,8 +1223,6 @@ $("entryPhoto").addEventListener("change", (e) => {
 
 $("entryForm").addEventListener("submit", async (e) => {
   e.preventDefault();
-  if (!requireLoginOrPrompt()) return;
-
   const ramenName = $("entryRamenName").value.trim();
   if (!ramenName) return;
 
@@ -1305,8 +1296,6 @@ $("entryForm").addEventListener("submit", async (e) => {
 });
 
 async function deleteEntry(entryId) {
-  if (!requireLoginOrPrompt()) return;
-
   const en = state.entries.find((e) => e.id === entryId);
   if (!en) return;
   if (!canDeleteItem(en)) {
@@ -1325,11 +1314,9 @@ async function deleteEntry(entryId) {
 }
 
 async function insertSampleData() {
-  if (!requireLoginOrPrompt()) return;
-
   setSyncState("同期中...", true);
   try {
-    await saveSampleDataBatch(normalizeAccountName(state.activeUserName));
+    await saveSampleDataBatch(MASTER_NAME);
     showToast("サンプルデータを追加しました");
   } catch (err) {
     console.error(err);
@@ -1439,17 +1426,7 @@ subscribeCollections({
   normalizePassword,
   getDefaultUsers,
   getActiveUserName: () => state.activeUserName,
-  setActiveUserName: (nextName) => {
-    const clean = normalizeAccountName(nextName);
-    if (!hasExplicitLoginInSession && !allowAutoRestoreFromFirebase) {
-      state.activeUserName = "";
-      return;
-    }
-    if (!clean && !hasExplicitLoginInSession) {
-      return;
-    }
-    setActiveUser(clean);
-  },
+  setActiveUserName: setActiveUser,
   MASTER_NAME,
   DEFAULT_MASTER_PASSWORD: "0000",
   TEST_USER_NAME: "TEST",
@@ -1459,7 +1436,8 @@ subscribeCollections({
   onUsersUpdated: (nextUsers) => {
     state.users = nextUsers;
     if ($("accountModal").classList.contains("open")) {
-      renderAccountModal();
+      renderAccountListModal();
+      renderPasswordVerifyBox();
     }
     render();
   },
