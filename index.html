@@ -245,7 +245,7 @@
         </div>
 
         <div class="field">
-          <label for="shopPhoto">写真（任意・自動縮小して保存）</label>
+          <label for="shopPhoto">写真（任意・正方形に切り抜いて圧縮）</label>
           <input type="file" id="shopPhoto" accept="image/*" />
           <img id="shopPhotoPreview" class="shop-thumb-side" style="display:none; margin-top:8px;" alt="店舗プレビュー" />
           <button type="button" class="btn-ghost" id="clearShopPhotoBtn" style="display:none; margin-top:6px;">写真を削除</button>
@@ -338,10 +338,11 @@
         </div>
 
         <div class="field">
-          <label for="entryPhoto">写真（任意・自動縮小して保存）</label>
-          <input type="file" id="entryPhoto" accept="image/*" />
-          <img id="entryPhotoPreview" class="entry-photo" style="display:none; margin-top:8px;" alt="プレビュー" />
-          <button type="button" class="btn-ghost" id="clearPhotoBtn" style="display:none; margin-top:6px;">写真を削除</button>
+          <label for="entryPhoto">写真（複数可・正方形に切り抜いて圧縮）</label>
+          <input type="file" id="entryPhoto" accept="image/*" multiple />
+          <div id="entryPhotoPreviewList" class="entry-photo-preview-list"></div>
+          <div id="entryPhotoCount" class="photo-count-note" style="display:none;"></div>
+          <button type="button" class="btn-ghost" id="clearPhotoBtn" style="display:none; margin-top:6px;">写真をすべて削除</button>
         </div>
 
         <div class="field">

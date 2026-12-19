@@ -1,4 +1,4 @@
-export const APP_VERSION = "v1.2.2";
+export const APP_VERSION = "v1.3.0";
 export const MASTER_NAME = "ADMIN";
 export const LEGACY_MASTER_NAME = "ASDF";
 export const GUEST_NAME = "ゲスト";
@@ -84,7 +84,7 @@ export const state = {
   selectedShopId: null,
   ramenUserFilter: "",
   currentShopPhotoData: "",
-  currentPhotoData: "",
+  currentEntryPhotos: [],
   currentRatings: [],
   currentShopPrefecture: "",
   currentShopTags: [],
@@ -222,6 +222,14 @@ export function normalizeTags(raw) {
     out.push(t);
   }
   return out;
+}
+
+export function getEntryPhotos(entry) {
+  const photos = Array.isArray(entry?.photos)
+    ? entry.photos.filter((photo) => typeof photo === "string" && photo)
+    : [];
+  if (photos.length) return photos;
+  return typeof entry?.photo === "string" && entry.photo ? [entry.photo] : [];
 }
 
 export function isHeartQuery(val) {
@@ -458,13 +466,15 @@ export function getAverageRankedByItem(validEntries, shopMap, chosenItem) {
       const avgStar = Math.round((g.itemSum / g.itemCount) * 10) / 10;
       const avgScore = g.scoreCount ? Math.round((g.scoreSum / g.scoreCount) * 10) / 10 : -1;
       const photo =
-        g.latestEntry?.photo ||
-        validEntries.find(
-          (e) =>
-            e.shopId === g.shopId &&
-            (e.ramenName || "").trim().toLowerCase() === (g.ramenName || "").trim().toLowerCase() &&
-            e.photo
-        )?.photo ||
+        getEntryPhotos(g.latestEntry)[0] ||
+        getEntryPhotos(
+          validEntries.find(
+            (e) =>
+              e.shopId === g.shopId &&
+              (e.ramenName || "").trim().toLowerCase() === (g.ramenName || "").trim().toLowerCase() &&
+              getEntryPhotos(e).length > 0
+          )
+        )[0] ||
         "";
       return {
         shopId: g.shopId,

@@ -23,6 +23,7 @@ import {
   normalizeEntryRatings,
   getShopEntries,
   getShopAvgScore,
+  getEntryPhotos,
   getShopLatestDate,
   getGroupedTagsForRanking,
   getAllRatingItemsForRanking,
@@ -378,6 +379,32 @@ function renderEntryCardHtml(en, showShopName = false) {
     showShopName && shop
       ? `<button type="button" class="entry-shop-link" data-jump-shop="${escapeHtml(shop.id)}">${escapeHtml(shop.name)}</button>`
       : "";
+  const photos = getEntryPhotos(en);
+  const photosHtml = photos.length
+    ? `
+      <div class="entry-photo-gallery">
+        <img src="${escapeHtml(photos[0])}" class="entry-photo" alt="${escapeHtml(en.ramenName)}" />
+        ${
+          photos.length > 1
+            ? `
+              <button type="button" class="entry-photo-expand-btn" data-toggle-entry-photos aria-expanded="false">
+                他${photos.length - 1}枚を表示
+              </button>
+              <div class="entry-photo-more" hidden>
+                ${photos
+                  .slice(1)
+                  .map(
+                    (photo, idx) =>
+                      `<img src="${escapeHtml(photo)}" class="entry-photo" alt="${escapeHtml(en.ramenName)} 写真 ${idx + 2}" />`
+                  )
+                  .join("")}
+              </div>
+            `
+            : ""
+        }
+      </div>
+    `
+    : "";
   const hasGood = isEntryGood(en, state.activeUserName);
 
   const allowEdit = isGuestUser() || canEditInfo(en);
@@ -406,7 +433,7 @@ function renderEntryCardHtml(en, showShopName = false) {
       </div>
       ${entryTagHtml}
       <div class="entry-ratings">${ratingChips}</div>
-      ${en.photo ? `<img src="${en.photo}" class="entry-photo" alt="${escapeHtml(en.ramenName)}" />` : ""}
+      ${photosHtml}
       ${en.memo ? `<div class="entry-memo">${escapeHtml(en.memo)}</div>` : ""}
       <div class="entry-foot">
         <div></div>
@@ -417,6 +444,15 @@ function renderEntryCardHtml(en, showShopName = false) {
 }
 
 function bindEntryCardActions(rootEl, handlers) {
+  rootEl.querySelectorAll("[data-toggle-entry-photos]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const more = btn.parentElement.querySelector(".entry-photo-more");
+      const expanded = more.hidden;
+      more.hidden = !expanded;
+      btn.setAttribute("aria-expanded", String(expanded));
+      btn.textContent = expanded ? "写真を閉じる" : `他${more.children.length}枚を表示`;
+    });
+  });
   rootEl.querySelectorAll("[data-search-tag]").forEach((btn) => {
     btn.addEventListener("click", () => handlers.onSearchTag(btn.dataset.searchTag));
   });

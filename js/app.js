@@ -31,7 +31,8 @@ import {
   defaultRatings,
   normalizeEntryRatings,
   getShopEntries,
-  getShopAvgScore
+  getShopAvgScore,
+  getEntryPhotos
 } from "./state.js";
 
 import {
@@ -61,8 +62,13 @@ import {
 
 import { getFirestoreSaveErrorMessage } from "./save-errors.mjs";
 import { findUserByName, isValidNewUsername } from "./account-helpers.mjs";
+import { compressSquareImageFile } from "./image-processing.mjs";
 
 const $ = (id) => document.getElementById(id);
+let entryPhotoProcessingId = 0;
+let entryPhotoProcessing = false;
+let shopPhotoProcessingId = 0;
+let shopPhotoProcessing = false;
 
 function toggleSetKey(setObj, key) {
   if (setObj.has(key)) {
@@ -1000,14 +1006,37 @@ function setShopPhotoPreview(dataUrl) {
 }
 
 $("clearShopPhotoBtn").addEventListener("click", () => {
+  shopPhotoProcessingId += 1;
+  shopPhotoProcessing = false;
   $("shopPhoto").value = "";
+  $("shopPhoto").disabled = false;
   setShopPhotoPreview("");
 });
 
 $("shopPhoto").addEventListener("change", (e) => {
+  const input = e.target;
   const file = e.target.files?.[0];
   if (!file) return;
-  compressImageFile(file, 400, 0.75, (dataUrl) => setShopPhotoPreview(dataUrl));
+  const processingId = ++shopPhotoProcessingId;
+  shopPhotoProcessing = true;
+  input.disabled = true;
+  compressSquareImageFile(file, 400, 0.75)
+    .then((dataUrl) => {
+      if (processingId === shopPhotoProcessingId) setShopPhotoPreview(dataUrl);
+    })
+    .catch((err) => {
+      console.error(err);
+      if (processingId === shopPhotoProcessingId) {
+        showToast("店舗写真を読み込めませんでした。別の画像をお試しください");
+      }
+    })
+    .finally(() => {
+      if (processingId === shopPhotoProcessingId) {
+        shopPhotoProcessing = false;
+        input.value = "";
+        input.disabled = false;
+      }
+    });
 });
 
 function openShopModal(shop = null) {
@@ -1033,7 +1062,10 @@ function openShopModal(shop = null) {
   state.currentShopTags = shop ? normalizeTags(shop.tags).filter((t) => !isSpecialBadgeTag(t)) : [];
   $("shopTagInput").value = "";
   renderShopTagEditor();
+  shopPhotoProcessingId += 1;
+  shopPhotoProcessing = false;
   $("shopPhoto").value = "";
+  $("shopPhoto").disabled = false;
   setShopPhotoPreview(shop?.photo || "");
   $("shopMemo").value = shop ? shop.memo || "" : "";
   openModal("shopModal");
@@ -1042,6 +1074,10 @@ function openShopModal(shop = null) {
 $("shopForm").addEventListener("submit", async (e) => {
   e.preventDefault();
   if (!requireSignedIn()) return;
+  if (shopPhotoProcessing) {
+    showToast("写真を処理中です。完了してから保存してください");
+    return;
+  }
   const name = $("shopName").value.trim();
   if (!name) return;
 
@@ -1119,17 +1155,31 @@ async function deleteShop(shopId) {
   }
 }
 
-function setPhotoPreview(dataUrl) {
-  state.currentPhotoData = dataUrl || "";
-  const img = $("entryPhotoPreview");
+function setPhotoPreview(photos) {
+  state.currentEntryPhotos = Array.isArray(photos)
+    ? photos.filter((photo) => typeof photo === "string" && photo)
+    : [];
+  const previewList = $("entryPhotoPreviewList");
+  const count = $("entryPhotoCount");
   const clr = $("clearPhotoBtn");
-  if (state.currentPhotoData) {
-    img.src = state.currentPhotoData;
-    img.style.display = "block";
+  if (state.currentEntryPhotos.length) {
+    previewList.innerHTML = state.currentEntryPhotos
+      .map(
+        (photo, idx) => `
+          <div class="entry-photo-preview-item">
+              <img src="${escapeHtml(photo)}" class="entry-photo-preview" alt="写真 ${idx + 1} のプレビュー" />
+            <button type="button" class="btn-ghost" data-remove-entry-photo="${idx}">削除</button>
+          </div>
+        `
+      )
+      .join("");
+    count.textContent = `${state.currentEntryPhotos.length}枚選択中`;
+    count.style.display = "block";
     clr.style.display = "inline-block";
   } else {
-    img.src = "";
-    img.style.display = "none";
+    previewList.innerHTML = "";
+    count.textContent = "";
+    count.style.display = "none";
     clr.style.display = "none";
   }
 }
@@ -1170,8 +1220,11 @@ function openEntryModal(shopId, entry = null) {
   renderEntryTagEditor();
 
   $("entryMemo").value = entry ? entry.memo || "" : "";
+  entryPhotoProcessingId += 1;
+  entryPhotoProcessing = false;
   $("entryPhoto").value = "";
-  setPhotoPreview(entry?.photo || "");
+  $("entryPhoto").disabled = false;
+  setPhotoPreview(getEntryPhotos(entry));
 
   const pastList = getShopEntries(shopId).filter((e) => !entry || e.id !== entry.id);
   const reuseWrap = $("reuseFieldWrap");
@@ -1210,7 +1263,7 @@ $("reuseSelect").addEventListener("change", () => {
   $("entryTagInput").value = "";
   renderEntryTagEditor();
   $("entryMemo").value = src.memo || "";
-  setPhotoPreview(src.photo || "");
+  setPhotoPreview(getEntryPhotos(src));
   showToast("日付以外の内容をコピーしました");
 });
 
@@ -1228,19 +1281,57 @@ $("entryScore").addEventListener("input", () => {
 });
 
 $("clearPhotoBtn").addEventListener("click", () => {
+  entryPhotoProcessingId += 1;
+  entryPhotoProcessing = false;
   $("entryPhoto").value = "";
-  setPhotoPreview("");
+  $("entryPhoto").disabled = false;
+  setPhotoPreview([]);
 });
 
 $("entryPhoto").addEventListener("change", (e) => {
-  const file = e.target.files?.[0];
-  if (!file) return;
-  compressImageFile(file, 900, 0.72, (dataUrl) => setPhotoPreview(dataUrl));
+  const input = e.target;
+  const files = Array.from(input.files || []);
+  if (!files.length) return;
+
+  const processingId = ++entryPhotoProcessingId;
+  entryPhotoProcessing = true;
+  input.disabled = true;
+  Promise.all(files.map((file) => compressSquareImageFile(file, 900, 0.72)))
+    .then((photos) => {
+      if (processingId === entryPhotoProcessingId) {
+        setPhotoPreview([...state.currentEntryPhotos, ...photos]);
+      }
+    })
+    .catch((err) => {
+      console.error(err);
+      if (processingId === entryPhotoProcessingId) {
+        showToast("写真を読み込めませんでした。選択した画像を確認してください");
+      }
+    })
+    .finally(() => {
+      if (processingId === entryPhotoProcessingId) {
+        entryPhotoProcessing = false;
+        input.value = "";
+        input.disabled = false;
+      }
+    });
+});
+
+$("entryPhotoPreviewList").addEventListener("click", (e) => {
+  const button = e.target.closest("[data-remove-entry-photo]");
+  if (!button) return;
+  const index = Number(button.dataset.removeEntryPhoto);
+  if (!Number.isInteger(index) || index < 0 || index >= state.currentEntryPhotos.length) return;
+  setPhotoPreview(state.currentEntryPhotos.filter((_, idx) => idx !== index));
 });
 
 $("entryForm").addEventListener("submit", async (e) => {
   e.preventDefault();
   if (!requireSignedIn()) return;
+  if (entryPhotoProcessing) {
+    showToast("写真を処理中です。完了してから保存してください");
+    return;
+  }
   const ramenName = $("entryRamenName").value.trim();
   if (!ramenName) return;
 
@@ -1297,7 +1388,7 @@ $("entryForm").addEventListener("submit", async (e) => {
     ratings: cleanedRatings,
     tags: finalTags,
     memo: $("entryMemo").value.trim(),
-    photo: state.currentPhotoData || "",
+    photos: [...state.currentEntryPhotos],
     createdBy: owner,
     updatedAt: Date.now()
   };
