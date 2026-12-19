@@ -38,6 +38,50 @@ export function escapeHtml(str) {
     .replace(/'/g, "&#39;");
 }
 
+function isMobileViewport() {
+  return typeof window !== "undefined" && window.matchMedia("(max-width: 639px)").matches;
+}
+
+function populateGroupedTagSelect(selectEl, currentQuery) {
+  if (!selectEl) return;
+  const qTrim = String(currentQuery ?? "").trim().toLowerCase();
+  const { areas, categories } = getGroupedTagsForRanking();
+
+  const areaGroupHtml = areas.length
+    ? `<optgroup label="エリア別">${areas
+        .map(([t, cnt]) => `<option value="area:${escapeHtml(t)}">#${escapeHtml(t)} (${cnt})</option>`)
+        .join("")}</optgroup>`
+    : "";
+
+  const catGroupHtml = categories.length
+    ? `<optgroup label="分類別">${categories
+        .map(([t, cnt]) => `<option value="cat:${escapeHtml(t)}">#${escapeHtml(t)} (${cnt})</option>`)
+        .join("")}</optgroup>`
+    : "";
+
+  selectEl.innerHTML =
+    `<option value="">タグ選択...</option>` +
+    areaGroupHtml +
+    catGroupHtml;
+
+  if (!qTrim) {
+    selectEl.value = "";
+    return;
+  }
+
+  const matchedArea = areas.find(([t]) => t.toLowerCase() === qTrim);
+  if (matchedArea) {
+    selectEl.value = `area:${matchedArea[0]}`;
+    return;
+  }
+  const matchedCat = categories.find(([t]) => t.toLowerCase() === qTrim);
+  if (matchedCat) {
+    selectEl.value = `cat:${matchedCat[0]}`;
+    return;
+  }
+  selectEl.value = "";
+}
+
 function getGoogleMapsUrl(address) {
   const q = String(address ?? "").trim();
   if (!q) return "";
@@ -144,156 +188,175 @@ function renderSearchableTagList(tagList, kindClass = "") {
     .join("")}</div>`;
 }
 
-function renderShopSeparateTagGroupsHtml(areaTags, categoryTags) {
+function renderCollapsibleTagGroupRow({
+  groupKey,
+  captionHtml,
+  items,
+  expandedSet,
+  onToggleKey,
+  renderItemHtml,
+  mobileLimit = 3,
+  desktopLimit = 6
+}) {
+  if (!items.length) return "";
+  const limit = isMobileViewport() ? mobileLimit : desktopLimit;
+  const isExpanded = expandedSet.has(groupKey);
+  const needsCollapse = items.length > limit;
+  const visibleItems = needsCollapse && !isExpanded ? items.slice(0, limit) : items;
+  const hiddenCount = items.length - visibleItems.length;
+
+  const toggleBtnHtml = needsCollapse
+    ? `<button type="button" class="tag-expand-btn" data-expand-key="${escapeHtml(groupKey)}">${
+        isExpanded ? "閉じる" : `＋他${hiddenCount}件`
+      }</button>`
+    : "";
+
+  const row = document.createElement("div");
+  row.className = "tag-group-row";
+  row.innerHTML =
+    (captionHtml || "") +
+    visibleItems.map(renderItemHtml).join("") +
+    toggleBtnHtml;
+
+  const btn = row.querySelector("[data-expand-key]");
+  if (btn) {
+    btn.addEventListener("click", () => onToggleKey(groupKey));
+  }
+  return row;
+}
+
+function renderShopSeparateTagGroupsHtml(containerEl, shopId, areaTags, categoryTags, handlers) {
   const orderedAreas = normalizeTags(areaTags).filter((t) => !isSpecialBadgeTag(t));
   const orderedCats = normalizeTags(categoryTags).filter((t) => !isSpecialBadgeTag(t));
-  if (!orderedAreas.length && !orderedCats.length) return "";
+  containerEl.innerHTML = "";
+  if (!orderedAreas.length && !orderedCats.length) return;
 
-  const areaHtml = orderedAreas.length
-    ? `
-      <div class="tag-group-row">
-        <span class="tag-group-caption">エリア別</span>
-        ${orderedAreas
-          .map(
-            (t) =>
-              `<button type="button" class="tag-search-btn is-area" data-search-tag="${escapeHtml(t)}">${escapeHtml(t)}</button>`
-          )
-          .join("")}
-      </div>
-    `
-    : "";
+  const stack = document.createElement("div");
+  stack.className = "tag-groups-stack";
 
-  const catHtml = orderedCats.length
-    ? `
-      <div class="tag-group-row">
-        <span class="tag-group-caption">分類別</span>
-        ${orderedCats
-          .map(
-            (t) =>
-              `<button type="button" class="tag-search-btn is-cat" data-search-tag="${escapeHtml(t)}">${escapeHtml(t)}</button>`
-          )
-          .join("")}
-      </div>
-    `
-    : "";
+  const areaRow = renderCollapsibleTagGroupRow({
+    groupKey: `shop:${shopId}:area`,
+    captionHtml: `<span class="tag-group-caption">エリア別</span>`,
+    items: orderedAreas,
+    expandedSet: state.expandedShopTagGroups,
+    onToggleKey: handlers.onToggleShopTagGroup,
+    mobileLimit: 2,
+    desktopLimit: 4,
+    renderItemHtml: (t) =>
+      `<button type="button" class="tag-search-btn is-area" data-search-tag="${escapeHtml(t)}">${escapeHtml(t)}</button>`
+  });
+  if (areaRow) stack.appendChild(areaRow);
 
-  return `<div class="tag-groups-stack">${areaHtml}${catHtml}</div>`;
+  const catRow = renderCollapsibleTagGroupRow({
+    groupKey: `shop:${shopId}:cat`,
+    captionHtml: `<span class="tag-group-caption">分類別</span>`,
+    items: orderedCats,
+    expandedSet: state.expandedShopTagGroups,
+    onToggleKey: handlers.onToggleShopTagGroup,
+    mobileLimit: 2,
+    desktopLimit: 4,
+    renderItemHtml: (t) =>
+      `<button type="button" class="tag-search-btn is-cat" data-search-tag="${escapeHtml(t)}">${escapeHtml(t)}</button>`
+  });
+  if (catRow) stack.appendChild(catRow);
+
+  stack.querySelectorAll("[data-search-tag]").forEach((btn) => {
+    btn.addEventListener("click", () => handlers.onSearchTag(btn.dataset.searchTag));
+  });
+
+  containerEl.appendChild(stack);
 }
 
-function renderShopQuickFilterStrip(stripEl, currentQuery, onQuickTag) {
+function renderShopQuickFilterStrip(stripEl, currentQuery, handlers) {
   const qTrim = String(currentQuery ?? "").trim();
   const heartActive = isHeartQuery(qTrim);
-  const { areas, categories } = getCategorizedPopularTags(10);
+  const { categories } = getCategorizedPopularTags(14);
   const favShopCount = state.shops.filter((s) => isShopHeart(s, state.activeUserName)).length;
 
-  const heartRowHtml = `
-    <div class="filter-strip-row">
-      <button type="button" class="filter-chip heart-chip ${heartActive ? "active" : ""}" data-quick-tag="${HEART_TAG}">
-        <span>♥ お気に入り</span>
-        <span class="filter-chip-count">${favShopCount}</span>
-      </button>
-    </div>
+  stripEl.innerHTML = "";
+
+  const topRow = document.createElement("div");
+  topRow.className = "filter-strip-row";
+  topRow.innerHTML = `
+    <button type="button" class="filter-chip heart-chip ${heartActive ? "active" : ""}" data-quick-tag="${HEART_TAG}">
+      <span>♥ お気に入り</span>
+      <span class="filter-chip-count">${favShopCount}</span>
+    </button>
   `;
-
-  const areaRowHtml = areas.length
-    ? `
-      <div class="filter-strip-row">
-        <span class="filter-group-label">エリア別</span>
-        ${areas
-          .map(([tag, cnt]) => {
-            const isActive = !heartActive && qTrim.toLowerCase() === tag.toLowerCase();
-            return `
-              <button type="button" class="filter-chip area-chip ${isActive ? "active" : ""}" data-quick-tag="${escapeHtml(tag)}">
-                <span>#${escapeHtml(tag)}</span>
-                <span class="filter-chip-count">${cnt}</span>
-              </button>
-            `;
-          })
-          .join("")}
-      </div>
-    `
-    : "";
-
-  const catRowHtml = categories.length
-    ? `
-      <div class="filter-strip-row">
-        <span class="filter-group-label">分類別</span>
-        ${categories
-          .map(([tag, cnt]) => {
-            const isActive = !heartActive && qTrim.toLowerCase() === tag.toLowerCase();
-            return `
-              <button type="button" class="filter-chip cat-chip ${isActive ? "active" : ""}" data-quick-tag="${escapeHtml(tag)}">
-                <span>#${escapeHtml(tag)}</span>
-                <span class="filter-chip-count">${cnt}</span>
-              </button>
-            `;
-          })
-          .join("")}
-      </div>
-    `
-    : "";
-
-  stripEl.innerHTML = heartRowHtml + areaRowHtml + catRowHtml;
-  stripEl.querySelectorAll("[data-quick-tag]").forEach((btn) => {
-    btn.addEventListener("click", () => onQuickTag(btn.dataset.quickTag, $("searchInput")));
+  topRow.querySelector("[data-quick-tag]").addEventListener("click", () => {
+    handlers.onQuickTag(HEART_TAG, $("searchInput"));
   });
+  stripEl.appendChild(topRow);
+
+  const catRow = renderCollapsibleTagGroupRow({
+    groupKey: "toolbar:shop:cat",
+    captionHtml: `<span class="filter-group-label">分類別</span>`,
+    items: categories,
+    expandedSet: state.expandedToolbarGroups,
+    onToggleKey: handlers.onToggleToolbarGroup,
+    mobileLimit: 3,
+    desktopLimit: 7,
+    renderItemHtml: ([tag, cnt]) => {
+      const isActive = !heartActive && qTrim.toLowerCase() === tag.toLowerCase();
+      return `
+        <button type="button" class="filter-chip cat-chip ${isActive ? "active" : ""}" data-quick-tag="${escapeHtml(tag)}">
+          <span>#${escapeHtml(tag)}</span>
+          <span class="filter-chip-count">${cnt}</span>
+        </button>
+      `;
+    }
+  });
+  if (catRow) {
+    catRow.querySelectorAll("[data-quick-tag]").forEach((btn) => {
+      btn.addEventListener("click", () => handlers.onQuickTag(btn.dataset.quickTag, $("searchInput")));
+    });
+    stripEl.appendChild(catRow);
+  }
 }
 
-function renderRamenQuickFilterStrip(stripEl, currentQuery, onQuickTag) {
+function renderRamenQuickFilterStrip(stripEl, currentQuery, handlers) {
   const qTrim = String(currentQuery ?? "").trim();
   const goodActive = isGoodQuery(qTrim);
-  const { areas, categories } = getCategorizedPopularTags(10);
+  const { categories } = getCategorizedPopularTags(14);
 
-  const goodRowHtml = `
-    <div class="filter-strip-row">
-      <button type="button" class="filter-chip good-chip ${goodActive ? "active" : ""}" data-quick-tag="${GOOD_TAG}">
-        <span>👍 GOOD</span>
-      </button>
-    </div>
+  stripEl.innerHTML = "";
+
+  const topRow = document.createElement("div");
+  topRow.className = "filter-strip-row";
+  topRow.innerHTML = `
+    <button type="button" class="filter-chip good-chip ${goodActive ? "active" : ""}" data-quick-tag="${GOOD_TAG}">
+      <span>👍 GOOD</span>
+    </button>
   `;
-
-  const areaRowHtml = areas.length
-    ? `
-      <div class="filter-strip-row">
-        <span class="filter-group-label">エリア別</span>
-        ${areas
-          .map(([tag, cnt]) => {
-            const isActive = !goodActive && qTrim.toLowerCase() === tag.toLowerCase();
-            return `
-              <button type="button" class="filter-chip area-chip ${isActive ? "active" : ""}" data-quick-tag="${escapeHtml(tag)}">
-                <span>#${escapeHtml(tag)}</span>
-                <span class="filter-chip-count">${cnt}</span>
-              </button>
-            `;
-          })
-          .join("")}
-      </div>
-    `
-    : "";
-
-  const catRowHtml = categories.length
-    ? `
-      <div class="filter-strip-row">
-        <span class="filter-group-label">分類別</span>
-        ${categories
-          .map(([tag, cnt]) => {
-            const isActive = !goodActive && qTrim.toLowerCase() === tag.toLowerCase();
-            return `
-              <button type="button" class="filter-chip cat-chip ${isActive ? "active" : ""}" data-quick-tag="${escapeHtml(tag)}">
-                <span>#${escapeHtml(tag)}</span>
-                <span class="filter-chip-count">${cnt}</span>
-              </button>
-            `;
-          })
-          .join("")}
-      </div>
-    `
-    : "";
-
-  stripEl.innerHTML = goodRowHtml + areaRowHtml + catRowHtml;
-  stripEl.querySelectorAll("[data-quick-tag]").forEach((btn) => {
-    btn.addEventListener("click", () => onQuickTag(btn.dataset.quickTag, $("ramenSearchInput")));
+  topRow.querySelector("[data-quick-tag]").addEventListener("click", () => {
+    handlers.onQuickTag(GOOD_TAG, $("ramenSearchInput"));
   });
+  stripEl.appendChild(topRow);
+
+  const catRow = renderCollapsibleTagGroupRow({
+    groupKey: "toolbar:ramen:cat",
+    captionHtml: `<span class="filter-group-label">分類別</span>`,
+    items: categories,
+    expandedSet: state.expandedToolbarGroups,
+    onToggleKey: handlers.onToggleToolbarGroup,
+    mobileLimit: 3,
+    desktopLimit: 7,
+    renderItemHtml: ([tag, cnt]) => {
+      const isActive = !goodActive && qTrim.toLowerCase() === tag.toLowerCase();
+      return `
+        <button type="button" class="filter-chip cat-chip ${isActive ? "active" : ""}" data-quick-tag="${escapeHtml(tag)}">
+          <span>#${escapeHtml(tag)}</span>
+          <span class="filter-chip-count">${cnt}</span>
+        </button>
+      `;
+    }
+  });
+  if (catRow) {
+    catRow.querySelectorAll("[data-quick-tag]").forEach((btn) => {
+      btn.addEventListener("click", () => handlers.onQuickTag(btn.dataset.quickTag, $("ramenSearchInput")));
+    });
+    stripEl.appendChild(catRow);
+  }
 }
 
 function renderEntryCardHtml(en, showShopName = false) {
@@ -449,9 +512,8 @@ export function renderTopbar(activeShop, handlers) {
   const topbar = $("topbarInner");
   const curUser = getUserInfo(state.activeUserName);
   const userBtnHtml = `
-    <button type="button" class="user-pill-btn" id="openAccountModalBtn" title="アカウント切り替え・登録">
+    <button type="button" class="user-pill-btn" id="openAccountModalBtn" title="${escapeHtml(curUser.name)}（アカウント切り替え・登録）" aria-label="${escapeHtml(curUser.name)}（アカウント切り替え・登録）">
       ${renderAvatarHtml(curUser, "user-avatar-sm")}
-      <span class="user-name-text ${curUser.isMaster ? "is-master" : ""}" style="overflow:hidden; text-overflow:ellipsis;">${escapeHtml(curUser.name)}</span>
     </button>
   `;
 
@@ -473,7 +535,7 @@ export function renderTopbar(activeShop, handlers) {
       <div style="display:flex; align-items:center; gap:6px; min-width:0;">
         <button type="button" class="brand" id="brandSwitchBtn" title="アプリを切り替える">
           <span class="brand-badge">麺</span>
-          <span>ラーメン帳</span>
+          <span class="brand-label">ラーメン帳</span>
           <span class="brand-caret">▼</span>
         </button>
         <span class="version-tag">${escapeHtml(APP_VERSION)}</span>
@@ -561,7 +623,8 @@ export function renderDetailView(shop, handlers) {
 export function renderAllRamensView(handlers) {
   const rawQ = $("ramenSearchInput").value || "";
   handlers.onUpdateSearchClearButtons();
-  renderRamenQuickFilterStrip($("ramenQuickFilterStrip"), rawQ, handlers.onQuickTag);
+  populateGroupedTagSelect($("ramenTagSelect"), rawQ);
+  renderRamenQuickFilterStrip($("ramenQuickFilterStrip"), rawQ, handlers);
 
   const bannerEl = $("ramenUserFilterBanner");
   if (state.ramenUserFilter) {
@@ -887,7 +950,8 @@ export function renderRankingView(handlers) {
 export function renderShopListView(handlers) {
   const rawQ = $("searchInput").value || "";
   handlers.onUpdateSearchClearButtons();
-  renderShopQuickFilterStrip($("shopQuickFilterStrip"), rawQ, handlers.onQuickTag);
+  populateGroupedTagSelect($("shopTagSelect"), rawQ);
+  renderShopQuickFilterStrip($("shopQuickFilterStrip"), rawQ, handlers);
 
   const q = rawQ.trim().toLowerCase();
   const sortMode = $("sortSelect").value;
@@ -971,67 +1035,70 @@ export function renderShopListView(handlers) {
     return;
   }
 
-  area.innerHTML = `<div class="shop-list">${filtered
-    .map((shop) => {
-      const sEntries = getShopEntries(shop.id);
-      const avg = getShopAvgScore(shop.id);
-      const areaTags = getShopAreaTags(shop);
-      const catTags = getShopRamenCategoryTags(shop.id);
-      const allowEdit = canEditInfo(shop);
-      const allowDel = canDeleteItem(shop);
+  area.innerHTML = "";
+  const listEl = document.createElement("div");
+  listEl.className = "shop-list";
 
-      return `
-        <article class="shop-card">
-          <div class="shop-header">
-            <div class="shop-main-info">
-              <div class="shop-three-lines">
-                <div class="shop-title-row">
-                  <button type="button" class="shop-name-btn" data-open-shop="${shop.id}">
-                    <span>${escapeHtml(shop.name)}</span>
-                    <span class="shop-name-arrow">›</span>
-                  </button>
-                  ${renderShopFavToggleBtnHtml(shop)}
-                  ${renderExtLinkIconHtml(shop.url)}
-                </div>
-                ${renderAddressHtml(shop.area)}
-                ${renderShopSeparateTagGroupsHtml(areaTags, catTags)}
-              </div>
-              ${renderShopSidePhotoHtml(shop.photo, shop.name)}
-            </div>
-            <div class="shop-score-box">
-              <div class="shop-score">${avg !== null ? `${avg}点` : "—"}</div>
-              <div class="shop-count">${sEntries.length}杯記録</div>
-            </div>
-          </div>
-          ${shop.memo ? `<div class="shop-memo">${escapeHtml(shop.memo)}</div>` : ""}
-          <div class="shop-actions">
-            <button type="button" class="btn-secondary" data-open-shop="${shop.id}">ラーメン一覧（${sEntries.length}）</button>
-            <button type="button" class="btn-primary" data-add-entry="${shop.id}">＋ 記録</button>
-            ${allowEdit ? `<button type="button" class="btn-ghost" data-edit-shop="${shop.id}">編集</button>` : ""}
-            ${allowDel ? `<button type="button" class="btn-ghost" data-del-shop="${shop.id}">削除</button>` : ""}
-          </div>
-        </article>
-      `;
-    })
-    .join("")}</div>`;
+  for (const shop of filtered) {
+    const sEntries = getShopEntries(shop.id);
+    const avg = getShopAvgScore(shop.id);
+    const areaTags = getShopAreaTags(shop);
+    const catTags = getShopRamenCategoryTags(shop.id);
+    const allowEdit = canEditInfo(shop);
+    const allowDel = canDeleteItem(shop);
 
-  area.querySelectorAll("[data-search-tag]").forEach((btn) => {
-    btn.addEventListener("click", () => handlers.onSearchTag(btn.dataset.searchTag));
-  });
-  area.querySelectorAll("[data-toggle-fav]").forEach((btn) =>
-    btn.addEventListener("click", () => handlers.onToggleFavorite(btn.dataset.toggleFav))
-  );
-  area.querySelectorAll("[data-open-shop]").forEach((btn) =>
-    btn.addEventListener("click", () => handlers.onOpenShopDetail(btn.dataset.openShop))
-  );
-  area.querySelectorAll("[data-add-entry]").forEach((btn) =>
-    btn.addEventListener("click", () => handlers.onOpenEntryModal(btn.dataset.addEntry, null))
-  );
-  area.querySelectorAll("[data-edit-shop]").forEach((btn) => {
-    const shop = state.shops.find((s) => s.id === btn.dataset.editShop);
-    btn.addEventListener("click", () => handlers.onOpenShopModal(shop));
-  });
-  area.querySelectorAll("[data-del-shop]").forEach((btn) =>
-    btn.addEventListener("click", () => handlers.onDeleteShop(btn.dataset.delShop))
-  );
+    const card = document.createElement("article");
+    card.className = "shop-card";
+    card.innerHTML = `
+      <div class="shop-header">
+        <div class="shop-main-info">
+          <div class="shop-three-lines">
+            <div class="shop-title-row">
+              <button type="button" class="shop-name-btn" data-open-shop="${escapeHtml(shop.id)}">
+                <span>${escapeHtml(shop.name)}</span>
+                <span class="shop-name-arrow">›</span>
+              </button>
+              ${renderShopFavToggleBtnHtml(shop)}
+              ${renderExtLinkIconHtml(shop.url)}
+            </div>
+            ${renderAddressHtml(shop.area)}
+            <div class="shop-tag-mount"></div>
+          </div>
+          ${renderShopSidePhotoHtml(shop.photo, shop.name)}
+        </div>
+        <div class="shop-score-box">
+          <div class="shop-score">${avg !== null ? `${avg}点` : "—"}</div>
+          <div class="shop-count">${sEntries.length}杯記録</div>
+        </div>
+      </div>
+      ${shop.memo ? `<div class="shop-memo">${escapeHtml(shop.memo)}</div>` : ""}
+      <div class="shop-actions">
+        <button type="button" class="btn-secondary" data-open-shop="${escapeHtml(shop.id)}">ラーメン一覧（${sEntries.length}）</button>
+        <button type="button" class="btn-primary" data-add-entry="${escapeHtml(shop.id)}">＋ 記録</button>
+        ${allowEdit ? `<button type="button" class="btn-ghost" data-edit-shop="${escapeHtml(shop.id)}">編集</button>` : ""}
+        ${allowDel ? `<button type="button" class="btn-ghost" data-del-shop="${escapeHtml(shop.id)}">削除</button>` : ""}
+      </div>
+    `;
+
+    const tagMount = card.querySelector(".shop-tag-mount");
+    renderShopSeparateTagGroupsHtml(tagMount, shop.id, areaTags, catTags, handlers);
+
+    card.querySelectorAll("[data-toggle-fav]").forEach((btn) =>
+      btn.addEventListener("click", () => handlers.onToggleFavorite(btn.dataset.toggleFav))
+    );
+    card.querySelectorAll("[data-open-shop]").forEach((btn) =>
+      btn.addEventListener("click", () => handlers.onOpenShopDetail(btn.dataset.openShop))
+    );
+    card.querySelectorAll("[data-add-entry]").forEach((btn) =>
+      btn.addEventListener("click", () => handlers.onOpenEntryModal(btn.dataset.addEntry, null))
+    );
+    const editBtn = card.querySelector("[data-edit-shop]");
+    if (editBtn) editBtn.addEventListener("click", () => handlers.onOpenShopModal(shop));
+    const delBtn = card.querySelector("[data-del-shop]");
+    if (delBtn) delBtn.addEventListener("click", () => handlers.onDeleteShop(shop.id));
+
+    listEl.appendChild(card);
+  }
+
+  area.appendChild(listEl);
 }
