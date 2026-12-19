@@ -2,6 +2,8 @@ import {
   MASTER_NAME,
   GOOD_TAG,
   HEART_TAG,
+  PREFECTURES,
+  isValidPrefecture,
   normalizeAccountName,
   normalizePassword,
   getDefaultUsers,
@@ -20,6 +22,7 @@ import {
   isHeartQuery,
   isGoodQuery,
   isSpecialBadgeTag,
+  getShopPrefecture,
   clampRating,
   formatRating,
   ratingToPercent,
@@ -83,9 +86,15 @@ $("switchToIzakayaBtn")?.addEventListener("click", () => {
 
 document.addEventListener("click", (e) => {
   const menu = $("appSwitchMenu");
-  if (!menu || !menu.classList.contains("open")) return;
-  if (e.target.closest("#appSwitchMenu") || e.target.closest("#brandSwitchBtn")) return;
-  menu.classList.remove("open");
+  if (menu && menu.classList.contains("open")) {
+    if (!e.target.closest("#appSwitchMenu") && !e.target.closest("#brandSwitchBtn")) {
+      menu.classList.remove("open");
+    }
+  }
+  const prefWrap = $("shopPrefPickerWrap");
+  if (prefWrap && !prefWrap.contains(e.target)) {
+    closePrefDropdown();
+  }
 });
 
 function showToast(msg) {
@@ -107,6 +116,7 @@ function openModal(id) {
 
 function closeModal(id) {
   $(id).classList.remove("open");
+  if (id === "shopModal") closePrefDropdown();
 }
 
 document.querySelectorAll("[data-close]").forEach((btn) =>
@@ -115,7 +125,10 @@ document.querySelectorAll("[data-close]").forEach((btn) =>
 
 document.querySelectorAll(".modal-backdrop").forEach((backdrop) =>
   backdrop.addEventListener("click", (e) => {
-    if (e.target === backdrop) backdrop.classList.remove("open");
+    if (e.target === backdrop) {
+      backdrop.classList.remove("open");
+      if (backdrop.id === "shopModal") closePrefDropdown();
+    }
   })
 );
 
@@ -140,6 +153,141 @@ function compressImageFile(file, maxW, quality, callback) {
   };
   reader.readAsDataURL(file);
 }
+
+/* 都道府県ピッカー（入力＋絞り込みドロップダウン・47都道府県以外は×） */
+function closePrefDropdown() {
+  const dd = $("shopPrefDropdown");
+  const btn = $("togglePrefDropdownBtn");
+  if (dd) dd.classList.remove("open");
+  if (btn) btn.setAttribute("aria-expanded", "false");
+}
+
+function setPrefError(show) {
+  const inp = $("shopPrefectureInput");
+  const err = $("shopPrefError");
+  if (inp) inp.classList.toggle("is-invalid", Boolean(show));
+  if (err) err.style.display = show ? "block" : "none";
+}
+
+function renderPrefSelectedChip() {
+  const wrap = $("shopPrefSelectedChip");
+  const clrBtn = $("clearPrefBtn");
+  const pref = state.currentShopPrefecture;
+  if (!pref) {
+    wrap.innerHTML = "";
+    clrBtn.style.display = "none";
+    return;
+  }
+  clrBtn.style.display = "inline-block";
+  wrap.innerHTML = `
+    <span class="tag-badge is-pref">
+      <span>${escapeHtml(pref)}</span>
+      <button type="button" class="tag-remove-btn" id="removePrefChipBtn" aria-label="都道府県を解除">✕</button>
+    </span>
+  `;
+  $("removePrefChipBtn")?.addEventListener("click", () => {
+    state.currentShopPrefecture = "";
+    $("shopPrefectureInput").value = "";
+    setPrefError(false);
+    renderPrefSelectedChip();
+  });
+}
+
+function renderPrefDropdown(filterText = "", showAll = false) {
+  const dd = $("shopPrefDropdown");
+  const btn = $("togglePrefDropdownBtn");
+  const q = String(filterText ?? "").trim();
+
+  const matches = showAll || !q
+    ? PREFECTURES
+    : PREFECTURES.filter((p) => p.includes(q));
+
+  if (!matches.length) {
+    dd.innerHTML = `<div class="pref-empty-note">× 一致する都道府県がありません（47都道府県のみ）</div>`;
+  } else {
+    dd.innerHTML = matches
+      .map((p) => {
+        const active = p === state.currentShopPrefecture ? " active" : "";
+        return `<button type="button" class="pref-option-btn${active}" data-pref-option="${escapeHtml(p)}"><span>${escapeHtml(p)}</span>${p === state.currentShopPrefecture ? "<span>✓</span>" : ""}</button>`;
+      })
+      .join("");
+    dd.querySelectorAll("[data-pref-option]").forEach((optBtn) => {
+      optBtn.addEventListener("click", () => {
+        const chosen = optBtn.dataset.prefOption;
+        state.currentShopPrefecture = chosen;
+        $("shopPrefectureInput").value = chosen;
+        setPrefError(false);
+        renderPrefSelectedChip();
+        closePrefDropdown();
+      });
+    });
+  }
+
+  dd.classList.add("open");
+  if (btn) btn.setAttribute("aria-expanded", "true");
+}
+
+function validateAndCommitPrefInput() {
+  const inp = $("shopPrefectureInput");
+  const val = String(inp.value ?? "").trim();
+  if (!val) {
+    state.currentShopPrefecture = "";
+    setPrefError(false);
+    renderPrefSelectedChip();
+    return true;
+  }
+  if (isValidPrefecture(val)) {
+    state.currentShopPrefecture = val;
+    setPrefError(false);
+    renderPrefSelectedChip();
+    return true;
+  }
+  setPrefError(true);
+  return false;
+}
+
+$("shopPrefectureInput").addEventListener("input", (e) => {
+  const val = e.target.value;
+  const trimmed = val.trim();
+  if (!trimmed) {
+    state.currentShopPrefecture = "";
+    setPrefError(false);
+    renderPrefSelectedChip();
+    renderPrefDropdown("", true);
+    return;
+  }
+  const matches = PREFECTURES.filter((p) => p.includes(trimmed));
+  setPrefError(matches.length === 0);
+  if (isValidPrefecture(trimmed)) {
+    state.currentShopPrefecture = trimmed;
+    renderPrefSelectedChip();
+  } else if (state.currentShopPrefecture && state.currentShopPrefecture !== trimmed) {
+    state.currentShopPrefecture = "";
+    renderPrefSelectedChip();
+  }
+  renderPrefDropdown(trimmed, false);
+});
+
+$("shopPrefectureInput").addEventListener("focus", () => {
+  renderPrefDropdown($("shopPrefectureInput").value, false);
+});
+
+$("togglePrefDropdownBtn").addEventListener("click", () => {
+  const dd = $("shopPrefDropdown");
+  if (dd.classList.contains("open")) {
+    closePrefDropdown();
+  } else {
+    renderPrefDropdown("", true);
+  }
+});
+
+$("clearPrefBtn").addEventListener("click", () => {
+  state.currentShopPrefecture = "";
+  $("shopPrefectureInput").value = "";
+  setPrefError(false);
+  renderPrefSelectedChip();
+  closePrefDropdown();
+});
 
 async function toggleShopFavorite(shopId) {
   const shop = state.shops.find((s) => s.id === shopId);
@@ -859,6 +1007,14 @@ function openShopModal(shop = null) {
 
   $("shopArea").value = shop ? shop.area || "" : "";
   $("shopUrl").value = shop ? shop.url || "" : "";
+
+  const pref = shop ? getShopPrefecture(shop) : "";
+  state.currentShopPrefecture = pref;
+  $("shopPrefectureInput").value = pref;
+  setPrefError(false);
+  renderPrefSelectedChip();
+  closePrefDropdown();
+
   state.currentShopTags = shop ? normalizeTags(shop.tags).filter((t) => !isSpecialBadgeTag(t)) : [];
   $("shopTagInput").value = "";
   renderShopTagEditor();
@@ -873,6 +1029,12 @@ $("shopForm").addEventListener("submit", async (e) => {
   const name = $("shopName").value.trim();
   if (!name) return;
 
+  if (!validateAndCommitPrefInput()) {
+    $("shopPrefectureInput").focus();
+    showToast("× 47都道府県以外の入力は登録できません");
+    return;
+  }
+
   addShopTagFromInput();
 
   const editId = $("shopEditId").value;
@@ -883,7 +1045,10 @@ $("shopForm").addEventListener("submit", async (e) => {
   }
 
   const id = editId || `shop_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
-  const cleanTags = normalizeTags(state.currentShopTags.filter((t) => !isSpecialBadgeTag(t)));
+  const pref = state.currentShopPrefecture;
+  const cleanTags = normalizeTags(
+    state.currentShopTags.filter((t) => !isSpecialBadgeTag(t) && t !== pref)
+  );
   const currentUser = normalizeAccountName(state.activeUserName);
   const owner = existing ? getOwnerName(existing) : currentUser;
 
@@ -892,6 +1057,7 @@ $("shopForm").addEventListener("submit", async (e) => {
     name,
     area: $("shopArea").value.trim(),
     url: $("shopUrl").value.trim(),
+    prefecture: pref,
     tags: cleanTags,
     photo: state.currentShopPhotoData || "",
     memo: $("shopMemo").value.trim(),
