@@ -556,6 +556,7 @@ export function renderTopbar(activeShop, handlers) {
       ${renderAvatarHtml(curUser, "user-avatar-sm")}
     </button>
   `;
+  const reportBtnHtml = `<button type="button" class="report-button" id="openBugReportsBtn">Report</button>`;
 
   if (activeShop) {
     topbar.innerHTML = `
@@ -564,6 +565,7 @@ export function renderTopbar(activeShop, handlers) {
         <span style="font-weight:700; font-size:0.94rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(activeShop.name)}</span>
       </div>
       <div class="topbar-right">
+        ${reportBtnHtml}
         ${userBtnHtml}
         <button type="button" class="btn-primary" id="detailAddEntryBtn">＋ 記録</button>
       </div>
@@ -581,6 +583,7 @@ export function renderTopbar(activeShop, handlers) {
         <span class="version-tag">${escapeHtml(APP_VERSION)}</span>
       </div>
       <div class="topbar-right">
+        ${reportBtnHtml}
         ${userBtnHtml}
         <button type="button" class="btn-primary" id="openAddShopBtn">＋ 店舗を登録</button>
       </div>
@@ -593,6 +596,7 @@ export function renderTopbar(activeShop, handlers) {
   }
 
   $("openAccountModalBtn").addEventListener("click", handlers.onOpenAccountModal);
+  $("openBugReportsBtn").addEventListener("click", handlers.onOpenBugReports);
 }
 
 export function renderDetailView(shop, handlers) {

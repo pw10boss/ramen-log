@@ -193,6 +193,42 @@
     </div>
   </div>
 
+  <div id="bugReportsModal" class="modal-backdrop">
+    <section class="modal bug-reports-modal" role="dialog" aria-modal="true" aria-labelledby="bugReportsTitle">
+      <div class="modal-head">
+        <h2 class="modal-title" id="bugReportsTitle">Report</h2>
+        <button type="button" class="btn-ghost" data-close="bugReportsModal" aria-label="閉じる">✕</button>
+      </div>
+
+      <form id="bugReportForm">
+        <div class="field">
+          <label for="bugReportTitle">タイトル *</label>
+          <input type="text" id="bugReportTitle" maxlength="120" required placeholder="例: 店舗の写真が表示されない" />
+        </div>
+        <div class="field">
+          <label for="bugReportDescription">内容 *</label>
+          <textarea id="bugReportDescription" maxlength="3000" required placeholder="起きたことを教えてください"></textarea>
+        </div>
+        <div class="field">
+          <label for="bugReportSteps">再現手順（任意）</label>
+          <textarea id="bugReportSteps" maxlength="2000" placeholder="1. ...&#10;2. ..."></textarea>
+        </div>
+        <div class="field">
+          <label for="bugReportExpected">期待した動作（任意）</label>
+          <textarea id="bugReportExpected" maxlength="2000" placeholder="本来どうなると思ったか"></textarea>
+        </div>
+        <div class="modal-foot">
+          <button type="submit" class="btn-danger-solid" id="submitBugReportBtn">送信</button>
+        </div>
+      </form>
+
+      <section class="bug-report-list-section" aria-labelledby="bugReportListTitle">
+        <h3 id="bugReportListTitle">報告一覧 <span id="bugReportCount"></span></h3>
+        <div id="bugReportList" class="bug-report-list" aria-live="polite"></div>
+      </section>
+    </section>
+  </div>
+
   <!-- Shop Modal -->
   <div class="modal-backdrop" id="shopModal">
     <div class="modal">

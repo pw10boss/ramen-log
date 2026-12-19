@@ -32,7 +32,8 @@ import {
   normalizeEntryRatings,
   getShopEntries,
   getShopAvgScore,
-  getEntryPhotos
+  getEntryPhotos,
+  APP_VERSION
 } from "./state.js";
 
 import {
@@ -45,7 +46,9 @@ import {
   deleteEntryDoc,
   setFavoriteDoc,
   deleteFavoriteDoc,
-  saveSampleDataBatch
+  saveSampleDataBatch,
+  createBugReport,
+  setBugReportStatus
 } from "./firebase.js";
 
 import {
@@ -63,6 +66,11 @@ import {
 import { getFirestoreSaveErrorMessage } from "./save-errors.mjs";
 import { findUserByName, isValidNewUsername } from "./account-helpers.mjs";
 import { compressSquareImageFile } from "./image-processing.mjs";
+import {
+  BUG_REPORT_STATUSES,
+  canManageBugReports,
+  sortBugReportsByDate
+} from "./bug-report-utils.mjs";
 
 const $ = (id) => document.getElementById(id);
 let entryPhotoProcessingId = 0;
@@ -604,6 +612,122 @@ $("newUserForm").addEventListener("submit", async (e) => {
         ? "そのユーザー名はすでに使われています"
         : "アカウントの保存に失敗しました"
     );
+  }
+});
+
+function formatBugReportDate(timestamp) {
+  if (!timestamp) return "送信日時を取得中";
+  return new Date(timestamp).toLocaleString("ja-JP", {
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit"
+  });
+}
+
+function renderBugReportList() {
+  const list = $("bugReportList");
+  const orderedReports = sortBugReportsByDate(state.bugReports);
+  const isAdmin = canManageBugReports(state.activeUserName, MASTER_NAME);
+  $("bugReportCount").textContent = `(${orderedReports.length})`;
+
+  if (!orderedReports.length) {
+    list.innerHTML = `<p class="bug-report-empty">まだ報告はありません。</p>`;
+    return;
+  }
+
+  list.innerHTML = orderedReports
+    .map((report) => {
+      const currentStatus = BUG_REPORT_STATUSES.some((status) => status.value === report.status)
+        ? report.status
+        : "new";
+      const statusControl = isAdmin
+        ? `<label class="bug-report-status-label">対応状況
+            <select class="bug-report-status" data-report-status="${escapeHtml(report.id)}" aria-label="${escapeHtml(report.title)}の対応状況">
+              ${BUG_REPORT_STATUSES.map(
+                (status) =>
+                  `<option value="${status.value}" ${status.value === currentStatus ? "selected" : ""}>${status.label}</option>`
+              ).join("")}
+            </select>
+          </label>`
+        : `<span class="bug-report-status-badge">${BUG_REPORT_STATUSES.find((status) => status.value === currentStatus)?.label || "未確認"}</span>`;
+
+      return `
+        <article class="bug-report-card">
+          <div class="bug-report-card-head">
+            <h4>${escapeHtml(report.title)}</h4>
+            ${statusControl}
+          </div>
+          <div class="bug-report-meta">
+            <span>報告者: ${escapeHtml(report.reporter || GUEST_NAME)}</span>
+            <span>${escapeHtml(report.appVersion || "バージョン不明")}</span>
+            <time>${escapeHtml(formatBugReportDate(report.reportedAt))}</time>
+          </div>
+          <p class="bug-report-description">${escapeHtml(report.description)}</p>
+          ${report.reproductionSteps ? `<div class="bug-report-extra"><strong>再現手順</strong><p>${escapeHtml(report.reproductionSteps)}</p></div>` : ""}
+          ${report.expectedBehavior ? `<div class="bug-report-extra"><strong>期待した動作</strong><p>${escapeHtml(report.expectedBehavior)}</p></div>` : ""}
+        </article>
+      `;
+    })
+    .join("");
+
+  if (isAdmin) {
+    list.querySelectorAll("[data-report-status]").forEach((select) => {
+      select.addEventListener("change", async () => {
+        if (!canManageBugReports(state.activeUserName, MASTER_NAME)) return;
+        const status = BUG_REPORT_STATUSES.find((item) => item.value === select.value);
+        if (!status) return;
+        setSyncState("同期中...", true);
+        try {
+          await setBugReportStatus(select.dataset.reportStatus, status.value);
+          setSyncState("Firestore同期済み", false);
+          showToast("対応状況を更新しました");
+        } catch (err) {
+          console.error(err);
+          setSyncState("同期エラー", false);
+          showToast("対応状況を更新できませんでした");
+        }
+      });
+    });
+  }
+}
+
+function openBugReportsModal() {
+  renderBugReportList();
+  openModal("bugReportsModal");
+}
+
+$("bugReportForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const title = $("bugReportTitle").value.trim();
+  const description = $("bugReportDescription").value.trim();
+  if (!title || !description) {
+    showToast("タイトルと内容を入力してください");
+    return;
+  }
+
+  const submitButton = $("submitBugReportBtn");
+  submitButton.disabled = true;
+  setSyncState("同期中...", true);
+  try {
+    await createBugReport({
+      title,
+      description,
+      reproductionSteps: $("bugReportSteps").value.trim(),
+      expectedBehavior: $("bugReportExpected").value.trim(),
+      reporter: isGuestUser() ? GUEST_NAME : state.activeUserName,
+      appVersion: APP_VERSION
+    });
+    $("bugReportForm").reset();
+    setSyncState("Firestore同期済み", false);
+    showToast("Reportを送信しました");
+  } catch (err) {
+    console.error(err);
+    setSyncState("同期エラー", false);
+    showToast("Reportを送信できませんでした");
+  } finally {
+    submitButton.disabled = false;
   }
 });
 
@@ -1451,6 +1575,7 @@ const viewHandlers = {
   onClearRamenUserFilter: clearRamenUserFilter,
   onSwitchTab: switchTab,
   onOpenAccountModal: openAccountModal,
+  onOpenBugReports: openBugReportsModal,
   onInsertSampleData: insertSampleData,
   onUpdateSearchClearButtons: updateSearchClearButtons
 };
@@ -1564,5 +1689,11 @@ subscribeCollections({
   onEntriesUpdated: (nextEntries) => {
     state.entries = nextEntries;
     render();
+  },
+  onBugReportsUpdated: (reports) => {
+    state.bugReports = reports;
+    if ($("bugReportsModal").classList.contains("open")) {
+      renderBugReportList();
+    }
   }
 });

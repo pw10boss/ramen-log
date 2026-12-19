@@ -1,4 +1,4 @@
-export const APP_VERSION = "v1.3.0";
+export const APP_VERSION = "v1.4.0";
 export const MASTER_NAME = "ADMIN";
 export const LEGACY_MASTER_NAME = "ASDF";
 export const GUEST_NAME = "ゲスト";
@@ -74,6 +74,7 @@ export const state = {
   activeUserName: loadActiveUserName(),
   currentNewUserAvatar: "",
 
+  bugReports: [],
   shops: [],
   entries: [],
   favorites: [],

@@ -2,12 +2,15 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebas
 import {
   getFirestore,
   collection,
+  addDoc,
   doc,
   setDoc,
   deleteDoc,
   onSnapshot,
   writeBatch,
-  runTransaction
+  runTransaction,
+  serverTimestamp,
+  updateDoc
 } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
 
 const firebaseConfig = {
@@ -27,6 +30,7 @@ export const USERS_COL = "ramen_users";
 export const SHOPS_COL = "ramen_shops";
 export const ENTRIES_COL = "ramen_entries";
 export const FAVORITES_COL = "ramen_favorites";
+export const BUG_REPORTS_COL = "ramen_bug_reports";
 
 export function subscribeCollections({
   normalizeAccountName,
@@ -44,7 +48,8 @@ export function subscribeCollections({
   onUsersUpdated,
   onShopsUpdated,
   onFavoritesUpdated,
-  onEntriesUpdated
+  onEntriesUpdated,
+  onBugReportsUpdated
 }) {
   let usersLoadedFromFirestore = false;
 
@@ -184,6 +189,43 @@ export function subscribeCollections({
       setSyncState("同期エラー", true);
     }
   );
+
+  onSnapshot(
+    collection(db, BUG_REPORTS_COL),
+    (snap) => {
+      const reports = snap.docs.map((d) => {
+        const data = d.data();
+        return {
+          id: d.id,
+          title: String(data?.title || ""),
+          description: String(data?.description || ""),
+          reproductionSteps: String(data?.reproductionSteps || ""),
+          expectedBehavior: String(data?.expectedBehavior || ""),
+          reporter: String(data?.reporter || ""),
+          appVersion: String(data?.appVersion || ""),
+          status: String(data?.status || "new"),
+          reportedAt: data?.reportedAt?.toMillis?.() || 0
+        };
+      });
+      onBugReportsUpdated(reports);
+    },
+    (err) => {
+      console.error(err);
+      setSyncState("同期エラー", true);
+    }
+  );
+}
+
+export async function createBugReport(payload) {
+  await addDoc(collection(db, BUG_REPORTS_COL), {
+    ...payload,
+    status: "new",
+    reportedAt: serverTimestamp()
+  });
+}
+
+export async function setBugReportStatus(reportId, status) {
+  await updateDoc(doc(db, BUG_REPORTS_COL, reportId), { status });
 }
 
 export async function createUserDoc(docId, payload) {
