@@ -56,6 +56,15 @@ import {
 
 const $ = (id) => document.getElementById(id);
 
+function toggleSetKey(setObj, key) {
+  if (setObj.has(key)) {
+    setObj.delete(key);
+  } else {
+    setObj.add(key);
+  }
+  render();
+}
+
 function toggleAppSwitchMenu(forceState = null) {
   const menu = $("appSwitchMenu");
   if (!menu) return;
@@ -441,6 +450,7 @@ function updateSearchClearButtons() {
 $("clearShopSearchBtn").addEventListener("click", () => {
   if (!($("searchInput").value || "").trim()) return;
   $("searchInput").value = "";
+  $("shopTagSelect").value = "";
   render();
   showToast("検索・絞り込みをクリアしました");
 });
@@ -450,9 +460,36 @@ $("clearRamenSearchBtn").addEventListener("click", () => {
   const hadUser = Boolean(state.ramenUserFilter);
   if (!hadText && !hadUser) return;
   $("ramenSearchInput").value = "";
+  $("ramenTagSelect").value = "";
   state.ramenUserFilter = "";
   render();
   showToast("検索・絞り込みをクリアしました");
+});
+
+$("shopTagSelect").addEventListener("change", () => {
+  const val = $("shopTagSelect").value;
+  if (!val) {
+    $("searchInput").value = "";
+    render();
+    return;
+  }
+  const tagName = val.replace(/^(area|cat):/, "");
+  $("searchInput").value = tagName;
+  render();
+  showToast(`「${tagName}」で絞り込みました`);
+});
+
+$("ramenTagSelect").addEventListener("change", () => {
+  const val = $("ramenTagSelect").value;
+  if (!val) {
+    $("ramenSearchInput").value = "";
+    render();
+    return;
+  }
+  const tagName = val.replace(/^(area|cat):/, "");
+  $("ramenSearchInput").value = tagName;
+  render();
+  showToast(`「${tagName}」で絞り込みました`);
 });
 
 function handleQuickTag(tag, inputEl) {
@@ -1123,6 +1160,8 @@ async function insertSampleData() {
 
 const viewHandlers = {
   onToggleAppSwitchMenu: toggleAppSwitchMenu,
+  onToggleToolbarGroup: (key) => toggleSetKey(state.expandedToolbarGroups, key),
+  onToggleShopTagGroup: (key) => toggleSetKey(state.expandedShopTagGroups, key),
   onOpenShopModal: openShopModal,
   onOpenShopDetail: openShopDetail,
   onBackToShopList: backToShopList,
@@ -1193,6 +1232,12 @@ function render() {
   $("rankingView").style.display = "none";
   renderShopListView(viewHandlers);
 }
+
+let resizeTimer = null;
+window.addEventListener("resize", () => {
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(() => render(), 150);
+});
 
 $("rankModeTagBtn").addEventListener("click", () => {
   state.rankMode = "tag";
