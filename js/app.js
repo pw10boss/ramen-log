@@ -359,11 +359,6 @@ async function deleteAccountByMaster(targetUserName) {
   const targetDoc = state.users.find((u) => u.name === cleanTarget);
   const docId = targetDoc?.docId || cleanTarget;
 
-  if (state.pendingSwitchUserName === cleanTarget) {
-    state.pendingSwitchUserName = "";
-    state.pendingSwitchPasswordError = "";
-  }
-
   if (normalizeAccountName(state.activeUserName) === cleanTarget) {
     setActiveUser(MASTER_NAME);
   }
@@ -373,7 +368,6 @@ async function deleteAccountByMaster(targetUserName) {
     await deleteUserDoc(docId);
     state.users = state.users.filter((u) => u.name !== cleanTarget);
     renderAccountListModal();
-    renderPasswordVerifyBox();
     render();
     showToast(`アカウント「${cleanTarget}」を削除しました`);
   } catch (err) {
@@ -403,11 +397,9 @@ function clearRamenUserFilter() {
 
 function openAccountModal() {
   state.currentNewUserAvatar = "";
-  state.pendingSwitchUserName = "";
-  state.pendingSwitchPasswordError = "";
   $("adminUsersPanel").style.display = "none";
   $("toggleAdminUsersBtn").setAttribute("aria-expanded", "false");
-  $("toggleAdminUsersBtn").textContent = "＋ 他のユーザーに切り替え";
+  $("toggleAdminUsersBtn").textContent = "＋ ユーザー一覧を表示";
   $("loginUserName").value = "";
   $("loginPassword").value = "";
   $("newUserName").value = "";
@@ -417,7 +409,6 @@ function openAccountModal() {
   $("clearNewUserAvatarBtn").style.display = "none";
   renderAccountModalState();
   renderAccountListModal();
-  renderPasswordVerifyBox();
   openModal("accountModal");
 }
 
@@ -430,85 +421,12 @@ function renderAccountModalState() {
     : `${state.activeUserName} でログイン中です。`;
   $("loginForm").style.display = guest ? "block" : "none";
   $("signedInActions").style.display = guest ? "none" : "block";
-  $("adminSwitchSection").style.display = !guest && state.activeUserName === MASTER_NAME ? "block" : "none";
+  $("adminUsersSection").style.display = !guest && state.activeUserName === MASTER_NAME ? "block" : "none";
   if (guest || state.activeUserName !== MASTER_NAME) {
-    state.pendingSwitchUserName = "";
-    state.pendingSwitchPasswordError = "";
     $("adminUsersPanel").style.display = "none";
     $("toggleAdminUsersBtn").setAttribute("aria-expanded", "false");
-    $("toggleAdminUsersBtn").textContent = "＋ 他のユーザーに切り替え";
+    $("toggleAdminUsersBtn").textContent = "＋ ユーザー一覧を表示";
   }
-}
-
-function renderPasswordVerifyBox() {
-  const box = $("passwordVerifyBox");
-  if (!state.pendingSwitchUserName) {
-    box.style.display = "none";
-    box.innerHTML = "";
-    return;
-  }
-
-  const targetUser = getUserInfo(state.pendingSwitchUserName);
-  box.style.display = "block";
-  box.innerHTML = `
-    <div class="password-verify-box">
-      <div class="password-verify-head">
-        <span>${renderColoredUserNameHtml(targetUser)} に切り替える4桁パスワード</span>
-        <button type="button" class="btn-ghost" id="cancelPasswordSwitchBtn">キャンセル</button>
-      </div>
-      <div class="password-verify-row">
-        <input type="password" id="switchPasswordInput" class="password-input" inputmode="numeric" pattern="\\d{4}" maxlength="4" placeholder="0000" autocomplete="off" />
-        <button type="button" class="btn-primary" id="confirmPasswordSwitchBtn">認証して切替</button>
-      </div>
-      ${state.pendingSwitchPasswordError ? `<div class="password-error-text">${escapeHtml(state.pendingSwitchPasswordError)}</div>` : ""}
-    </div>
-  `;
-
-  const pwInp = $("switchPasswordInput");
-  const confirmBtn = $("confirmPasswordSwitchBtn");
-  const cancelBtn = $("cancelPasswordSwitchBtn");
-
-  const tryVerify = () => {
-    const entered = String(pwInp.value || "").replace(/\D/g, "");
-    if (entered.length !== 4) {
-      state.pendingSwitchPasswordError = "4桁の数字を入力してください";
-      renderPasswordVerifyBox();
-      $("switchPasswordInput")?.focus();
-      return;
-    }
-    if (entered !== targetUser.password) {
-      state.pendingSwitchPasswordError = "パスワードが正しくありません";
-      renderPasswordVerifyBox();
-      $("switchPasswordInput")?.focus();
-      return;
-    }
-
-    state.pendingSwitchUserName = "";
-    state.pendingSwitchPasswordError = "";
-    state.ramenUserFilter = "";
-    setActiveUser(targetUser.name);
-    closeModal("accountModal");
-    render();
-    showToast(`${state.activeUserName} に切り替えました`);
-  };
-
-  confirmBtn.addEventListener("click", tryVerify);
-  pwInp.addEventListener("keydown", (e) => {
-    if (e.key === "Enter") {
-      e.preventDefault();
-      tryVerify();
-    }
-  });
-  cancelBtn.addEventListener("click", () => {
-    state.pendingSwitchUserName = "";
-    state.pendingSwitchPasswordError = "";
-    renderPasswordVerifyBox();
-  });
-
-  setTimeout(() => {
-    box.scrollIntoView({ block: "nearest", behavior: "smooth" });
-    pwInp.focus({ preventScroll: true });
-  }, 30);
 }
 
 function renderAccountListModal() {
@@ -524,11 +442,7 @@ function renderAccountListModal() {
             <span style="font-size:0.9rem;">${renderColoredUserNameHtml(u)}</span>
           </div>
           <div class="user-select-actions">
-            ${
-              isCurrent
-                ? `<span style="font-size:0.76rem; font-weight:800; color:#b45309;">使用中</span>`
-                : `<button type="button" class="btn-secondary" style="padding:5px 10px; font-size:0.78rem;" data-switch-user="${escapeHtml(u.name)}">切り替え</button>`
-            }
+            ${isCurrent ? `<span style="font-size:0.76rem; font-weight:800; color:#b45309;">使用中</span>` : ""}
             ${
               canDel
                 ? `<button type="button" class="btn-danger-ghost" data-delete-user="${escapeHtml(u.name)}">削除</button>`
@@ -539,14 +453,6 @@ function renderAccountListModal() {
       `;
     })
     .join("");
-
-  box.querySelectorAll("[data-switch-user]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      state.pendingSwitchUserName = btn.dataset.switchUser;
-      state.pendingSwitchPasswordError = "";
-      renderPasswordVerifyBox();
-    });
-  });
 
   box.querySelectorAll("[data-delete-user]").forEach((btn) => {
     btn.addEventListener("click", () => {
@@ -562,7 +468,7 @@ $("toggleAdminUsersBtn").addEventListener("click", () => {
   panel.style.display = isOpen ? "none" : "block";
   $("toggleAdminUsersBtn").setAttribute("aria-expanded", String(!isOpen));
   $("toggleAdminUsersBtn").textContent = isOpen
-    ? "＋ 他のユーザーに切り替え"
+    ? "＋ ユーザー一覧を表示"
     : "− ユーザー一覧を閉じる";
 });
 
@@ -679,8 +585,6 @@ $("newUserForm").addEventListener("submit", async (e) => {
       order: userObj.order,
       updatedAt: Date.now()
     });
-    state.pendingSwitchUserName = "";
-    state.pendingSwitchPasswordError = "";
     state.ramenUserFilter = "";
     state.currentNewUserAvatar = "";
     setActiveUser(name);
@@ -1555,7 +1459,6 @@ subscribeCollections({
     if ($("accountModal").classList.contains("open")) {
       renderAccountModalState();
       renderAccountListModal();
-      renderPasswordVerifyBox();
     }
     render();
   },

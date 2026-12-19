@@ -1,4 +1,4 @@
-export const APP_VERSION = "v1.2.1";
+export const APP_VERSION = "v1.2.2";
 export const MASTER_NAME = "ADMIN";
 export const LEGACY_MASTER_NAME = "ASDF";
 export const GUEST_NAME = "ゲスト";
@@ -73,8 +73,6 @@ export const state = {
   usersLoaded: false,
   activeUserName: loadActiveUserName(),
   currentNewUserAvatar: "",
-  pendingSwitchUserName: "",
-  pendingSwitchPasswordError: "",
 
   shops: [],
   entries: [],

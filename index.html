@@ -132,7 +132,7 @@
   <div class="modal-backdrop" id="accountModal">
     <div class="modal">
       <div class="modal-head">
-        <h2 class="modal-title">アカウント切り替え・登録</h2>
+        <h2 class="modal-title">ログイン・アカウント登録</h2>
         <button type="button" class="btn-ghost" data-close="accountModal">✕</button>
       </div>
 
@@ -157,10 +157,9 @@
         <button type="button" class="btn-secondary" id="logoutBtn">ログアウトしてゲストに戻る</button>
       </div>
 
-      <div id="adminSwitchSection" style="display:none; margin:10px 0;">
-        <button type="button" class="btn-secondary" id="toggleAdminUsersBtn" aria-expanded="false">＋ 他のユーザーに切り替え</button>
+      <div id="adminUsersSection" style="display:none; margin:10px 0;">
+        <button type="button" class="btn-secondary" id="toggleAdminUsersBtn" aria-expanded="false">＋ ユーザー一覧を表示</button>
         <div id="adminUsersPanel" style="display:none; margin-top:10px;">
-          <div id="passwordVerifyBox" style="display:none;"></div>
           <div class="user-list-box" id="accountListBox"></div>
         </div>
       </div>
@@ -188,7 +187,7 @@
         </div>
         <div class="modal-foot">
           <button type="button" class="btn-secondary" data-close="accountModal">閉じる</button>
-          <button type="submit" class="btn-primary">追加して切り替え</button>
+          <button type="submit" class="btn-primary">追加してログイン</button>
         </div>
       </form>
     </div>
