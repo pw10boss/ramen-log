@@ -8,6 +8,7 @@ import {
   normalizePassword,
   getDefaultUsers,
   state,
+  isLoggedIn,
   setActiveUser,
   getFavoriteDocId,
   rebuildFavoriteSet,
@@ -102,6 +103,13 @@ function showToast(msg) {
   el.textContent = msg;
   el.classList.add("show");
   setTimeout(() => el.classList.remove("show"), 2200);
+}
+
+function requireLoginOrPrompt() {
+  if (isLoggedIn()) return true;
+  showToast("ログインしてください");
+  openAccountModal();
+  return false;
 }
 
 function setSyncState(text, isSyncing = false) {
@@ -290,6 +298,8 @@ $("clearPrefBtn").addEventListener("click", () => {
 });
 
 async function toggleShopFavorite(shopId) {
+  if (!requireLoginOrPrompt()) return;
+
   const shop = state.shops.find((s) => s.id === shopId);
   if (!shop) return;
 
@@ -467,9 +477,10 @@ function renderPasswordVerifyBox() {
 
 function renderAccountListModal() {
   const box = $("accountListBox");
+  const currentUser = normalizeAccountName(state.activeUserName);
   box.innerHTML = state.users
     .map((u) => {
-      const isCurrent = u.name === normalizeAccountName(state.activeUserName);
+      const isCurrent = currentUser && u.name === currentUser;
       const canDel = canMasterDeleteUser(u.name);
       return `
         <div class="user-select-card ${isCurrent ? "active" : ""}">
@@ -641,6 +652,9 @@ $("ramenTagSelect").addEventListener("change", () => {
 });
 
 function handleQuickTag(tag, inputEl) {
+  if ((isHeartQuery(tag) || isGoodQuery(tag)) && !requireLoginOrPrompt()) {
+    return;
+  }
   const cur = (inputEl.value || "").trim();
   const sameHeart = isHeartQuery(tag) && isHeartQuery(cur);
   const sameGood = isGoodQuery(tag) && isGoodQuery(cur);
@@ -661,6 +675,7 @@ function searchByTag(tag) {
   const val = String(tag ?? "").trim();
   if (!val) return;
   if (isGoodQuery(val)) {
+    if (!requireLoginOrPrompt()) return;
     state.activeTab = "ramens";
     state.selectedShopId = null;
     $("ramenSearchInput").value = GOOD_TAG;
@@ -670,6 +685,7 @@ function searchByTag(tag) {
     return;
   }
   if (isHeartQuery(val)) {
+    if (!requireLoginOrPrompt()) return;
     state.activeTab = "shops";
     state.selectedShopId = null;
     $("searchInput").value = HEART_TAG;
@@ -753,6 +769,7 @@ function syncEntryGoodUI() {
 }
 
 $("entryGoodBtn").addEventListener("click", () => {
+  if (!requireLoginOrPrompt()) return;
   state.currentEntryGood = !state.currentEntryGood;
   syncEntryGoodUI();
 });
@@ -997,6 +1014,7 @@ $("shopPhoto").addEventListener("change", (e) => {
 });
 
 function openShopModal(shop = null) {
+  if (!requireLoginOrPrompt()) return;
   if (shop && !canEditInfo(shop)) {
     showToast("この店舗を編集する権限がありません");
     return;
@@ -1026,6 +1044,8 @@ function openShopModal(shop = null) {
 
 $("shopForm").addEventListener("submit", async (e) => {
   e.preventDefault();
+  if (!requireLoginOrPrompt()) return;
+
   const name = $("shopName").value.trim();
   if (!name) return;
 
@@ -1078,6 +1098,8 @@ $("shopForm").addEventListener("submit", async (e) => {
 });
 
 async function deleteShop(shopId) {
+  if (!requireLoginOrPrompt()) return;
+
   const shop = state.shops.find((s) => s.id === shopId);
   if (!shop) return;
   if (!canDeleteItem(shop)) {
@@ -1119,6 +1141,8 @@ function setPhotoPreview(dataUrl) {
 }
 
 function openEntryModal(shopId, entry = null) {
+  if (!requireLoginOrPrompt()) return;
+
   if (entry && !canEditInfo(entry)) {
     showToast("この記録を編集する権限がありません");
     return;
@@ -1223,6 +1247,8 @@ $("entryPhoto").addEventListener("change", (e) => {
 
 $("entryForm").addEventListener("submit", async (e) => {
   e.preventDefault();
+  if (!requireLoginOrPrompt()) return;
+
   const ramenName = $("entryRamenName").value.trim();
   if (!ramenName) return;
 
@@ -1296,6 +1322,8 @@ $("entryForm").addEventListener("submit", async (e) => {
 });
 
 async function deleteEntry(entryId) {
+  if (!requireLoginOrPrompt()) return;
+
   const en = state.entries.find((e) => e.id === entryId);
   if (!en) return;
   if (!canDeleteItem(en)) {
@@ -1314,9 +1342,11 @@ async function deleteEntry(entryId) {
 }
 
 async function insertSampleData() {
+  if (!requireLoginOrPrompt()) return;
+
   setSyncState("同期中...", true);
   try {
-    await saveSampleDataBatch(MASTER_NAME);
+    await saveSampleDataBatch(normalizeAccountName(state.activeUserName));
     showToast("サンプルデータを追加しました");
   } catch (err) {
     console.error(err);
