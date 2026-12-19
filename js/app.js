@@ -57,6 +57,8 @@ import {
   renderShopListView
 } from "./views.js";
 
+import { getFirestoreSaveErrorMessage } from "./save-errors.mjs";
+
 const $ = (id) => document.getElementById(id);
 
 function toggleSetKey(setObj, key) {
@@ -97,17 +99,23 @@ document.addEventListener("click", (e) => {
   }
 });
 
-function showToast(msg) {
+function showToast(msg, duration = 2200) {
   const el = $("toast");
   el.textContent = msg;
   el.classList.add("show");
-  setTimeout(() => el.classList.remove("show"), 2200);
+  setTimeout(() => el.classList.remove("show"), duration);
 }
 
 function setSyncState(text, isSyncing = false) {
   const pill = $("syncStatus");
   pill.textContent = text;
   pill.classList.toggle("syncing", isSyncing);
+}
+
+function handleSaveError(err) {
+  console.error(err);
+  setSyncState("同期エラー", false);
+  showToast(getFirestoreSaveErrorMessage(err), 6000);
 }
 
 function openModal(id) {
@@ -1066,14 +1074,13 @@ $("shopForm").addEventListener("submit", async (e) => {
     updatedAt: Date.now()
   };
 
-  closeModal("shopModal");
   setSyncState("同期中...", true);
   try {
     await saveShopDoc(id, payload);
+    closeModal("shopModal");
     showToast(editId ? "店舗情報を更新しました" : "店舗を登録しました");
   } catch (err) {
-    console.error(err);
-    showToast("保存に失敗しました");
+    handleSaveError(err);
   }
 });
 
@@ -1284,14 +1291,13 @@ $("entryForm").addEventListener("submit", async (e) => {
     updatedAt: Date.now()
   };
 
-  closeModal("entryModal");
   setSyncState("同期中...", true);
   try {
     await saveEntryDoc(id, payload);
+    closeModal("entryModal");
     showToast(editId ? "記録を更新しました" : "ラーメンを記録しました");
   } catch (err) {
-    console.error(err);
-    showToast("保存に失敗しました");
+    handleSaveError(err);
   }
 });
 
