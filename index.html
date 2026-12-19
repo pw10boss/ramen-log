@@ -193,14 +193,35 @@
           <label for="shopUrl">URL</label>
           <input type="url" id="shopUrl" placeholder="例: https://..." />
         </div>
+
         <div class="field">
-          <label for="shopTagInput">タグ（エリア別：都道府県・駅名など）</label>
+          <label for="shopPrefectureInput">都道府県（47都道府県から選択・入力）</label>
+          <div class="pref-picker-wrap" id="shopPrefPickerWrap">
+            <div class="pref-input-row">
+              <input
+                type="text"
+                id="shopPrefectureInput"
+                autocomplete="off"
+                placeholder="例: 福 → 福島県・福岡県、またはタップして選択"
+              />
+              <button type="button" class="btn-secondary" id="togglePrefDropdownBtn" aria-expanded="false">一覧</button>
+              <button type="button" class="btn-ghost" id="clearPrefBtn" style="display:none;">✕</button>
+            </div>
+            <div class="pref-dropdown" id="shopPrefDropdown" role="listbox" aria-label="47都道府県候補"></div>
+          </div>
+          <div class="pref-error-text" id="shopPrefError" style="display:none;">× 47都道府県以外の入力は登録できません</div>
+          <div class="tag-list" id="shopPrefSelectedChip" style="margin-top:6px; margin-bottom:0;"></div>
+        </div>
+
+        <div class="field">
+          <label for="shopTagInput">エリアタグ（駅名・街区など）</label>
           <div class="tag-input-row">
-            <input type="text" id="shopTagInput" placeholder="例: 神奈川県、鎌倉、横浜駅" />
+            <input type="text" id="shopTagInput" placeholder="例: 鎌倉、横浜駅、白楽" />
             <button type="button" class="btn-secondary" id="addShopTagBtn">追加</button>
           </div>
           <div class="tag-list" id="shopTagList" style="margin-top:8px; margin-bottom:0;"></div>
         </div>
+
         <div class="field">
           <label for="shopPhoto">写真（任意・自動縮小して保存）</label>
           <input type="file" id="shopPhoto" accept="image/*" />
