@@ -505,7 +505,10 @@ function renderPasswordVerifyBox() {
     renderPasswordVerifyBox();
   });
 
-  setTimeout(() => pwInp.focus(), 30);
+  setTimeout(() => {
+    box.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    pwInp.focus({ preventScroll: true });
+  }, 30);
 }
 
 function renderAccountListModal() {
