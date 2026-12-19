@@ -1,690 +1,342 @@
-:root {
-  --bg: #f6f3ee;
-  --surface: #ffffff;
-  --surface-2: #faf7f2;
-  --ink: #1f1b18;
-  --muted: #6b625b;
-  --line: #e5ddd2;
-  --accent: #d97706;
-  --accent-ink: #ffffff;
-  --danger: #dc2626;
-  --radius: 14px;
-  --shadow: 0 6px 20px rgba(31, 27, 24, 0.06);
-}
-
-* {
-  box-sizing: border-box;
-}
-
-body {
-  margin: 0;
-  padding-bottom: 84px;
-  background: var(--bg);
-  color: var(--ink);
-  font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
-  line-height: 1.5;
-}
-
-.topbar {
-  position: sticky;
-  top: 0;
-  z-index: 40;
-  background: rgba(255, 255, 255, 0.94);
-  backdrop-filter: blur(10px);
-  border-bottom: 1px solid var(--line);
-}
-
-.topbar-inner {
-  max-width: 1040px;
-  margin: 0 auto;
-  padding: 10px 16px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.brand-wrap {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.brand-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 6px 10px;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  background: var(--surface);
-  color: var(--ink);
-  font-size: 1rem;
-  font-weight: 800;
-  cursor: pointer;
-}
-
-.brand-badge {
-  display: inline-grid;
-  place-items: center;
-  width: 26px;
-  height: 26px;
-  border-radius: 8px;
-  background: var(--accent);
-  color: var(--accent-ink);
-  font-size: 0.9rem;
-}
-
-.version-pill {
-  font-size: 0.72rem;
-  font-weight: 700;
-  color: var(--muted);
-  background: var(--surface-2);
-  border: 1px solid var(--line);
-  padding: 2px 7px;
-  border-radius: 999px;
-}
-
-.app-switch-menu {
-  display: none;
-  position: absolute;
-  top: calc(100% + 6px);
-  left: 0;
-  min-width: 200px;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  box-shadow: var(--shadow);
-  padding: 6px;
-  z-index: 60;
-}
-
-.app-switch-menu.open {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.app-switch-item {
-  text-align: left;
-  padding: 8px 10px;
-  border: none;
-  border-radius: 8px;
-  background: transparent;
-  color: var(--ink);
-  font-size: 0.88rem;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.app-switch-item.active {
-  background: #fef3c7;
-  color: #92400e;
-}
-
-.topbar-actions {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.user-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 6px 10px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: var(--surface);
-  color: var(--ink);
-  font-size: 0.84rem;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.user-avatar-sm {
-  display: inline-grid;
-  place-items: center;
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-  background: #ede6dc;
-  font-size: 0.78rem;
-  font-weight: 800;
-  overflow: hidden;
-  flex-shrink: 0;
-}
-
-.user-avatar-sm img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.user-avatar-lg {
-  display: grid;
-  place-items: center;
-  width: 56px;
-  height: 56px;
-  border-radius: 50%;
-  background: #ede6dc;
-  font-size: 1.2rem;
-  font-weight: 800;
-  overflow: hidden;
-  flex-shrink: 0;
-}
-
-.user-avatar-lg img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.container {
-  max-width: 1040px;
-  margin: 0 auto;
-  padding: 16px;
-}
-
-.stats-banner {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 16px 20px;
-  border-radius: var(--radius);
-  background: #241f1c;
-  color: #fff;
-  margin-bottom: 14px;
-}
-
-.stats-label {
-  font-size: 0.82rem;
-  color: #e5ddd2;
-}
-
-.stats-numbers {
-  display: flex;
-  gap: 16px;
-  font-size: 1.15rem;
-  margin-top: 2px;
-}
-
-.stats-numbers strong {
-  color: #fbbf24;
-  font-size: 1.5rem;
-}
-
-.sync-pill {
-  font-size: 0.78rem;
-  font-weight: 700;
-  padding: 5px 11px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.14);
-  color: #fff;
-  white-space: nowrap;
-}
-
-.sync-pill.syncing {
-  background: #f59e0b;
-  color: #1f1b18;
-}
-
-.toolbar {
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  padding: 12px;
-  margin-bottom: 14px;
-  box-shadow: var(--shadow);
-}
-
-.toolbar-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  align-items: center;
-}
-
-.search-wrap {
-  flex: 1 1 240px;
-  min-width: 180px;
-}
-
-input[type="search"],
-input[type="text"],
-input[type="url"],
-input[type="date"],
-input[type="number"],
-input[type="password"],
-textarea,
-.select-control {
-  width: 100%;
-  padding: 9px 12px;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  background: var(--surface);
-  color: var(--ink);
-  font-size: 0.92rem;
-}
-
-.select-control {
-  width: auto;
-  min-width: 140px;
-}
-
-.quick-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 10px;
-}
-
-.chip-btn {
-  padding: 5px 10px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: var(--surface-2);
-  color: var(--ink);
-  font-size: 0.8rem;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.chip-btn.active {
-  background: #fef3c7;
-  border-color: var(--accent);
-  color: #92400e;
-}
-
-.btn-primary,
-.btn-secondary,
-.btn-ghost,
-.btn-danger-ghost {
-  padding: 8px 14px;
-  border-radius: 10px;
-  font-size: 0.88rem;
-  font-weight: 700;
-  cursor: pointer;
-  border: 1px solid transparent;
-}
-
-.btn-primary {
-  background: var(--accent);
-  color: var(--accent-ink);
-}
-
-.btn-primary:disabled,
-.btn-secondary:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
-}
-
-.btn-secondary {
-  background: var(--surface-2);
-  border-color: var(--line);
-  color: var(--ink);
-}
-
-.btn-ghost {
-  background: transparent;
-  color: var(--muted);
-}
-
-.btn-danger-ghost {
-  background: transparent;
-  color: var(--danger);
-  border-color: #fecaca;
-}
-
-.card-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
-  gap: 14px;
-}
-
-.entry-list {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.modal-backdrop {
-  display: none;
-  position: fixed;
-  inset: 0;
-  z-index: 80;
-  background: rgba(24, 20, 17, 0.55);
-  padding: 16px;
-  overflow-y: auto;
-}
-
-.modal-backdrop.open {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.modal {
-  width: 100%;
-  max-width: 540px;
-  max-height: calc(100vh - 32px);
-  overflow-y: auto;
-  background: var(--surface);
-  border-radius: 16px;
-  padding: 18px 20px;
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
-}
-
-.modal-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 12px;
-}
-
-.modal-title {
-  margin: 0;
-  font-size: 1.12rem;
-}
-
-.modal-foot {
-  display: flex;
-  justify-content: flex-end;
-  gap: 8px;
-  margin-top: 16px;
-}
-
-.field {
-  margin-bottom: 12px;
-}
-
-.field > label {
-  display: block;
-  font-size: 0.84rem;
-  font-weight: 700;
-  margin-bottom: 4px;
-}
-
-.field-error {
-  margin-top: 4px;
-  font-size: 0.8rem;
-  font-weight: 700;
-  color: var(--danger);
-}
-
-.password-verify-row {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-}
-
-.password-input {
-  letter-spacing: 0.2em;
-}
-
-.password-error-text {
-  margin-top: 6px;
-  font-size: 0.82rem;
-  font-weight: 700;
-  color: var(--danger);
-}
-
-.account-status-card {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 10px 12px;
-  border-radius: 10px;
-  border: 1px solid var(--line);
-  background: var(--surface-2);
-}
-
-.account-status-card.is-guest {
-  border-color: #f59e0b;
-  background: #fffbeb;
-}
-
-.account-status-left {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-  font-size: 0.88rem;
-  font-weight: 700;
-}
-
-.pref-picker-row,
-.tag-input-row {
-  display: flex;
-  gap: 6px;
-  align-items: center;
-}
-
-.pref-dropdown {
-  display: none;
-  margin-top: 6px;
-  max-height: 180px;
-  overflow-y: auto;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  background: var(--surface);
-  padding: 4px;
-}
-
-.pref-dropdown.open {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.pref-option-btn {
-  display: flex;
-  justify-content: space-between;
-  padding: 6px 10px;
-  border: none;
-  border-radius: 8px;
-  background: transparent;
-  cursor: pointer;
-  font-size: 0.86rem;
-}
-
-.pref-option-btn.active {
-  background: #fef3c7;
-  font-weight: 700;
-}
-
-.tag-list,
-.pref-selected-chip {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 6px;
-}
-
-.tag-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 3px 9px;
-  border-radius: 999px;
-  background: var(--surface-2);
-  border: 1px solid var(--line);
-  font-size: 0.78rem;
-  font-weight: 700;
-}
-
-.tag-badge.is-pref {
-  background: #e0f2fe;
-  border-color: #7dd3fc;
-  color: #0369a1;
-}
-
-.tag-remove-btn {
-  border: none;
-  background: transparent;
-  cursor: pointer;
-  font-weight: 800;
-  padding: 0 2px;
-}
-
-.photo-preview {
-  width: 100%;
-  max-height: 220px;
-  object-fit: cover;
-  border-radius: 10px;
-  margin-top: 8px;
-  border: 1px solid var(--line);
-}
-
-.lock-banner {
-  padding: 9px 12px;
-  border-radius: 10px;
-  background: #fef3c7;
-  color: #92400e;
-  font-size: 0.84rem;
-  font-weight: 700;
-  margin-bottom: 12px;
-}
-
-.good-toggle-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 8px 14px;
-  border-radius: 999px;
-  border: 1px solid var(--line);
-  background: var(--surface-2);
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.good-toggle-btn.active {
-  background: #dcfce7;
-  border-color: #22c55e;
-  color: #166534;
-}
-
-.score-row {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.score-num-input {
-  width: 82px !important;
-}
-
-.rating-row {
-  padding: 10px;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  margin-bottom: 8px;
-  background: var(--surface-2);
-}
-
-.rating-row-top,
-.rating-row-controls {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-.rating-row-controls {
-  margin-top: 6px;
-}
-
-.rating-val-input {
-  width: 72px !important;
-}
-
-.star-meter {
-  position: relative;
-  display: inline-block;
-  overflow: hidden;
-  color: #d6cec4;
-  user-select: none;
-  touch-action: none;
-}
-
-.star-meter-fill {
-  position: absolute;
-  inset: 0 auto 0 0;
-  overflow: hidden;
-  color: #f59e0b;
-  white-space: nowrap;
-}
-
-.mode-toggle {
-  display: inline-flex;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  overflow: hidden;
-}
-
-.mode-btn {
-  padding: 8px 12px;
-  border: none;
-  background: var(--surface);
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.mode-btn.active {
-  background: var(--accent);
-  color: var(--accent-ink);
-}
-
-.bottom-nav {
-  position: fixed;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  z-index: 40;
-  display: flex;
-  justify-content: space-around;
-  background: rgba(255, 255, 255, 0.96);
-  border-top: 1px solid var(--line);
-  padding: 8px 12px;
-}
-
-.nav-btn {
-  flex: 1;
-  padding: 8px;
-  border: none;
-  border-radius: 10px;
-  background: transparent;
-  font-weight: 800;
-  color: var(--muted);
-  cursor: pointer;
-}
-
-.nav-btn.active {
-  background: #fef3c7;
-  color: #92400e;
-}
-
-.toast {
-  position: fixed;
-  left: 50%;
-  bottom: 78px;
-  transform: translateX(-50%) translateY(16px);
-  opacity: 0;
-  pointer-events: none;
-  z-index: 100;
-  background: #1f1b18;
-  color: #fff;
-  padding: 10px 16px;
-  border-radius: 999px;
-  font-size: 0.88rem;
-  font-weight: 700;
-  transition: opacity 0.2s ease, transform 0.2s ease;
-}
-
-.toast.show {
-  opacity: 1;
-  transform: translateX(-50%) translateY(0);
-}
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="ラーメン帳" />
+  <meta name="theme-color" content="#1c1917" />
+  <title>ラーメン帳</title>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner" id="topbarInner"></div>
+  </header>
+
+  <div class="app-switch-menu" id="appSwitchMenu" role="menu" aria-label="アプリ切り替え">
+    <button type="button" class="app-switch-item active" id="switchToRamenBtn">
+      <span>🍜 ラーメン帳</span>
+      <span class="app-switch-sub">表示中</span>
+    </button>
+    <button type="button" class="app-switch-item" id="switchToIzakayaBtn">
+      <span>🍻 居酒屋帳</span>
+      <span class="app-switch-sub">準備中</span>
+    </button>
+  </div>
+
+  <main class="container">
+    <section class="stats-card">
+      <div>
+        <div class="stats-label" id="statsLabel">マイラーメン記録</div>
+        <div class="stats-nums">
+          <div><span class="stat-num" id="totalShops">0</span><span class="stat-unit">店舗</span></div>
+          <div><span class="stat-num" id="totalEntries">0</span><span class="stat-unit">杯</span></div>
+        </div>
+      </div>
+      <span class="sync-pill syncing" id="syncStatus">Firestore接続中...</span>
+    </section>
+
+    <div id="listView">
+      <section class="toolbar">
+        <div class="search-row">
+          <input type="search" class="search-input" id="searchInput" placeholder="店舗名・住所・ラーメン名・タグで検索..." />
+          <select id="shopTagSelect" class="toolbar-tag-select" aria-label="タグから絞り込み"></select>
+          <button type="button" class="clear-search-btn" id="clearShopSearchBtn" disabled>クリア</button>
+        </div>
+        <div class="filter-strip-wrap" id="shopQuickFilterStrip"></div>
+        <div class="toolbar-meta">
+          <span id="filteredCount">全 0 店舗</span>
+          <div>
+            <label for="sortSelect">並び替え: </label>
+            <select id="sortSelect" class="sort-select">
+              <option value="scoreDesc">総合評価が高い順</option>
+              <option value="recentDesc">最近食べた順</option>
+              <option value="countDesc">訪問回数が多い順</option>
+              <option value="nameAsc">店舗名順</option>
+            </select>
+          </div>
+        </div>
+      </section>
+
+      <section id="contentArea"></section>
+    </div>
+
+    <div id="ramenListView" style="display:none;">
+      <section class="toolbar">
+        <div id="ramenUserFilterBanner" style="display:none;"></div>
+        <div class="search-row">
+          <input type="search" class="search-input" id="ramenSearchInput" placeholder="ラーメン名・店舗名・タグ・感想で検索..." />
+          <select id="ramenTagSelect" class="toolbar-tag-select" aria-label="タグから絞り込み"></select>
+          <button type="button" class="clear-search-btn" id="clearRamenSearchBtn" disabled>クリア</button>
+        </div>
+        <div class="filter-strip-wrap" id="ramenQuickFilterStrip"></div>
+        <div class="toolbar-meta">
+          <span id="ramenFilteredCount">全 0 杯</span>
+          <div>
+            <label for="ramenSortSelect">並び替え: </label>
+            <select id="ramenSortSelect" class="sort-select">
+              <option value="recentDesc">食べた日が新しい順</option>
+              <option value="scoreDesc">点数が高い順</option>
+              <option value="ramenAsc">ラーメン名順</option>
+              <option value="shopAsc">店舗名順</option>
+            </select>
+          </div>
+        </div>
+      </section>
+
+      <section id="ramenContentArea"></section>
+    </div>
+
+    <div id="rankingView" style="display:none;">
+      <section class="toolbar">
+        <div class="rank-mode-tabs">
+          <button type="button" class="rank-mode-btn active" id="rankModeTagBtn">🏆 店舗ランキング（タグ別）</button>
+          <button type="button" class="rank-mode-btn" id="rankModeItemBtn">⭐ 項目別ランキング</button>
+        </div>
+
+        <div id="rankTagControls" class="rank-controls-row">
+          <select id="rankTagSelect" aria-label="ランキング対象タグ"></select>
+        </div>
+
+        <div id="rankItemControls" class="rank-controls-row" style="display:none;">
+          <select id="rankItemSelect" aria-label="ランキング対象項目"></select>
+        </div>
+      </section>
+
+      <section id="rankingContentArea"></section>
+    </div>
+
+    <div id="detailView" style="display:none;"></div>
+  </main>
+
+  <nav class="bottom-nav" aria-label="画面切り替え">
+    <div class="bottom-nav-inner">
+      <button type="button" class="bottom-tab active" id="tabShops">
+        <span class="bottom-tab-icon">🏠</span>
+        <span>店舗一覧</span>
+      </button>
+      <button type="button" class="bottom-tab" id="tabRamens">
+        <span class="bottom-tab-icon">🍜</span>
+        <span>ラーメン一覧</span>
+      </button>
+      <button type="button" class="bottom-tab" id="tabRankings">
+        <span class="bottom-tab-icon">🏆</span>
+        <span>ランキング</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Account Modal -->
+  <div class="modal-backdrop" id="accountModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 class="modal-title">アカウント切り替え・登録</h2>
+        <button type="button" class="btn-ghost" data-close="accountModal">✕</button>
+      </div>
+
+      <div class="field">
+        <label>登録済みアカウント（タップして4桁パスワード入力）</label>
+        <div class="user-list-box" id="accountListBox"></div>
+        <div id="passwordVerifyBox" style="display:none;"></div>
+      </div>
+
+      <hr style="border:none; border-top:1px solid var(--line); margin:14px 0;" />
+
+      <form id="newUserForm">
+        <div class="field">
+          <label for="newUserName">新しいアカウントを追加 *</label>
+          <input type="text" id="newUserName" required placeholder="例: 田中、佐藤、鈴木" />
+        </div>
+        <div class="field">
+          <label for="newUserPassword">パスワード（4桁の数字） *</label>
+          <input type="password" id="newUserPassword" class="password-input" inputmode="numeric" pattern="\d{4}" maxlength="4" required placeholder="0000" />
+        </div>
+        <div class="field">
+          <label for="newUserAvatar">アイコン画像（任意・自動縮小）</label>
+          <div style="display:flex; align-items:center; gap:12px; margin-top:4px;">
+            <div class="user-avatar-lg" id="newUserAvatarPreview">?</div>
+            <div style="flex:1; min-width:0;">
+              <input type="file" id="newUserAvatar" accept="image/*" />
+              <button type="button" class="btn-ghost" id="clearNewUserAvatarBtn" style="display:none; margin-top:6px;">アイコンを消去</button>
+            </div>
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn-secondary" data-close="accountModal">閉じる</button>
+          <button type="submit" class="btn-primary">追加して切り替え</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Shop Modal -->
+  <div class="modal-backdrop" id="shopModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 class="modal-title" id="shopModalTitle">店舗を登録</h2>
+        <button type="button" class="btn-ghost" data-close="shopModal">✕</button>
+      </div>
+      <form id="shopForm">
+        <input type="hidden" id="shopEditId" />
+        <div class="field">
+          <label for="shopName">店舗名 *</label>
+          <input type="text" id="shopName" required placeholder="例: 中華そば 〇〇" />
+        </div>
+
+        <div class="field">
+          <label for="shopArea">住所</label>
+          <input type="text" id="shopArea" placeholder="例: 神奈川県鎌倉市小町1-..." />
+        </div>
+        <div class="field">
+          <label for="shopUrl">URL</label>
+          <input type="url" id="shopUrl" placeholder="例: https://..." />
+        </div>
+
+        <div class="field">
+          <label for="shopPrefectureInput">都道府県（47都道府県から選択・入力）</label>
+          <div class="pref-picker-wrap" id="shopPrefPickerWrap">
+            <div class="pref-input-row">
+              <input
+                type="text"
+                id="shopPrefectureInput"
+                autocomplete="off"
+                placeholder="例: 福 → 福島県・福岡県、またはタップして選択"
+              />
+              <button type="button" class="btn-secondary" id="togglePrefDropdownBtn" aria-expanded="false">一覧</button>
+              <button type="button" class="btn-ghost" id="clearPrefBtn" style="display:none;">✕</button>
+            </div>
+            <div class="pref-dropdown" id="shopPrefDropdown" role="listbox" aria-label="47都道府県候補"></div>
+          </div>
+          <div class="pref-error-text" id="shopPrefError" style="display:none;">× 47都道府県以外の入力は登録できません</div>
+          <div class="tag-list" id="shopPrefSelectedChip" style="margin-top:6px; margin-bottom:0;"></div>
+        </div>
+
+        <div class="field">
+          <label for="shopTagInput">エリアタグ（駅名・街区など）</label>
+          <div class="tag-input-row">
+            <input type="text" id="shopTagInput" placeholder="例: 鎌倉、横浜駅、白楽" />
+            <button type="button" class="btn-secondary" id="addShopTagBtn">追加</button>
+          </div>
+          <div class="tag-list" id="shopTagList" style="margin-top:8px; margin-bottom:0;"></div>
+        </div>
+
+        <div class="field">
+          <label for="shopPhoto">写真（任意・自動縮小して保存）</label>
+          <input type="file" id="shopPhoto" accept="image/*" />
+          <img id="shopPhotoPreview" class="shop-thumb-side" style="display:none; margin-top:8px;" alt="店舗プレビュー" />
+          <button type="button" class="btn-ghost" id="clearShopPhotoBtn" style="display:none; margin-top:6px;">写真を削除</button>
+        </div>
+        <div class="field">
+          <label for="shopMemo">メモ（行列・スープ傾向など）</label>
+          <textarea id="shopMemo" placeholder="例: 平日昼は並び少なめ。淡麗系。"></textarea>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn-secondary" data-close="shopModal">キャンセル</button>
+          <button type="submit" class="btn-danger-solid">保存する</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Entry Modal -->
+  <div class="modal-backdrop" id="entryModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 class="modal-title" id="entryModalTitle">ラーメンを記録</h2>
+        <button type="button" class="btn-ghost" data-close="entryModal">✕</button>
+      </div>
+      <form id="entryForm">
+        <input type="hidden" id="entryShopId" />
+        <input type="hidden" id="entryEditId" />
+
+        <div class="field" id="reuseFieldWrap" style="display:none;">
+          <label for="reuseSelect">過去の記録から引用（日付以外をコピー）</label>
+          <select id="reuseSelect">
+            <option value="">-- 選択しない --</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="entryRamenName">ラーメン・メニュー名 *</label>
+          <input type="text" id="entryRamenName" required placeholder="例: 特製醤油らーめん" />
+        </div>
+
+        <div class="field">
+          <label>GOOD（👍・現在のアカウント専用）</label>
+          <button type="button" class="good-toggle-btn" id="entryGoodBtn" aria-pressed="false">
+            <span>👍</span>
+            <span id="entryGoodText">GOODを追加</span>
+          </button>
+        </div>
+
+        <div class="field">
+          <label for="entryDate">食べた日 *</label>
+          <input type="date" id="entryDate" required />
+        </div>
+
+        <div id="scoreLockBanner" class="locked-note" style="display:none;">
+          マスター権限で他人の投稿を編集中：総合点と星は変更できません
+        </div>
+
+        <div class="field">
+          <label for="entryScore">総合評価（0〜100点）</label>
+          <div class="score-row">
+            <input type="range" id="entryScoreRange" min="0" max="100" value="80" />
+            <input type="number" id="entryScore" class="score-num-input" min="0" max="100" value="80" />
+          </div>
+        </div>
+
+        <div class="rating-group">
+          <div class="rating-group-head">
+            <span>項目別評価（0.0 〜 5.0 / 星タップ可）</span>
+            <button type="button" class="btn-ghost" id="addCustomRatingBtn">＋ 項目を追記</button>
+          </div>
+
+          <div id="ratingInputs"></div>
+
+          <div class="quick-chips" id="quickChipsBox">
+            <span style="font-size:0.75rem; color:var(--muted);">クイック追記:</span>
+            <button type="button" class="quick-chip" data-quick-label="チャーシュー">＋ チャーシュー</button>
+            <button type="button" class="quick-chip" data-quick-label="ノリ">＋ ノリ</button>
+            <button type="button" class="quick-chip" data-quick-label="味玉">＋ 味玉</button>
+            <button type="button" class="quick-chip" data-quick-label="メンマ">＋ メンマ</button>
+            <button type="button" class="quick-chip" data-quick-label="ほうれん草">＋ ほうれん草</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="entryTagInput">タグ（分類別：ラーメンの種類）</label>
+          <div class="tag-input-row">
+            <input type="text" id="entryTagInput" placeholder="例: 家系、醤油、つけ麺、二郎系" />
+            <button type="button" class="btn-secondary" id="addEntryTagBtn">追加</button>
+          </div>
+          <div class="tag-list" id="entryTagList" style="margin-top:8px; margin-bottom:0;"></div>
+        </div>
+
+        <div class="field">
+          <label for="entryPhoto">写真（任意・自動縮小して保存）</label>
+          <input type="file" id="entryPhoto" accept="image/*" />
+          <img id="entryPhotoPreview" class="entry-photo" style="display:none; margin-top:8px;" alt="プレビュー" />
+          <button type="button" class="btn-ghost" id="clearPhotoBtn" style="display:none; margin-top:6px;">写真を削除</button>
+        </div>
+
+        <div class="field">
+          <label for="entryMemo">感想・メモ</label>
+          <textarea id="entryMemo" placeholder="麺のコシ、スープの塩味、トッピングの印象など"></textarea>
+        </div>
+
+        <div class="modal-foot">
+          <button type="button" class="btn-secondary" data-close="entryModal">キャンセル</button>
+          <button type="submit" class="btn-danger-solid">記録を保存</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
