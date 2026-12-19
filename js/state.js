@@ -1,4 +1,4 @@
-export const APP_VERSION = "v1.1.3";
+export const APP_VERSION = "v1.1.2";
 export const MASTER_NAME = "ADMIN";
 export const LEGACY_MASTER_NAME = "ASDF";
 export const DEFAULT_MASTER_PASSWORD = "0000";
@@ -27,7 +27,7 @@ export function isValidPrefecture(raw) {
 
 export function normalizeAccountName(rawName) {
   const trimmed = String(rawName ?? "").trim();
-  if (!trimmed) return "";
+  if (!trimmed) return MASTER_NAME;
   if (trimmed.toUpperCase() === MASTER_NAME || trimmed.toUpperCase() === LEGACY_MASTER_NAME) {
     return MASTER_NAME;
   }
@@ -50,19 +50,14 @@ export function getDefaultUsers() {
 export function loadActiveUserName() {
   try {
     const saved = localStorage.getItem(ACTIVE_USER_STORAGE_KEY);
-    if (saved !== null) return normalizeAccountName(saved);
+    if (saved) return normalizeAccountName(saved);
   } catch (_) {}
-  return "";
+  return MASTER_NAME;
 }
 
 export function saveActiveUserNameToStorage(name) {
   try {
-    const normalized = normalizeAccountName(name);
-    if (normalized) {
-      localStorage.setItem(ACTIVE_USER_STORAGE_KEY, normalized);
-    } else {
-      localStorage.setItem(ACTIVE_USER_STORAGE_KEY, "");
-    }
+    localStorage.setItem(ACTIVE_USER_STORAGE_KEY, normalizeAccountName(name));
   } catch (_) {}
 }
 
@@ -95,10 +90,6 @@ export const state = {
   expandedShopTagGroups: new Set()
 };
 
-export function isLoggedIn() {
-  return Boolean(normalizeAccountName(state.activeUserName));
-}
-
 export function setActiveUser(name) {
   const normalized = normalizeAccountName(name);
   state.activeUserName = normalized;
@@ -124,22 +115,11 @@ export function rebuildFavoriteSet(favDocs) {
 export function isShopHeart(shop, userName = state.activeUserName) {
   if (!shop?.id) return false;
   const cleanUser = normalizeAccountName(userName);
-  if (!cleanUser) return false;
   return state.favoriteIdSet.has(`${cleanUser}__${shop.id}`);
 }
 
 export function getUserInfo(name) {
   const cleanName = normalizeAccountName(name);
-  if (!cleanName) {
-    return {
-      name: "ゲスト",
-      password: "",
-      avatar: "",
-      isMaster: false,
-      order: 0,
-      isGuest: true
-    };
-  }
   const found = state.users.find((u) => u.name === cleanName);
   const fallbackPw =
     cleanName === MASTER_NAME
@@ -152,8 +132,7 @@ export function getUserInfo(name) {
     password: normalizePassword(found?.password ?? found?.pin, fallbackPw),
     avatar: found?.avatar || "",
     isMaster: cleanName === MASTER_NAME || Boolean(found?.isMaster),
-    order: typeof found?.order === "number" ? found.order : 99,
-    isGuest: false
+    order: typeof found?.order === "number" ? found.order : 99
   };
 }
 
@@ -170,28 +149,24 @@ export function canMasterDeleteUser(targetUserName) {
 }
 
 export function getOwnerName(item) {
-  return normalizeAccountName(item?.createdBy) || MASTER_NAME;
+  return normalizeAccountName(item?.createdBy);
 }
 
 export function isOwnItem(item) {
-  if (!isLoggedIn()) return false;
   return getOwnerName(item) === normalizeAccountName(state.activeUserName);
 }
 
 export function canEditInfo(item) {
-  if (!isLoggedIn()) return false;
   if (!item) return true;
   return isOwnItem(item) || isCurrentUserMaster();
 }
 
 export function canEditScores(item) {
-  if (!isLoggedIn()) return false;
   if (!item) return true;
   return isOwnItem(item);
 }
 
 export function canDeleteItem(item) {
-  if (!isLoggedIn()) return false;
   if (!item) return false;
   return isOwnItem(item) || isCurrentUserMaster();
 }
@@ -219,7 +194,6 @@ export function getEntryGoodsMap(entry) {
 export function isEntryGood(entry, userName = state.activeUserName) {
   if (!entry) return false;
   const cleanUser = normalizeAccountName(userName);
-  if (!cleanUser) return false;
   const goodMap = getEntryGoodsMap(entry);
   return Boolean(goodMap[cleanUser]);
 }
