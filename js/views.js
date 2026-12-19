@@ -13,7 +13,8 @@ import {
   isHeartQuery,
   isGoodQuery,
   isSpecialBadgeTag,
-  getShopAreaTags,
+  getShopPrefecture,
+  getShopCombinedAreaTags,
   getShopRamenCategoryTags,
   getCategorizedPopularTags,
   formatRating,
@@ -225,7 +226,7 @@ function renderCollapsibleTagGroupRow({
   return row;
 }
 
-function renderShopSeparateTagGroupsHtml(containerEl, shopId, areaTags, categoryTags, handlers) {
+function renderShopSeparateTagGroupsHtml(containerEl, shopId, pref, areaTags, categoryTags, handlers) {
   const orderedAreas = normalizeTags(areaTags).filter((t) => !isSpecialBadgeTag(t));
   const orderedCats = normalizeTags(categoryTags).filter((t) => !isSpecialBadgeTag(t));
   containerEl.innerHTML = "";
@@ -240,10 +241,12 @@ function renderShopSeparateTagGroupsHtml(containerEl, shopId, areaTags, category
     items: orderedAreas,
     expandedSet: state.expandedShopTagGroups,
     onToggleKey: handlers.onToggleShopTagGroup,
-    mobileLimit: 2,
-    desktopLimit: 4,
-    renderItemHtml: (t) =>
-      `<button type="button" class="tag-search-btn is-area" data-search-tag="${escapeHtml(t)}">${escapeHtml(t)}</button>`
+    mobileLimit: 3,
+    desktopLimit: 5,
+    renderItemHtml: (t) => {
+      const prefClass = pref && t === pref ? " is-pref" : "";
+      return `<button type="button" class="tag-search-btn is-area${prefClass}" data-search-tag="${escapeHtml(t)}">${escapeHtml(t)}</button>`;
+    }
   });
   if (areaRow) stack.appendChild(areaRow);
 
@@ -558,7 +561,8 @@ export function renderTopbar(activeShop, handlers) {
 export function renderDetailView(shop, handlers) {
   const sEntries = getShopEntries(shop.id);
   const avg = getShopAvgScore(shop.id);
-  const sAreaTags = getShopAreaTags(shop);
+  const pref = getShopPrefecture(shop);
+  const combinedAreaTags = getShopCombinedAreaTags(shop);
   const allowEdit = canEditInfo(shop);
   const allowDel = canDeleteItem(shop);
 
@@ -585,7 +589,7 @@ export function renderDetailView(shop, handlers) {
               ${renderExtLinkIconHtml(shop.url)}
             </div>
             ${renderAddressHtml(shop.area)}
-            ${renderSearchableTagList(sAreaTags, "is-area")}
+            <div class="detail-area-mount"></div>
           </div>
           ${renderShopSidePhotoHtml(shop.photo, shop.name)}
         </div>
@@ -605,6 +609,21 @@ export function renderDetailView(shop, handlers) {
     <h3 class="detail-heading">登録したラーメン一覧（${sEntries.length}杯）</h3>
     <section class="entries">${entriesHtml}</section>
   `;
+
+  const detailAreaMount = $("detailView").querySelector(".detail-area-mount");
+  if (combinedAreaTags.length) {
+    const row = document.createElement("div");
+    row.className = "tag-group-row";
+    row.innerHTML =
+      `<span class="tag-group-caption">エリア別</span>` +
+      combinedAreaTags
+        .map((t) => {
+          const prefClass = pref && t === pref ? " is-pref" : "";
+          return `<button type="button" class="tag-search-btn is-area${prefClass}" data-search-tag="${escapeHtml(t)}">${escapeHtml(t)}</button>`;
+        })
+        .join("");
+    detailAreaMount.appendChild(row);
+  }
 
   $("detailView").querySelectorAll("[data-search-tag]").forEach((btn) => {
     btn.addEventListener("click", () => handlers.onSearchTag(btn.dataset.searchTag));
@@ -673,9 +692,7 @@ export function renderAllRamensView(handlers) {
         .some((t) => t.toLowerCase().includes(q)) ||
       (shop?.name || "").toLowerCase().includes(q) ||
       (shop?.area || "").toLowerCase().includes(q) ||
-      normalizeTags(shop?.tags)
-        .filter((t) => !isSpecialBadgeTag(t))
-        .some((t) => t.toLowerCase().includes(q))
+      getShopCombinedAreaTags(shop).some((t) => t.toLowerCase().includes(q))
     );
   });
 
@@ -796,7 +813,7 @@ export function renderRankingView(handlers) {
         if (chosen === "__ALL__") return true;
         if (chosen.startsWith("area:")) {
           const targetTag = chosen.slice(5).toLowerCase();
-          return getShopAreaTags(s).some((t) => t.toLowerCase() === targetTag);
+          return getShopCombinedAreaTags(s).some((t) => t.toLowerCase() === targetTag);
         }
         if (chosen.startsWith("cat:")) {
           const targetTag = chosen.slice(4).toLowerCase();
@@ -968,9 +985,7 @@ export function renderShopListView(handlers) {
       (shop.name || "").toLowerCase().includes(q) ||
       (shop.area || "").toLowerCase().includes(q) ||
       (shop.memo || "").toLowerCase().includes(q) ||
-      normalizeTags(shop.tags)
-        .filter((t) => !isSpecialBadgeTag(t))
-        .some((t) => t.toLowerCase().includes(q));
+      getShopCombinedAreaTags(shop).some((t) => t.toLowerCase().includes(q));
     const entryMatch = state.entries.some(
       (e) =>
         e.shopId === shop.id &&
@@ -1042,7 +1057,8 @@ export function renderShopListView(handlers) {
   for (const shop of filtered) {
     const sEntries = getShopEntries(shop.id);
     const avg = getShopAvgScore(shop.id);
-    const areaTags = getShopAreaTags(shop);
+    const pref = getShopPrefecture(shop);
+    const areaTags = getShopCombinedAreaTags(shop);
     const catTags = getShopRamenCategoryTags(shop.id);
     const allowEdit = canEditInfo(shop);
     const allowDel = canDeleteItem(shop);
@@ -1081,7 +1097,7 @@ export function renderShopListView(handlers) {
     `;
 
     const tagMount = card.querySelector(".shop-tag-mount");
-    renderShopSeparateTagGroupsHtml(tagMount, shop.id, areaTags, catTags, handlers);
+    renderShopSeparateTagGroupsHtml(tagMount, shop.id, pref, areaTags, catTags, handlers);
 
     card.querySelectorAll("[data-toggle-fav]").forEach((btn) =>
       btn.addEventListener("click", () => handlers.onToggleFavorite(btn.dataset.toggleFav))
