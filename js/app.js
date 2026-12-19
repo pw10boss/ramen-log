@@ -34,7 +34,7 @@ import {
   getShopAvgScore,
   getEntryPhotos,
   APP_VERSION
-} from "./state.js?v=1.4.1";
+} from "./state.js?v=1.4.3";
 
 import {
   subscribeCollections,
