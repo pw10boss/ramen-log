@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-title" content="ラーメン帳" />
   <meta name="theme-color" content="#1c1917" />
   <title>ラーメン帳</title>
-  <link rel="stylesheet" href="./style.css" />
+  <link rel="stylesheet" href="./style.css?v=1.4.1" />
 </head>
 <body>
   <header class="topbar">
@@ -200,9 +200,9 @@
         <button type="button" class="btn-ghost" data-close="bugReportsModal" aria-label="閉じる">✕</button>
       </div>
 
-      <div class="bug-report-tabs" role="tablist" aria-label="Report">
-        <button type="button" class="bug-report-tab active" id="bugReportFormTab" role="tab" aria-selected="true" aria-controls="bugReportFormPanel">レポート</button>
-        <button type="button" class="bug-report-tab" id="bugReportListTab" role="tab" aria-selected="false" aria-controls="bugReportListPanel" tabindex="-1">報告一覧</button>
+      <div class="bug-report-tabs" id="bugReportTabs" role="tablist" aria-label="Report">
+        <button type="button" class="bug-report-tab" id="bugReportFormTab" data-report-tab="form" role="tab" aria-selected="true" aria-controls="bugReportFormPanel">レポート</button>
+        <button type="button" class="bug-report-tab" id="bugReportListTab" data-report-tab="list" role="tab" aria-selected="false" aria-controls="bugReportListPanel" tabindex="-1">報告一覧</button>
       </div>
 
       <section id="bugReportFormPanel" class="bug-report-tab-panel" role="tabpanel" aria-labelledby="bugReportFormTab" tabindex="0">
@@ -405,6 +405,6 @@
 
   <div class="toast" id="toast"></div>
 
-  <script type="module" src="./js/app.js"></script>
+  <script type="module" src="./js/app.js?v=1.4.1"></script>
 </body>
 </html>

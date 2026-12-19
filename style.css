@@ -1794,16 +1794,24 @@ button {
 .bug-report-tab {
   padding: 9px 10px;
   border: 1px solid var(--line);
+  border-bottom-width: 3px;
   border-radius: 10px;
   background: var(--surface-2);
   color: var(--muted);
-  font-weight: 700;
+  font-weight: 600;
+  transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
 }
 
-.bug-report-tab.active {
-  border-color: #1c1917;
-  background: #1c1917;
-  color: #fbbf24;
+.bug-report-tab[aria-selected="true"] {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #fff;
+  font-weight: 800;
+}
+
+.bug-report-tab:focus-visible {
+  outline: 3px solid rgba(200, 62, 43, 0.3);
+  outline-offset: 2px;
 }
 
 .bug-report-tab-panel[hidden] {

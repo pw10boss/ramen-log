@@ -34,7 +34,7 @@ import {
   getShopAvgScore,
   getEntryPhotos,
   APP_VERSION
-} from "./state.js";
+} from "./state.js?v=1.4.1";
 
 import {
   subscribeCollections,
@@ -708,26 +708,27 @@ function setBugReportTab(tabName) {
   if (!isFormTab) renderBugReportList();
 }
 
-for (const [tabName, tabId] of [
-  ["form", "bugReportFormTab"],
-  ["list", "bugReportListTab"]
-]) {
-  $(tabId).addEventListener("click", () => setBugReportTab(tabName));
-}
-
-$("bugReportFormTab").parentElement.addEventListener("keydown", (event) => {
-  const tabs = [$("bugReportFormTab"), $("bugReportListTab")];
-  const activeIndex = tabs.indexOf(document.activeElement);
+$("bugReportTabs").addEventListener("keydown", (event) => {
+  const activeTab = event.target.closest("[data-report-tab]");
+  if (!activeTab) return;
+  const tabs = [...$("bugReportTabs").querySelectorAll("[data-report-tab]")];
+  const activeIndex = tabs.indexOf(activeTab);
   if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
     event.preventDefault();
-    tabs[1 - activeIndex].focus();
-    tabs[1 - activeIndex].click();
+    const nextTab = tabs[(activeIndex + (event.key === "ArrowRight" ? 1 : -1) + tabs.length) % tabs.length];
+    nextTab.focus();
+    setBugReportTab(nextTab.dataset.reportTab);
   } else if (event.key === "Home" || event.key === "End") {
     event.preventDefault();
     const tab = event.key === "Home" ? tabs[0] : tabs[1];
     tab.focus();
-    tab.click();
+    setBugReportTab(tab.dataset.reportTab);
   }
+});
+
+$("bugReportTabs").addEventListener("click", (event) => {
+  const tab = event.target.closest("[data-report-tab]");
+  if (tab) setBugReportTab(tab.dataset.reportTab);
 });
 
 function openBugReportsModal() {
