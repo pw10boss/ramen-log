@@ -1784,10 +1784,34 @@ button {
   flex-direction: column;
 }
 
+.bug-report-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.bug-report-tab {
+  padding: 9px 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface-2);
+  color: var(--muted);
+  font-weight: 700;
+}
+
+.bug-report-tab.active {
+  border-color: #1c1917;
+  background: #1c1917;
+  color: #fbbf24;
+}
+
+.bug-report-tab-panel[hidden] {
+  display: none;
+}
+
 .bug-report-list-section {
-  margin-top: 20px;
-  border-top: 1px solid var(--line);
-  padding-top: 14px;
+  min-width: 0;
 }
 
 .bug-report-list-section h3 {

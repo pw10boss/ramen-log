@@ -693,12 +693,49 @@ function renderBugReportList() {
   }
 }
 
+function setBugReportTab(tabName) {
+  const isFormTab = tabName === "form";
+  const formTab = $("bugReportFormTab");
+  const listTab = $("bugReportListTab");
+  formTab.classList.toggle("active", isFormTab);
+  formTab.setAttribute("aria-selected", String(isFormTab));
+  formTab.tabIndex = isFormTab ? 0 : -1;
+  listTab.classList.toggle("active", !isFormTab);
+  listTab.setAttribute("aria-selected", String(!isFormTab));
+  listTab.tabIndex = isFormTab ? -1 : 0;
+  $("bugReportFormPanel").hidden = !isFormTab;
+  $("bugReportListPanel").hidden = isFormTab;
+  if (!isFormTab) renderBugReportList();
+}
+
+for (const [tabName, tabId] of [
+  ["form", "bugReportFormTab"],
+  ["list", "bugReportListTab"]
+]) {
+  $(tabId).addEventListener("click", () => setBugReportTab(tabName));
+}
+
+$("bugReportFormTab").parentElement.addEventListener("keydown", (event) => {
+  const tabs = [$("bugReportFormTab"), $("bugReportListTab")];
+  const activeIndex = tabs.indexOf(document.activeElement);
+  if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
+    event.preventDefault();
+    tabs[1 - activeIndex].focus();
+    tabs[1 - activeIndex].click();
+  } else if (event.key === "Home" || event.key === "End") {
+    event.preventDefault();
+    const tab = event.key === "Home" ? tabs[0] : tabs[1];
+    tab.focus();
+    tab.click();
+  }
+});
+
 function openBugReportsModal() {
   if (isGuestUser()) {
     showToast("ログインするとReportを利用できます");
     return;
   }
-  renderBugReportList();
+  setBugReportTab("form");
   openModal("bugReportsModal");
 }
 
@@ -1700,7 +1737,7 @@ subscribeCollections({
   },
   onBugReportsUpdated: (reports) => {
     state.bugReports = reports;
-    if ($("bugReportsModal").classList.contains("open")) {
+    if ($("bugReportsModal").classList.contains("open") && !$("bugReportListPanel").hidden) {
       renderBugReportList();
     }
   }
