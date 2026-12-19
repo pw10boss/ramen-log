@@ -694,12 +694,20 @@ function renderBugReportList() {
 }
 
 function openBugReportsModal() {
+  if (isGuestUser()) {
+    showToast("ログインするとReportを利用できます");
+    return;
+  }
   renderBugReportList();
   openModal("bugReportsModal");
 }
 
 $("bugReportForm").addEventListener("submit", async (e) => {
   e.preventDefault();
+  if (isGuestUser()) {
+    showToast("ログインするとReportを利用できます");
+    return;
+  }
   const title = $("bugReportTitle").value.trim();
   const description = $("bugReportDescription").value.trim();
   if (!title || !description) {

@@ -556,7 +556,9 @@ export function renderTopbar(activeShop, handlers) {
       ${renderAvatarHtml(curUser, "user-avatar-sm")}
     </button>
   `;
-  const reportBtnHtml = `<button type="button" class="report-button" id="openBugReportsBtn">Report</button>`;
+  const reportBtnHtml = isGuestUser()
+    ? `<button type="button" class="report-button" id="openBugReportsBtn" disabled title="ログインすると利用できます" aria-label="ログインするとReportを利用できます">Report</button>`
+    : `<button type="button" class="report-button" id="openBugReportsBtn">Report</button>`;
 
   if (activeShop) {
     topbar.innerHTML = `
