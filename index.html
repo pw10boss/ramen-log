@@ -1,4 +1,139 @@
-<!-- Account Modal -->
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ラーメン帳</title>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-wrap">
+        <button type="button" class="brand-btn" id="brandSwitchBtn" aria-expanded="false">
+          <span class="brand-badge">麺</span>
+          <span>ラーメン帳</span>
+          <span class="brand-caret">▾</span>
+        </button>
+        <span class="version-pill" id="appVersionBadge">v1.1.3</span>
+        <div class="app-switch-menu" id="appSwitchMenu">
+          <button type="button" class="app-switch-item active" id="switchToRamenBtn">ラーメン帳</button>
+          <button type="button" class="app-switch-item" id="switchToIzakayaBtn">居酒屋帳（準備中）</button>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button type="button" class="user-btn" id="accountBtn" title="アカウントログイン・登録">
+          <span class="user-avatar-sm" id="topbarUserAvatar">👤</span>
+          <span id="topbarUserName">ゲスト</span>
+        </button>
+        <button type="button" class="btn-primary" id="openAddShopBtn">+ 店舗を登録</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="stats-banner">
+      <div>
+        <div class="stats-label" id="statsLabel">マイラーメン記録</div>
+        <div class="stats-numbers">
+          <span><strong id="totalShops">0</strong> 店舗</span>
+          <span><strong id="totalEntries">0</strong> 杯</span>
+        </div>
+      </div>
+      <div class="sync-pill" id="syncStatus">待機中</div>
+    </section>
+
+    <!-- Shops List View -->
+    <section id="listView">
+      <div class="toolbar">
+        <div class="toolbar-row">
+          <div class="search-wrap">
+            <input type="search" id="searchInput" placeholder="店舗名・住所・ラーメン名・♥・#タグで検索..." />
+          </div>
+          <select id="shopTagSelect" class="select-control">
+            <option value="">タグで絞り込み</option>
+          </select>
+          <select id="sortSelect" class="select-control">
+            <option value="score_desc">総合評価が高い順</option>
+            <option value="score_asc">総合評価が低い順</option>
+            <option value="entries_desc">記録数が多い順</option>
+            <option value="name_asc">店名順</option>
+            <option value="recent_desc">新着順</option>
+          </select>
+          <button type="button" class="btn-secondary" id="clearShopSearchBtn" disabled>クリア</button>
+        </div>
+
+        <div class="quick-chips" id="shopQuickChips">
+          <button type="button" class="chip-btn" data-shop-quick="♥">♥ お気に入り</button>
+          <button type="button" class="chip-btn" data-shop-quick="#家系">#家系</button>
+          <button type="button" class="chip-btn" data-shop-quick="#二郎系">#二郎系</button>
+          <button type="button" class="chip-btn" data-shop-quick="#つけ麺">#つけ麺</button>
+          <button type="button" class="chip-btn" data-shop-quick="#淡麗">#淡麗</button>
+        </div>
+      </div>
+
+      <div id="shopListContainer" class="card-grid"></div>
+    </section>
+
+    <!-- Shop Detail View -->
+    <section id="detailView" style="display:none;"></section>
+
+    <!-- All Ramens View -->
+    <section id="ramenListView" style="display:none;">
+      <div class="toolbar">
+        <div class="toolbar-row">
+          <div class="search-wrap">
+            <input type="search" id="ramenSearchInput" placeholder="ラーメン名・店舗名・👍・#タグで検索..." />
+          </div>
+          <select id="ramenTagSelect" class="select-control">
+            <option value="">タグで絞り込み</option>
+          </select>
+          <select id="ramenSortSelect" class="select-control">
+            <option value="date_desc">訪問日が新しい順</option>
+            <option value="score_desc">点数が高い順</option>
+            <option value="score_asc">点数が低い順</option>
+            <option value="date_asc">訪問日が古い順</option>
+          </select>
+          <button type="button" class="btn-secondary" id="clearRamenSearchBtn" disabled>クリア</button>
+        </div>
+
+        <div class="quick-chips" id="ramenQuickChips">
+          <button type="button" class="chip-btn" data-ramen-quick="👍">👍 GOOD</button>
+          <button type="button" class="chip-btn" data-ramen-quick="#限定">#限定</button>
+          <button type="button" class="chip-btn" data-ramen-quick="#味玉">#味玉</button>
+          <button type="button" class="chip-btn" data-ramen-quick="#完飲">#完飲</button>
+        </div>
+      </div>
+
+      <div id="ramenListContainer" class="entry-list"></div>
+    </section>
+
+    <!-- Rankings View -->
+    <section id="rankingView" style="display:none;">
+      <div class="toolbar">
+        <div class="toolbar-row">
+          <div class="mode-toggle">
+            <button type="button" class="mode-btn active" id="rankModeTagBtn">タグ別</button>
+            <button type="button" class="mode-btn" id="rankModeItemBtn">評価項目別</button>
+          </div>
+          <select id="rankTagSelect" class="select-control"></select>
+          <select id="rankItemSelect" class="select-control" style="display:none;"></select>
+        </div>
+      </div>
+      <div id="rankingContainer"></div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav">
+    <button type="button" class="nav-btn active" id="tabShops">店舗一覧</button>
+    <button type="button" class="nav-btn" id="tabRamens">ラーメン一覧</button>
+    <button type="button" class="nav-btn" id="tabRankings">ランキング</button>
+  </nav>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- Account Modal -->
   <div class="modal-backdrop" id="accountModal">
     <div class="modal">
       <div class="modal-head">
@@ -69,3 +204,152 @@
       </form>
     </div>
   </div>
+
+  <!-- Shop Modal -->
+  <div class="modal-backdrop" id="shopModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 class="modal-title" id="shopModalTitle">店舗を登録</h2>
+        <button type="button" class="btn-ghost" data-close="shopModal">✕</button>
+      </div>
+      <form id="shopForm">
+        <input type="hidden" id="shopEditId" />
+        <div class="field">
+          <label for="shopName">店名 *</label>
+          <input type="text" id="shopName" required placeholder="例: ラーメン〇〇" />
+        </div>
+        <div class="field">
+          <label for="shopArea">エリア・最寄り駅</label>
+          <input type="text" id="shopArea" placeholder="例: 大船駅徒歩3分" />
+        </div>
+        <div class="field" id="shopPrefPickerWrap">
+          <label for="shopPrefectureInput">都道府県（47都道府県）</label>
+          <div class="pref-picker-row">
+            <input type="text" id="shopPrefectureInput" placeholder="例: 神奈川県" autocomplete="off" />
+            <button type="button" class="btn-secondary" id="togglePrefDropdownBtn" aria-expanded="false">一覧</button>
+            <button type="button" class="btn-ghost" id="clearPrefBtn" style="display:none;">クリア</button>
+          </div>
+          <div class="pref-dropdown" id="shopPrefDropdown"></div>
+          <div class="pref-selected-chip" id="shopPrefSelectedChip"></div>
+          <div class="field-error" id="shopPrefError" style="display:none;">× 47都道府県以外の入力は登録できません</div>
+        </div>
+        <div class="field">
+          <label for="shopUrl">参考URL・食べログ等</label>
+          <input type="url" id="shopUrl" placeholder="https://..." />
+        </div>
+        <div class="field">
+          <label for="shopTagInput">タグ（Enter または読点で追加）</label>
+          <div class="tag-input-row">
+            <input type="text" id="shopTagInput" placeholder="例: 家系, 駐車場あり" />
+            <button type="button" class="btn-secondary" id="addShopTagBtn">追加</button>
+          </div>
+          <div class="tag-list" id="shopTagList"></div>
+        </div>
+        <div class="field">
+          <label for="shopPhoto">店舗写真（任意・自動縮小）</label>
+          <input type="file" id="shopPhoto" accept="image/*" />
+          <img id="shopPhotoPreview" class="photo-preview" style="display:none;" alt="店舗プレビュー" />
+          <button type="button" class="btn-ghost" id="clearShopPhotoBtn" style="display:none; margin-top:6px;">写真を消去</button>
+        </div>
+        <div class="field">
+          <label for="shopMemo">メモ</label>
+          <textarea id="shopMemo" rows="3" placeholder="並び具合、スープの特徴など"></textarea>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn-secondary" data-close="shopModal">キャンセル</button>
+          <button type="submit" class="btn-primary">保存</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Entry Modal -->
+  <div class="modal-backdrop" id="entryModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 class="modal-title" id="entryModalTitle">ラーメンを記録</h2>
+        <button type="button" class="btn-ghost" data-close="entryModal">✕</button>
+      </div>
+      <div class="lock-banner" id="scoreLockBanner" style="display:none;">
+        他のユーザーの記録のため、点数・評価項目の編集はロックされています。
+      </div>
+      <form id="entryForm">
+        <input type="hidden" id="entryShopId" />
+        <input type="hidden" id="entryEditId" />
+
+        <div class="field" id="reuseFieldWrap" style="display:none;">
+          <label for="reuseSelect">過去の記録からコピー</label>
+          <select id="reuseSelect" class="select-control" style="width:100%;"></select>
+        </div>
+
+        <div class="field">
+          <label for="entryRamenName">ラーメン名 *</label>
+          <input type="text" id="entryRamenName" required placeholder="例: チャーシューメン並" />
+        </div>
+
+        <div class="field">
+          <button type="button" class="good-toggle-btn" id="entryGoodBtn" aria-pressed="false">
+            <span>👍</span>
+            <span id="entryGoodText">GOODを追加</span>
+          </button>
+        </div>
+
+        <div class="field">
+          <label for="entryDate">訪問日</label>
+          <input type="date" id="entryDate" />
+        </div>
+
+        <div class="field">
+          <label for="entryScore">総合点（0〜100点）</label>
+          <div class="score-row">
+            <input type="range" id="entryScoreRange" min="0" max="100" value="80" />
+            <input type="number" id="entryScore" class="score-num-input" min="0" max="100" value="80" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label>項目別評価（0.0〜5.0）</label>
+          <div id="ratingInputs"></div>
+          <div class="quick-chips" id="quickChipsBox" style="margin-top:8px;">
+            <button type="button" class="chip-btn" data-quick-label="スープ">+ スープ</button>
+            <button type="button" class="chip-btn" data-quick-label="麺">+ 麺</button>
+            <button type="button" class="chip-btn" data-quick-label="チャーシュー">+ チャーシュー</button>
+            <button type="button" class="chip-btn" data-quick-label="味玉">+ 味玉</button>
+            <button type="button" class="chip-btn" data-quick-label="接客">+ 接客</button>
+            <button type="button" class="chip-btn" data-quick-label="コスパ">+ コスパ</button>
+          </div>
+          <button type="button" class="btn-secondary" id="addCustomRatingBtn" style="margin-top:8px;">+ 評価項目を追加</button>
+        </div>
+
+        <div class="field">
+          <label for="entryTagInput">タグ（Enter または読点で追加）</label>
+          <div class="tag-input-row">
+            <input type="text" id="entryTagInput" placeholder="例: 味玉, 完飲" />
+            <button type="button" class="btn-secondary" id="addEntryTagBtn">追加</button>
+          </div>
+          <div class="tag-list" id="entryTagList"></div>
+        </div>
+
+        <div class="field">
+          <label for="entryPhoto">写真（任意・自動縮小）</label>
+          <input type="file" id="entryPhoto" accept="image/*" />
+          <img id="entryPhotoPreview" class="photo-preview" style="display:none;" alt="記録プレビュー" />
+          <button type="button" class="btn-ghost" id="clearPhotoBtn" style="display:none; margin-top:6px;">写真を消去</button>
+        </div>
+
+        <div class="field">
+          <label for="entryMemo">メモ</label>
+          <textarea id="entryMemo" rows="3" placeholder="味の感想、カスタム内容など"></textarea>
+        </div>
+
+        <div class="modal-foot">
+          <button type="button" class="btn-secondary" data-close="entryModal">キャンセル</button>
+          <button type="submit" class="btn-primary">保存</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
