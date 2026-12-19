@@ -3,6 +3,7 @@ import {
   HEART_TAG,
   GOOD_TAG,
   state,
+  isLoggedIn,
   getUserInfo,
   canEditInfo,
   canDeleteItem,
@@ -128,7 +129,7 @@ function renderShopSidePhotoHtml(photo, shopName) {
 }
 
 export function renderAvatarHtml(userInfo, sizeClass = "user-avatar-xs") {
-  const initial = escapeHtml((userInfo.name || "?").slice(0, 1));
+  const initial = userInfo.isGuest ? "👤" : escapeHtml((userInfo.name || "?").slice(0, 1));
   if (userInfo.avatar) {
     return `<img src="${userInfo.avatar}" class="${sizeClass}" alt="${escapeHtml(userInfo.name)}" />`;
   }
@@ -151,8 +152,11 @@ function renderAuthorBadgeHtml(creatorName) {
 }
 
 function renderShopFavToggleBtnHtml(shop) {
-  const hasHeart = isShopHeart(shop, state.activeUserName);
-  const label = hasHeart
+  const loggedIn = isLoggedIn();
+  const hasHeart = loggedIn && isShopHeart(shop, state.activeUserName);
+  const label = !loggedIn
+    ? "ログインしてください（お気に入り登録）"
+    : hasHeart
     ? `${state.activeUserName} のお気に入り解除（♥）`
     : `${state.activeUserName} のお気に入りに追加（♡）`;
   return `
@@ -274,7 +278,9 @@ function renderShopQuickFilterStrip(stripEl, currentQuery, handlers) {
   const qTrim = String(currentQuery ?? "").trim();
   const heartActive = isHeartQuery(qTrim);
   const { categories } = getCategorizedPopularTags(14);
-  const favShopCount = state.shops.filter((s) => isShopHeart(s, state.activeUserName)).length;
+  const favShopCount = isLoggedIn()
+    ? state.shops.filter((s) => isShopHeart(s, state.activeUserName)).length
+    : 0;
 
   stripEl.innerHTML = "";
 
@@ -377,7 +383,7 @@ function renderEntryCardHtml(en, showShopName = false) {
     showShopName && shop
       ? `<button type="button" class="entry-shop-link" data-jump-shop="${escapeHtml(shop.id)}">${escapeHtml(shop.name)}</button>`
       : "";
-  const hasGood = isEntryGood(en, state.activeUserName);
+  const hasGood = isLoggedIn() && isEntryGood(en, state.activeUserName);
 
   const allowEdit = canEditInfo(en);
   const allowDel = canDeleteItem(en);
@@ -514,8 +520,11 @@ function renderListRankCardHtml({ rank, title, subHtml, scoreText, subScoreText 
 export function renderTopbar(activeShop, handlers) {
   const topbar = $("topbarInner");
   const curUser = getUserInfo(state.activeUserName);
+  const userTitle = curUser.isGuest
+    ? "未ログイン（閲覧のみ）— アカウント切り替え・追加"
+    : `${curUser.name}（アカウント切り替え・登録）`;
   const userBtnHtml = `
-    <button type="button" class="user-pill-btn" id="openAccountModalBtn" title="${escapeHtml(curUser.name)}（アカウント切り替え・登録）" aria-label="${escapeHtml(curUser.name)}（アカウント切り替え・登録）">
+    <button type="button" class="user-pill-btn" id="openAccountModalBtn" title="${escapeHtml(userTitle)}" aria-label="${escapeHtml(userTitle)}">
       ${renderAvatarHtml(curUser, "user-avatar-sm")}
     </button>
   `;
@@ -678,10 +687,10 @@ export function renderAllRamensView(handlers) {
     if (!q) return true;
     const shop = shopMap.get(en.shopId);
     if (isGoodQuery(q)) {
-      return isEntryGood(en, state.activeUserName);
+      return isLoggedIn() && isEntryGood(en, state.activeUserName);
     }
     if (isHeartQuery(q)) {
-      return isShopHeart(shop, state.activeUserName);
+      return isLoggedIn() && isShopHeart(shop, state.activeUserName);
     }
     return (
       (en.ramenName || "").toLowerCase().includes(q) ||
@@ -976,10 +985,10 @@ export function renderShopListView(handlers) {
   let filtered = state.shops.filter((shop) => {
     if (!q) return true;
     if (isHeartQuery(q)) {
-      return isShopHeart(shop, state.activeUserName);
+      return isLoggedIn() && isShopHeart(shop, state.activeUserName);
     }
     if (isGoodQuery(q)) {
-      return state.entries.some((e) => e.shopId === shop.id && isEntryGood(e, state.activeUserName));
+      return isLoggedIn() && state.entries.some((e) => e.shopId === shop.id && isEntryGood(e, state.activeUserName));
     }
     const shopMatch =
       (shop.name || "").toLowerCase().includes(q) ||
