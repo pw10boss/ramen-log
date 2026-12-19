@@ -42,6 +42,7 @@
       <section class="toolbar">
         <div class="search-row">
           <input type="search" class="search-input" id="searchInput" placeholder="店舗名・住所・ラーメン名・タグで検索..." />
+          <select id="shopTagSelect" class="toolbar-tag-select" aria-label="タグから絞り込み"></select>
           <button type="button" class="clear-search-btn" id="clearShopSearchBtn" disabled>クリア</button>
         </div>
         <div class="filter-strip-wrap" id="shopQuickFilterStrip"></div>
@@ -67,6 +68,7 @@
         <div id="ramenUserFilterBanner" style="display:none;"></div>
         <div class="search-row">
           <input type="search" class="search-input" id="ramenSearchInput" placeholder="ラーメン名・店舗名・タグ・感想で検索..." />
+          <select id="ramenTagSelect" class="toolbar-tag-select" aria-label="タグから絞り込み"></select>
           <button type="button" class="clear-search-btn" id="clearRamenSearchBtn" disabled>クリア</button>
         </div>
         <div class="filter-strip-wrap" id="ramenQuickFilterStrip"></div>
