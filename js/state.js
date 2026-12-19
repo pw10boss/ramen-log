@@ -1,4 +1,4 @@
-export const APP_VERSION = "v1.1.1";
+export const APP_VERSION = "v1.1.2";
 export const MASTER_NAME = "ADMIN";
 export const LEGACY_MASTER_NAME = "ASDF";
 export const DEFAULT_MASTER_PASSWORD = "0000";
@@ -8,6 +8,22 @@ export const DEFAULT_TEST_PASSWORD = "1111";
 export const ACTIVE_USER_STORAGE_KEY = "ramen_log_active_user_v1";
 export const HEART_TAG = "♥";
 export const GOOD_TAG = "👍";
+
+export const PREFECTURES = [
+  "北海道", "青森県", "岩手県", "宮城県", "秋田県", "山形県", "福島県",
+  "茨城県", "栃木県", "群馬県", "埼玉県", "千葉県", "東京都", "神奈川県",
+  "新潟県", "富山県", "石川県", "福井県", "山梨県", "長野県", "岐阜県",
+  "静岡県", "愛知県", "三重県", "滋賀県", "京都府", "大阪府", "兵庫県",
+  "奈良県", "和歌山県", "鳥取県", "島根県", "岡山県", "広島県", "山口県",
+  "徳島県", "香川県", "愛媛県", "高知県", "福岡県", "佐賀県", "長崎県",
+  "熊本県", "大分県", "宮崎県", "鹿児島県", "沖縄県"
+];
+
+const PREFECTURE_SET = new Set(PREFECTURES);
+
+export function isValidPrefecture(raw) {
+  return PREFECTURE_SET.has(String(raw ?? "").trim());
+}
 
 export function normalizeAccountName(rawName) {
   const trimmed = String(rawName ?? "").trim();
@@ -64,6 +80,7 @@ export const state = {
   currentShopPhotoData: "",
   currentPhotoData: "",
   currentRatings: [],
+  currentShopPrefecture: "",
   currentShopTags: [],
   currentEntryTags: [],
   currentEntryGood: false,
@@ -208,8 +225,19 @@ export function isSpecialBadgeTag(tag) {
   return isHeartQuery(tag) || isGoodQuery(tag);
 }
 
+export function getShopPrefecture(shop) {
+  const p = String(shop?.prefecture ?? "").trim();
+  return isValidPrefecture(p) ? p : "";
+}
+
 export function getShopAreaTags(shop) {
   return normalizeTags(shop?.tags).filter((t) => !isSpecialBadgeTag(t));
+}
+
+export function getShopCombinedAreaTags(shop) {
+  const pref = getShopPrefecture(shop);
+  const areaTags = getShopAreaTags(shop).filter((t) => t !== pref);
+  return pref ? [pref, ...areaTags] : areaTags;
 }
 
 export function getShopRamenCategoryTags(shopId) {
@@ -220,13 +248,13 @@ export function getShopRamenCategoryTags(shopId) {
   return normalizeTags(entryTags);
 }
 
-export function getCategorizedPopularTags(limitPerGroup = 12) {
+export function getCategorizedPopularTags(limitPerGroup = 14) {
   const areaCounts = new Map();
   const catCounts = new Map();
   const shopMap = new Map(state.shops.map((s) => [s.id, s]));
 
   for (const shop of state.shops) {
-    for (const t of getShopAreaTags(shop)) {
+    for (const t of getShopCombinedAreaTags(shop)) {
       areaCounts.set(t, (areaCounts.get(t) || 0) + 1);
     }
   }
@@ -326,7 +354,7 @@ export function getGroupedTagsForRanking() {
   const catCounts = new Map();
 
   for (const s of state.shops) {
-    for (const t of getShopAreaTags(s)) {
+    for (const t of getShopCombinedAreaTags(s)) {
       areaCounts.set(t, (areaCounts.get(t) || 0) + 1);
     }
   }
