@@ -13,7 +13,6 @@ import {
   setActiveUser,
   getFavoriteDocId,
   rebuildFavoriteSet,
-  canMasterDeleteUser,
   getOwnerName,
   canEditInfo,
   canEditScores,
@@ -37,7 +36,6 @@ import {
 import {
   subscribeCollections,
   saveUserDoc,
-  deleteUserDoc,
   saveShopDoc,
   deleteShopCascade,
   saveEntryDoc,
@@ -67,7 +65,6 @@ let hasExplicitLoginInSession = false;
 try {
   const rawSaved = localStorage.getItem(ACTIVE_USER_STORAGE_KEY);
   if (rawSaved === null) {
-    // 初回アクセス（シークレット等）はゲスト（未ログイン）から開始
     localStorage.setItem(ACTIVE_USER_STORAGE_KEY, "");
     state.activeUserName = "";
   } else if (normalizeAccountName(rawSaved)) {
@@ -359,37 +356,6 @@ async function toggleShopFavorite(shopId) {
   }
 }
 
-async function deleteAccountByMaster(targetUserName) {
-  const cleanTarget = normalizeAccountName(targetUserName);
-  if (!canMasterDeleteUser(cleanTarget)) return;
-  if (!confirm(`アカウント「${cleanTarget}」を削除しますか？`)) return;
-
-  const targetDoc = state.users.find((u) => u.name === cleanTarget);
-  const docId = targetDoc?.docId || cleanTarget;
-
-  if (state.pendingSwitchUserName === cleanTarget) {
-    state.pendingSwitchUserName = "";
-    state.pendingSwitchPasswordError = "";
-  }
-
-  if (normalizeAccountName(state.activeUserName) === cleanTarget) {
-    setActiveUser(MASTER_NAME);
-  }
-
-  setSyncState("同期中...", true);
-  try {
-    await deleteUserDoc(docId);
-    state.users = state.users.filter((u) => u.name !== cleanTarget);
-    renderAccountListModal();
-    renderPasswordVerifyBox();
-    render();
-    showToast(`アカウント「${cleanTarget}」を削除しました`);
-  } catch (err) {
-    console.error(err);
-    showToast("アカウントの削除に失敗しました");
-  }
-}
-
 function openRamensByUser(rawUserName) {
   const cleanName = normalizeAccountName(rawUserName);
   if (!cleanName) return;
@@ -409,175 +375,133 @@ function clearRamenUserFilter() {
   showToast("ユーザー絞り込みを解除しました");
 }
 
+function renderAccountStatusBox() {
+  const box = $("accountStatusBox");
+  const currentUser = normalizeAccountName(state.activeUserName);
+  if (!currentUser) {
+    box.innerHTML = `
+      <div class="account-status-card is-guest">
+        <div class="account-status-left">
+          <span class="user-avatar-sm" aria-hidden="true">👤</span>
+          <span>現在：未ログイン（閲覧専用モード）</span>
+        </div>
+      </div>
+    `;
+    return;
+  }
+
+  const uInfo = state.users.find((u) => u.name === currentUser) || {
+    name: currentUser,
+    avatar: "",
+    isMaster: currentUser === MASTER_NAME
+  };
+
+  box.innerHTML = `
+    <div class="account-status-card">
+      <div class="account-status-left">
+        ${renderAvatarHtml(uInfo, "user-avatar-sm")}
+        <span>ログイン中：${renderColoredUserNameHtml(uInfo)}</span>
+      </div>
+      <button type="button" class="btn-ghost" id="switchToGuestBtn">ゲストに戻す</button>
+    </div>
+  `;
+
+  $("switchToGuestBtn")?.addEventListener("click", () => {
+    hasExplicitLoginInSession = false;
+    allowAutoRestoreFromFirebase = false;
+    state.ramenUserFilter = "";
+    setActiveUser("");
+    renderAccountModal();
+    render();
+    showToast("ゲスト（閲覧のみ）に戻りました");
+  });
+}
+
+function renderRegisteredUserDatalist() {
+  const dl = $("registeredUserNames");
+  if (!dl) return;
+  dl.innerHTML = state.users
+    .map((u) => `<option value="${escapeHtml(u.name)}"></option>`)
+    .join("");
+}
+
+function renderAccountModal() {
+  renderAccountStatusBox();
+  renderRegisteredUserDatalist();
+}
+
 function openAccountModal() {
   state.currentNewUserAvatar = "";
-  state.pendingSwitchUserName = "";
-  state.pendingSwitchPasswordError = "";
+  $("loginUserName").value = "";
+  $("loginUserPassword").value = "";
+  $("loginErrorText").style.display = "none";
+  $("loginErrorText").textContent = "";
+
   $("newUserName").value = "";
   $("newUserPassword").value = "";
   $("newUserAvatar").value = "";
   $("newUserAvatarPreview").innerHTML = "?";
   $("clearNewUserAvatarBtn").style.display = "none";
-  renderAccountListModal();
-  renderPasswordVerifyBox();
+
+  renderAccountModal();
   openModal("accountModal");
 }
 
-function renderPasswordVerifyBox() {
-  const box = $("passwordVerifyBox");
-  if (!state.pendingSwitchUserName) {
-    box.style.display = "none";
-    box.innerHTML = "";
+$("loginUserPassword").addEventListener("input", () => {
+  $("loginUserPassword").value = $("loginUserPassword").value.replace(/\D/g, "").slice(0, 4);
+});
+
+$("loginUserForm").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const rawName = $("loginUserName").value.trim();
+  const enteredPw = $("loginUserPassword").value.replace(/\D/g, "");
+  const errEl = $("loginErrorText");
+
+  const showLoginErr = (msg) => {
+    errEl.textContent = msg;
+    errEl.style.display = "block";
+  };
+
+  if (!rawName) {
+    showLoginErr("ユーザー名を入力してください");
+    $("loginUserName").focus();
+    return;
+  }
+  if (!/^\d{4}$/.test(enteredPw)) {
+    showLoginErr("4桁の数字パスワードを入力してください");
+    $("loginUserPassword").focus();
     return;
   }
 
-  const targetUser = getUserInfo(state.pendingSwitchUserName);
-  box.style.display = "block";
-  box.innerHTML = `
-    <div class="password-verify-box">
-      <div class="password-verify-head">
-        <span>${renderColoredUserNameHtml(targetUser)} に切り替える4桁パスワード</span>
-        <button type="button" class="btn-ghost" id="cancelPasswordSwitchBtn">キャンセル</button>
-      </div>
-      <div class="password-verify-row">
-        <input type="password" id="switchPasswordInput" class="password-input" inputmode="numeric" pattern="\\d{4}" maxlength="4" placeholder="0000" autocomplete="off" />
-        <button type="button" class="btn-primary" id="confirmPasswordSwitchBtn">認証して切替</button>
-      </div>
-      ${state.pendingSwitchPasswordError ? `<div class="password-error-text">${escapeHtml(state.pendingSwitchPasswordError)}</div>` : ""}
-    </div>
-  `;
+  const normalizedInput = normalizeAccountName(rawName);
+  const matched = state.users.find(
+    (u) =>
+      u.name === normalizedInput ||
+      u.name.toLowerCase() === rawName.toLowerCase()
+  );
 
-  const pwInp = $("switchPasswordInput");
-  const confirmBtn = $("confirmPasswordSwitchBtn");
-  const cancelBtn = $("cancelPasswordSwitchBtn");
+  if (!matched) {
+    showLoginErr("該当するアカウントが見つかりません");
+    $("loginUserName").focus();
+    return;
+  }
 
-  const tryVerify = () => {
-    const entered = String(pwInp.value || "").replace(/\D/g, "");
-    if (entered.length !== 4) {
-      state.pendingSwitchPasswordError = "4桁の数字を入力してください";
-      renderPasswordVerifyBox();
-      $("switchPasswordInput")?.focus();
-      return;
-    }
-    if (entered !== targetUser.password) {
-      state.pendingSwitchPasswordError = "パスワードが正しくありません";
-      renderPasswordVerifyBox();
-      $("switchPasswordInput")?.focus();
-      return;
-    }
+  const expectedPw = normalizePassword(matched.password ?? matched.pin, "0000");
+  if (enteredPw !== expectedPw) {
+    showLoginErr("パスワードが正しくありません");
+    $("loginUserPassword").focus();
+    return;
+  }
 
-    hasExplicitLoginInSession = true;
-    allowAutoRestoreFromFirebase = true;
-    state.pendingSwitchUserName = "";
-    state.pendingSwitchPasswordError = "";
-    state.ramenUserFilter = "";
-    setActiveUser(targetUser.name);
-    renderAccountListModal();
-    renderPasswordVerifyBox();
-    render();
-    showToast(`${state.activeUserName} に切り替えました`);
-  };
-
-  confirmBtn.addEventListener("click", tryVerify);
-  pwInp.addEventListener("keydown", (e) => {
-    if (e.key === "Enter") {
-      e.preventDefault();
-      tryVerify();
-    }
-  });
-  cancelBtn.addEventListener("click", () => {
-    state.pendingSwitchUserName = "";
-    state.pendingSwitchPasswordError = "";
-    renderPasswordVerifyBox();
-  });
-
-  setTimeout(() => pwInp.focus(), 30);
-}
-
-function renderAccountListModal() {
-  const box = $("accountListBox");
-  const currentUser = normalizeAccountName(state.activeUserName);
-
-  const guestBannerHtml = currentUser
-    ? `
-      <div class="user-select-card" style="background:#f5f0e8;">
-        <div class="user-select-left">
-          <span class="user-avatar-sm" aria-hidden="true">👤</span>
-          <span style="font-size:0.86rem; color:var(--muted);">現在 <strong>${escapeHtml(currentUser)}</strong> でログイン中</span>
-        </div>
-        <div class="user-select-actions">
-          <button type="button" class="btn-ghost" id="switchToGuestBtn">ゲスト（閲覧のみ）に戻る</button>
-        </div>
-      </div>
-    `
-    : `
-      <div class="user-select-card active">
-        <div class="user-select-left">
-          <span class="user-avatar-sm" aria-hidden="true">👤</span>
-          <span style="font-size:0.86rem; font-weight:700;">未ログイン（閲覧専用モード）</span>
-        </div>
-        <div class="user-select-actions">
-          <span style="font-size:0.76rem; font-weight:800; color:#b45309;">使用中</span>
-        </div>
-      </div>
-    `;
-
-  const usersHtml = state.users
-    .map((u) => {
-      const isCurrent = currentUser && u.name === currentUser;
-      const canDel = canMasterDeleteUser(u.name);
-      return `
-        <div class="user-select-card ${isCurrent ? "active" : ""}">
-          <div class="user-select-left">
-            ${renderAvatarHtml(u, "user-avatar-sm")}
-            <span style="font-size:0.9rem;">${renderColoredUserNameHtml(u)}</span>
-          </div>
-          <div class="user-select-actions">
-            ${
-              isCurrent
-                ? `<span style="font-size:0.76rem; font-weight:800; color:#b45309;">使用中</span>`
-                : `<button type="button" class="btn-secondary" style="padding:5px 10px; font-size:0.78rem;" data-switch-user="${escapeHtml(u.name)}">切り替え</button>`
-            }
-            ${
-              canDel
-                ? `<button type="button" class="btn-danger-ghost" data-delete-user="${escapeHtml(u.name)}">削除</button>`
-                : ""
-            }
-          </div>
-        </div>
-      `;
-    })
-    .join("");
-
-  box.innerHTML = guestBannerHtml + usersHtml;
-
-  $("switchToGuestBtn")?.addEventListener("click", () => {
-    hasExplicitLoginInSession = false;
-    allowAutoRestoreFromFirebase = false;
-    state.pendingSwitchUserName = "";
-    state.pendingSwitchPasswordError = "";
-    state.ramenUserFilter = "";
-    setActiveUser("");
-    renderAccountListModal();
-    renderPasswordVerifyBox();
-    render();
-    showToast("ゲスト（閲覧のみ）に戻りました");
-  });
-
-  box.querySelectorAll("[data-switch-user]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      state.pendingSwitchUserName = btn.dataset.switchUser;
-      state.pendingSwitchPasswordError = "";
-      renderPasswordVerifyBox();
-    });
-  });
-
-  box.querySelectorAll("[data-delete-user]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      deleteAccountByMaster(btn.dataset.deleteUser);
-    });
-  });
-}
+  errEl.style.display = "none";
+  hasExplicitLoginInSession = true;
+  allowAutoRestoreFromFirebase = true;
+  state.ramenUserFilter = "";
+  setActiveUser(matched.name);
+  closeModal("accountModal");
+  render();
+  showToast(`${matched.name} でログインしました`);
+});
 
 $("newUserAvatar").addEventListener("change", (e) => {
   const file = e.target.files?.[0];
@@ -636,8 +560,6 @@ $("newUserForm").addEventListener("submit", async (e) => {
 
   hasExplicitLoginInSession = true;
   allowAutoRestoreFromFirebase = true;
-  state.pendingSwitchUserName = "";
-  state.pendingSwitchPasswordError = "";
   state.ramenUserFilter = "";
   setActiveUser(name);
   closeModal("accountModal");
@@ -1537,8 +1459,7 @@ subscribeCollections({
   onUsersUpdated: (nextUsers) => {
     state.users = nextUsers;
     if ($("accountModal").classList.contains("open")) {
-      renderAccountListModal();
-      renderPasswordVerifyBox();
+      renderAccountModal();
     }
     render();
   },
