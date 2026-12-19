@@ -644,14 +644,14 @@ function renderBugReportList() {
         : "new";
       const statusControl = isAdmin
         ? `<label class="bug-report-status-label">対応状況
-            <select class="bug-report-status" data-report-status="${escapeHtml(report.id)}" aria-label="${escapeHtml(report.title)}の対応状況">
+            <select class="bug-report-status" data-status="${currentStatus}" data-report-status="${escapeHtml(report.id)}" aria-label="${escapeHtml(report.title)}の対応状況">
               ${BUG_REPORT_STATUSES.map(
                 (status) =>
                   `<option value="${status.value}" ${status.value === currentStatus ? "selected" : ""}>${status.label}</option>`
               ).join("")}
             </select>
           </label>`
-        : `<span class="bug-report-status-badge">${BUG_REPORT_STATUSES.find((status) => status.value === currentStatus)?.label || "未確認"}</span>`;
+        : `<span class="bug-report-status-badge" data-status="${currentStatus}">${BUG_REPORT_STATUSES.find((status) => status.value === currentStatus)?.label || "未確認"}</span>`;
 
       return `
         <article class="bug-report-card">
@@ -678,6 +678,7 @@ function renderBugReportList() {
         if (!canManageBugReports(state.activeUserName, MASTER_NAME)) return;
         const status = BUG_REPORT_STATUSES.find((item) => item.value === select.value);
         if (!status) return;
+        select.dataset.status = status.value;
         setSyncState("同期中...", true);
         try {
           await setBugReportStatus(select.dataset.reportStatus, status.value);
@@ -687,6 +688,7 @@ function renderBugReportList() {
           console.error(err);
           setSyncState("同期エラー", false);
           showToast("対応状況を更新できませんでした");
+          renderBugReportList();
         }
       });
     });

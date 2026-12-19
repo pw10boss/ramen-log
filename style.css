@@ -1870,9 +1870,34 @@ button {
   border: 1px solid var(--line);
   border-radius: 7px;
   background: var(--surface);
-  color: var(--ink);
   font-size: 0.76rem;
   font-weight: 700;
+}
+
+.bug-report-status[data-status="new"],
+.bug-report-status-badge[data-status="new"] {
+  border-color: #fecaca;
+  background: #fef2f2;
+  color: #b91c1c;
+}
+
+.bug-report-status[data-status="in_progress"],
+.bug-report-status-badge[data-status="in_progress"] {
+  border-color: #fde68a;
+  background: #fefce8;
+  color: #a16207;
+}
+
+.bug-report-status[data-status="resolved"],
+.bug-report-status-badge[data-status="resolved"] {
+  border-color: #bbf7d0;
+  background: #f0fdf4;
+  color: #15803d;
+}
+
+.bug-report-status option {
+  background: var(--surface);
+  color: var(--ink);
 }
 
 .bug-report-meta {
