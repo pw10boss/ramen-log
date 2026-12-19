@@ -6,7 +6,8 @@ import {
   setDoc,
   deleteDoc,
   onSnapshot,
-  writeBatch
+  writeBatch,
+  runTransaction
 } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
 
 const firebaseConfig = {
@@ -37,6 +38,7 @@ export function subscribeCollections({
   DEFAULT_MASTER_PASSWORD,
   TEST_USER_NAME,
   DEFAULT_TEST_PASSWORD,
+  GUEST_NAME,
   rebuildFavoriteSet,
   setSyncState,
   onUsersUpdated,
@@ -45,32 +47,6 @@ export function subscribeCollections({
   onEntriesUpdated
 }) {
   let usersLoadedFromFirestore = false;
-  let seedingDefaultUsers = false;
-
-  async function seedDefaultUsersIfEmpty() {
-    if (seedingDefaultUsers) return;
-    seedingDefaultUsers = true;
-    try {
-      const batch = writeBatch(db);
-      const defs = getDefaultUsers();
-      for (const u of defs) {
-        const id = `user_${encodeURIComponent(u.name)}`;
-        batch.set(doc(db, USERS_COL, id), {
-          name: u.name,
-          password: u.password,
-          avatar: u.avatar,
-          isMaster: u.isMaster,
-          order: u.order,
-          updatedAt: Date.now()
-        });
-      }
-      await batch.commit();
-    } catch (err) {
-      console.error(err);
-    } finally {
-      seedingDefaultUsers = false;
-    }
-  }
 
   onSnapshot(
     collection(db, USERS_COL),
@@ -79,7 +55,6 @@ export function subscribeCollections({
       if (snap.empty && !usersLoadedFromFirestore) {
         usersLoadedFromFirestore = true;
         nextUsers = getDefaultUsers();
-        await seedDefaultUsersIfEmpty();
       } else {
         usersLoadedFromFirestore = true;
 
@@ -127,8 +102,12 @@ export function subscribeCollections({
         });
       }
 
-      if (!nextUsers.some((u) => u.name === normalizeAccountName(getActiveUserName()))) {
-        setActiveUserName(MASTER_NAME);
+      const activeUserName = normalizeAccountName(getActiveUserName());
+      if (
+        activeUserName !== GUEST_NAME &&
+        !nextUsers.some((u) => u.name === activeUserName)
+      ) {
+        setActiveUserName(GUEST_NAME);
       }
 
       setSyncState("Firestore同期済み", false);
@@ -207,8 +186,17 @@ export function subscribeCollections({
   );
 }
 
-export async function saveUserDoc(docId, payload) {
-  await setDoc(doc(db, USERS_COL, docId), payload);
+export async function createUserDoc(docId, payload) {
+  const userRef = doc(db, USERS_COL, docId);
+  await runTransaction(db, async (transaction) => {
+    const snapshot = await transaction.get(userRef);
+    if (snapshot.exists()) {
+      const error = new Error("Username already exists");
+      error.code = "username-already-exists";
+      throw error;
+    }
+    transaction.set(userRef, payload);
+  });
 }
 
 export async function deleteUserDoc(docId) {

@@ -1986,6 +1986,8 @@ button {
   display: grid;
   gap: 8px;
   margin-bottom: 14px;
+  max-height: 260px;
+  overflow-y: auto;
 }
 
 .user-select-card {

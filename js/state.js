@@ -1,11 +1,12 @@
-export const APP_VERSION = "v1.1.3";
+export const APP_VERSION = "v1.2.0";
 export const MASTER_NAME = "ADMIN";
 export const LEGACY_MASTER_NAME = "ASDF";
+export const GUEST_NAME = "ゲスト";
 export const DEFAULT_MASTER_PASSWORD = "0000";
 export const TEST_USER_NAME = "TEST";
 export const DEFAULT_TEST_PASSWORD = "1111";
 
-export const ACTIVE_USER_STORAGE_KEY = "ramen_log_active_user_v1";
+export const ACTIVE_USER_STORAGE_KEY = "ramen_log_active_user_v2";
 export const HEART_TAG = "♥";
 export const GOOD_TAG = "👍";
 
@@ -27,6 +28,7 @@ export function isValidPrefecture(raw) {
 
 export function normalizeAccountName(rawName) {
   const trimmed = String(rawName ?? "").trim();
+  if (trimmed === GUEST_NAME) return GUEST_NAME;
   if (!trimmed) return MASTER_NAME;
   if (trimmed.toUpperCase() === MASTER_NAME || trimmed.toUpperCase() === LEGACY_MASTER_NAME) {
     return MASTER_NAME;
@@ -52,17 +54,23 @@ export function loadActiveUserName() {
     const saved = localStorage.getItem(ACTIVE_USER_STORAGE_KEY);
     if (saved) return normalizeAccountName(saved);
   } catch (_) {}
-  return MASTER_NAME;
+  return GUEST_NAME;
 }
 
 export function saveActiveUserNameToStorage(name) {
   try {
-    localStorage.setItem(ACTIVE_USER_STORAGE_KEY, normalizeAccountName(name));
+    const normalized = normalizeAccountName(name);
+    if (normalized === GUEST_NAME) {
+      localStorage.removeItem(ACTIVE_USER_STORAGE_KEY);
+    } else {
+      localStorage.setItem(ACTIVE_USER_STORAGE_KEY, normalized);
+    }
   } catch (_) {}
 }
 
 export const state = {
   users: getDefaultUsers(),
+  usersLoaded: false,
   activeUserName: loadActiveUserName(),
   currentNewUserAvatar: "",
   pendingSwitchUserName: "",
@@ -91,9 +99,15 @@ export const state = {
 };
 
 export function setActiveUser(name) {
-  const normalized = normalizeAccountName(name);
+  const normalized = String(name ?? "").trim() === GUEST_NAME
+    ? GUEST_NAME
+    : normalizeAccountName(name);
   state.activeUserName = normalized;
   saveActiveUserNameToStorage(normalized);
+}
+
+export function isGuestUser(name = state.activeUserName) {
+  return normalizeAccountName(name) === GUEST_NAME;
 }
 
 export function getFavoriteDocId(userName, shopId) {
@@ -137,7 +151,7 @@ export function getUserInfo(name) {
 }
 
 export function isCurrentUserMaster() {
-  return normalizeAccountName(state.activeUserName) === MASTER_NAME;
+  return !isGuestUser() && normalizeAccountName(state.activeUserName) === MASTER_NAME;
 }
 
 export function canMasterDeleteUser(targetUserName) {
@@ -153,6 +167,7 @@ export function getOwnerName(item) {
 }
 
 export function isOwnItem(item) {
+  if (isGuestUser()) return false;
   return getOwnerName(item) === normalizeAccountName(state.activeUserName);
 }
 

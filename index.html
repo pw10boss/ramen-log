@@ -136,18 +136,41 @@
         <button type="button" class="btn-ghost" data-close="accountModal">✕</button>
       </div>
 
-      <div class="field">
-        <label>登録済みアカウント（タップして4桁パスワード入力）</label>
-        <div class="user-list-box" id="accountListBox"></div>
-        <div id="passwordVerifyBox" style="display:none;"></div>
+      <div id="accountStatusBox" class="locked-note" style="display:none;"></div>
+
+      <form id="loginForm">
+        <div class="field">
+          <label for="loginUserName">ユーザー名</label>
+          <input type="text" id="loginUserName" autocomplete="username" required placeholder="ユーザー名" />
+        </div>
+        <div class="field">
+          <label for="loginPassword">パスワード（4桁の数字）</label>
+          <input type="password" id="loginPassword" class="password-input" inputmode="numeric" pattern="\d{4}" maxlength="4" autocomplete="current-password" required placeholder="0000" />
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn-secondary" data-close="accountModal">閉じる</button>
+          <button type="submit" class="btn-primary">ログイン</button>
+        </div>
+      </form>
+
+      <div id="signedInActions" style="display:none; margin:10px 0;">
+        <button type="button" class="btn-secondary" id="logoutBtn">ログアウトしてゲストに戻る</button>
+      </div>
+
+      <div id="adminSwitchSection" style="display:none; margin:10px 0;">
+        <button type="button" class="btn-secondary" id="toggleAdminUsersBtn" aria-expanded="false">＋ 他のユーザーに切り替え</button>
+        <div id="adminUsersPanel" style="display:none; margin-top:10px;">
+          <div class="user-list-box" id="accountListBox"></div>
+          <div id="passwordVerifyBox" style="display:none;"></div>
+        </div>
       </div>
 
       <hr style="border:none; border-top:1px solid var(--line); margin:14px 0;" />
 
       <form id="newUserForm">
         <div class="field">
-          <label for="newUserName">新しいアカウントを追加 *</label>
-          <input type="text" id="newUserName" required placeholder="例: 田中、佐藤、鈴木" />
+          <label for="newUserName">新しいアカウントを追加（半角英数字） *</label>
+          <input type="text" id="newUserName" required pattern="[A-Za-z0-9]+" autocomplete="username" placeholder="例: RamenFan01" />
         </div>
         <div class="field">
           <label for="newUserPassword">パスワード（4桁の数字） *</label>

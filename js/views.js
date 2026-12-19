@@ -4,6 +4,7 @@ import {
   GOOD_TAG,
   state,
   getUserInfo,
+  isGuestUser,
   canEditInfo,
   canDeleteItem,
   getOwnerName,
@@ -379,8 +380,8 @@ function renderEntryCardHtml(en, showShopName = false) {
       : "";
   const hasGood = isEntryGood(en, state.activeUserName);
 
-  const allowEdit = canEditInfo(en);
-  const allowDel = canDeleteItem(en);
+  const allowEdit = isGuestUser() || canEditInfo(en);
+  const allowDel = isGuestUser() || canDeleteItem(en);
 
   const actionButtonsHtml = `
     <div class="entry-foot-actions">
@@ -563,8 +564,8 @@ export function renderDetailView(shop, handlers) {
   const avg = getShopAvgScore(shop.id);
   const pref = getShopPrefecture(shop);
   const combinedAreaTags = getShopCombinedAreaTags(shop);
-  const allowEdit = canEditInfo(shop);
-  const allowDel = canDeleteItem(shop);
+  const allowEdit = isGuestUser() || canEditInfo(shop);
+  const allowDel = isGuestUser() || canDeleteItem(shop);
 
   const entriesHtml = sEntries.length
     ? sEntries.map((en) => renderEntryCardHtml(en, false)).join("")
@@ -1060,8 +1061,8 @@ export function renderShopListView(handlers) {
     const pref = getShopPrefecture(shop);
     const areaTags = getShopCombinedAreaTags(shop);
     const catTags = getShopRamenCategoryTags(shop.id);
-    const allowEdit = canEditInfo(shop);
-    const allowDel = canDeleteItem(shop);
+    const allowEdit = isGuestUser() || canEditInfo(shop);
+    const allowDel = isGuestUser() || canDeleteItem(shop);
 
     const card = document.createElement("article");
     card.className = "shop-card";
