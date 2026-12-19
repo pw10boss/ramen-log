@@ -978,6 +978,12 @@ button {
   border-radius: 999px;
 }
 
+.tag-badge.is-pref {
+  background: #eff6ff;
+  border-color: #bfdbfe;
+  color: #1d4ed8;
+}
+
 .tag-search-btn {
   font-size: 0.75rem;
   font-weight: 600;
@@ -1040,6 +1046,83 @@ button {
 .tag-input-row input {
   flex: 1;
   min-width: 0;
+}
+
+/* 都道府県ピッカー（入力＋絞り込みドロップダウン） */
+.pref-picker-wrap {
+  position: relative;
+}
+
+.pref-input-row {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  min-width: 0;
+}
+
+.pref-input-row input {
+  flex: 1;
+  min-width: 0;
+}
+
+.pref-input-row input.is-invalid {
+  border-color: var(--accent);
+  background: #fff1f2;
+}
+
+.pref-error-text {
+  margin-top: 5px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.pref-dropdown {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% + 4px);
+  z-index: 70;
+  max-height: 210px;
+  overflow-y: auto;
+  background: var(--surface);
+  border: 1px solid #c8bfb4;
+  border-radius: 10px;
+  box-shadow: 0 10px 24px rgba(28, 25, 23, 0.16);
+  display: none;
+  padding: 4px;
+}
+
+.pref-dropdown.open {
+  display: grid;
+  gap: 2px;
+}
+
+.pref-option-btn {
+  width: 100%;
+  text-align: left;
+  padding: 8px 10px;
+  border-radius: 7px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.pref-option-btn:hover,
+.pref-option-btn.active {
+  background: #fef3c7;
+  color: var(--ink);
+}
+
+.pref-empty-note {
+  padding: 10px;
+  font-size: 0.82rem;
+  color: var(--accent);
+  font-weight: 700;
+  text-align: center;
 }
 
 .shop-actions {
