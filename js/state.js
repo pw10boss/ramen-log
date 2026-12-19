@@ -67,7 +67,10 @@ export const state = {
   currentShopTags: [],
   currentEntryTags: [],
   currentEntryGood: false,
-  editingScoresLocked: false
+  editingScoresLocked: false,
+
+  expandedToolbarGroups: new Set(),
+  expandedShopTagGroups: new Set()
 };
 
 export function setActiveUser(name) {
@@ -217,7 +220,7 @@ export function getShopRamenCategoryTags(shopId) {
   return normalizeTags(entryTags);
 }
 
-export function getCategorizedPopularTags(limitPerGroup = 10) {
+export function getCategorizedPopularTags(limitPerGroup = 12) {
   const areaCounts = new Map();
   const catCounts = new Map();
   const shopMap = new Map(state.shops.map((s) => [s.id, s]));
