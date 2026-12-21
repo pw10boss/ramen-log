@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-title" content="ラーメン帳" />
   <meta name="theme-color" content="#1c1917" />
   <title>ラーメン帳</title>
-  <link rel="stylesheet" href="./style.css?v=1.4.3" />
+  <link rel="stylesheet" href="./style.css?v=1.5.0" />
 </head>
 <body>
   <header class="topbar">
@@ -16,9 +16,13 @@
   </header>
 
   <div class="app-switch-menu" id="appSwitchMenu" role="menu" aria-label="アプリ切り替え">
-    <button type="button" class="app-switch-item active" id="switchToRamenBtn">
+    <button type="button" class="app-switch-item" id="switchToHomeBtn">
+      <span>⌂ HOME</span>
+      <span class="app-switch-sub" id="switchToHomeSub">アプリ一覧</span>
+    </button>
+    <button type="button" class="app-switch-item" id="switchToRamenBtn">
       <span>🍜 ラーメン帳</span>
-      <span class="app-switch-sub">表示中</span>
+      <span class="app-switch-sub" id="switchToRamenSub">アプリを開く</span>
     </button>
     <button type="button" class="app-switch-item" id="switchToIzakayaBtn">
       <span>🍻 居酒屋帳</span>
@@ -27,6 +31,29 @@
   </div>
 
   <main class="container">
+    <section id="homeView" class="home-view" style="display:none;" aria-labelledby="homeTitle">
+      <div class="home-heading">
+        <p class="home-eyebrow">MY APPS</p>
+        <h1 id="homeTitle">アプリ一覧</h1>
+        <p>使いたいアプリを選んでください。</p>
+      </div>
+      <div class="home-app-grid">
+        <button type="button" class="home-app-card" id="openRamenAppBtn">
+          <span class="home-app-icon ramen-app-icon" aria-hidden="true">🍜</span>
+          <span class="home-app-card-title">ラーメン帳</span>
+          <span class="home-app-card-description">お店とラーメンの記録・評価</span>
+          <span class="home-app-card-action">アプリを開く <span aria-hidden="true">→</span></span>
+        </button>
+        <article class="home-app-card home-app-card-disabled" aria-label="居酒屋帳、準備中">
+          <span class="home-app-icon izakaya-app-icon" aria-hidden="true">🍻</span>
+          <span class="home-app-card-title">居酒屋帳</span>
+          <span class="home-app-card-description">居酒屋の記録をまとめるアプリ</span>
+          <span class="home-app-card-action">準備中</span>
+        </article>
+      </div>
+      <p class="home-footer-note">新しいアプリは、ここに追加されます。</p>
+    </section>
+
     <section class="stats-card">
       <div>
         <div class="stats-label" id="statsLabel">マイラーメン記録</div>
@@ -405,6 +432,6 @@
 
   <div class="toast" id="toast"></div>
 
-  <script type="module" src="./js/app.js?v=1.4.3"></script>
+  <script type="module" src="./js/app.js?v=1.5.0"></script>
 </body>
 </html>
