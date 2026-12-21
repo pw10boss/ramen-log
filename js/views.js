@@ -28,7 +28,7 @@ import {
   getGroupedTagsForRanking,
   getAllRatingItemsForRanking,
   getAverageRankedByItem
-} from "./state.js?v=1.5.0";
+} from "./state.js?v=1.5.1";
 
 const $ = (id) => document.getElementById(id);
 
@@ -548,7 +548,7 @@ function renderListRankCardHtml({ rank, title, subHtml, scoreText, subScoreText 
   `;
 }
 
-export function renderTopbar(activeShop, handlers, isHomeView = false) {
+export function renderTopbar(activeShop, handlers) {
   const topbar = $("topbarInner");
   const curUser = getUserInfo(state.activeUserName);
   const userBtnHtml = `
@@ -556,9 +556,7 @@ export function renderTopbar(activeShop, handlers, isHomeView = false) {
       ${renderAvatarHtml(curUser, "user-avatar-sm")}
     </button>
   `;
-  const reportBtnHtml = isHomeView
-    ? ""
-    : isGuestUser()
+  const reportBtnHtml = isGuestUser()
     ? `<button type="button" class="report-button" id="openBugReportsBtn" disabled title="ログインすると利用できます" aria-label="ログインするとReportを利用できます">Report</button>`
     : `<button type="button" class="report-button" id="openBugReportsBtn">Report</button>`;
 
@@ -580,8 +578,8 @@ export function renderTopbar(activeShop, handlers, isHomeView = false) {
     topbar.innerHTML = `
       <div style="display:flex; align-items:center; gap:6px; min-width:0;">
         <button type="button" class="brand" id="brandSwitchBtn" title="アプリを切り替える">
-          <span class="brand-badge">${isHomeView ? "H" : "麺"}</span>
-          <span class="brand-label">${isHomeView ? "HOME" : "ラーメン帳"}</span>
+          <span class="brand-badge">麺</span>
+          <span class="brand-label">ラーメン帳</span>
           <span class="brand-caret">▼</span>
         </button>
         <span class="version-tag">${escapeHtml(APP_VERSION)}</span>
@@ -589,22 +587,18 @@ export function renderTopbar(activeShop, handlers, isHomeView = false) {
       <div class="topbar-right">
         ${reportBtnHtml}
         ${userBtnHtml}
-        ${isHomeView ? "" : `<button type="button" class="btn-primary" id="openAddShopBtn">＋ 店舗を登録</button>`}
+        <button type="button" class="btn-primary" id="openAddShopBtn">＋ 店舗を登録</button>
       </div>
     `;
     $("brandSwitchBtn").addEventListener("click", (e) => {
       e.stopPropagation();
       handlers.onToggleAppSwitchMenu();
     });
-    if (!isHomeView) {
-      $("openAddShopBtn").addEventListener("click", () => handlers.onOpenShopModal());
-    }
+    $("openAddShopBtn").addEventListener("click", () => handlers.onOpenShopModal());
   }
 
   $("openAccountModalBtn").addEventListener("click", handlers.onOpenAccountModal);
-  if (!isHomeView) {
-    $("openBugReportsBtn").addEventListener("click", handlers.onOpenBugReports);
-  }
+  $("openBugReportsBtn").addEventListener("click", handlers.onOpenBugReports);
 }
 
 export function renderDetailView(shop, handlers) {

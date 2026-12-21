@@ -34,7 +34,7 @@ import {
   getShopAvgScore,
   getEntryPhotos,
   APP_VERSION
-} from "./state.js?v=1.5.0";
+} from "./state.js?v=1.5.1";
 
 import {
   subscribeCollections,
@@ -77,7 +77,6 @@ let entryPhotoProcessingId = 0;
 let entryPhotoProcessing = false;
 let shopPhotoProcessingId = 0;
 let shopPhotoProcessing = false;
-let homeViewActive = false;
 
 function toggleSetKey(setObj, key) {
   if (setObj.has(key)) {
@@ -97,24 +96,15 @@ function toggleAppSwitchMenu(forceState = null) {
 
 function showHomeView() {
   toggleAppSwitchMenu(false);
-  state.selectedShopId = null;
-  homeViewActive = true;
-  window.scrollTo({ top: 0, behavior: "instant" });
-  render();
+  window.location.href = "https://pw10boss.github.io/home/";
 }
 
 function openRamenApp() {
   toggleAppSwitchMenu(false);
-  homeViewActive = false;
-  state.activeTab = "shops";
-  state.selectedShopId = null;
-  window.scrollTo({ top: 0, behavior: "instant" });
-  render();
 }
 
 $("switchToHomeBtn")?.addEventListener("click", showHomeView);
 $("switchToRamenBtn")?.addEventListener("click", openRamenApp);
-$("openRamenAppBtn")?.addEventListener("click", openRamenApp);
 
 $("switchToIzakayaBtn")?.addEventListener("click", () => {
   toggleAppSwitchMenu(false);
@@ -1653,28 +1643,7 @@ function render() {
   }
 
   updateBottomNavUI();
-  renderTopbar(activeShop, viewHandlers, homeViewActive);
-  document.body.classList.toggle("home-view-active", homeViewActive);
-  $("switchToHomeBtn").classList.toggle("active", homeViewActive);
-  $("switchToHomeSub").textContent = homeViewActive ? "表示中" : "アプリ一覧";
-  $("switchToRamenBtn").classList.toggle("active", !homeViewActive);
-  $("switchToRamenSub").textContent = homeViewActive ? "アプリを開く" : "表示中";
-
-  if (homeViewActive) {
-    $("homeView").style.display = "block";
-    document.querySelector(".stats-card").style.display = "none";
-    $("listView").style.display = "none";
-    $("ramenListView").style.display = "none";
-    $("rankingView").style.display = "none";
-    $("detailView").style.display = "none";
-    document.querySelector(".bottom-nav").style.display = "none";
-    return;
-  }
-
-  $("homeView").style.display = "none";
-  document.querySelector(".stats-card").style.display = "";
-  document.querySelector(".bottom-nav").style.display = "";
-
+  renderTopbar(activeShop, viewHandlers);
   if (activeShop) {
     const sEntries = getShopEntries(activeShop.id);
     const avg = getShopAvgScore(activeShop.id);
