@@ -36,7 +36,7 @@ import {
   getShopAvgScore,
   getEntryPhotos,
   APP_VERSION
-} from "./state.js?v=1.5.2";
+} from "./state.js?v=1.6.0";
 
 import {
   subscribeCollections,
@@ -51,7 +51,7 @@ import {
   saveSampleDataBatch,
   createBugReport,
   setBugReportStatus
-} from "./firebase.js?v=1.5.2";
+} from "./firebase.js?v=1.6.0";
 
 import {
   escapeHtml,
@@ -63,16 +63,12 @@ import {
   renderAllRamensView,
   renderRankingView,
   renderShopListView
-} from "./views.js?v=1.5.2";
+} from "./views.js?v=1.6.0";
 
 import { getFirestoreSaveErrorMessage } from "./save-errors.mjs";
 import { findUserByName, isValidNewUsername } from "./account-helpers.mjs";
 import { compressSquareImageFile } from "./image-processing.mjs";
-import {
-  BUG_REPORT_STATUSES,
-  canManageBugReports,
-  sortBugReportsByDate
-} from "./bug-report-utils.mjs";
+import { initReport } from "/shared/report.mjs?v=0.3.0";
 
 const $ = (id) => document.getElementById(id);
 let entryPhotoProcessingId = 0;
@@ -625,169 +621,22 @@ $("newUserForm").addEventListener("submit", async (e) => {
   }
 });
 
-function formatBugReportDate(timestamp) {
-  if (!timestamp) return "送信日時を取得中";
-  return new Date(timestamp).toLocaleString("ja-JP", {
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-    hour: "2-digit",
-    minute: "2-digit"
-  });
-}
-
-function renderBugReportList() {
-  const list = $("bugReportList");
-  const orderedReports = sortBugReportsByDate(state.bugReports);
-  const isAdmin = canManageBugReports(state.activeUserName, MASTER_NAME);
-  $("bugReportCount").textContent = `(${orderedReports.length})`;
-
-  if (!orderedReports.length) {
-    list.innerHTML = `<p class="bug-report-empty">まだ報告はありません。</p>`;
-    return;
-  }
-
-  list.innerHTML = orderedReports
-    .map((report) => {
-      const currentStatus = BUG_REPORT_STATUSES.some((status) => status.value === report.status)
-        ? report.status
-        : "new";
-      const statusControl = isAdmin
-        ? `<label class="bug-report-status-label">対応状況
-            <select class="bug-report-status" data-status="${currentStatus}" data-report-status="${escapeHtml(report.id)}" aria-label="${escapeHtml(report.title)}の対応状況">
-              ${BUG_REPORT_STATUSES.map(
-                (status) =>
-                  `<option value="${status.value}" ${status.value === currentStatus ? "selected" : ""}>${status.label}</option>`
-              ).join("")}
-            </select>
-          </label>`
-        : `<span class="bug-report-status-badge" data-status="${currentStatus}">${BUG_REPORT_STATUSES.find((status) => status.value === currentStatus)?.label || "未確認"}</span>`;
-
-      return `
-        <article class="bug-report-card">
-          <div class="bug-report-card-head">
-            <h4>${escapeHtml(report.title)}</h4>
-            ${statusControl}
-          </div>
-          <div class="bug-report-meta">
-            <span>報告者: ${escapeHtml(report.reporter || GUEST_NAME)}</span>
-            <span>${escapeHtml(report.appVersion || "バージョン不明")}</span>
-            <time>${escapeHtml(formatBugReportDate(report.reportedAt))}</time>
-          </div>
-          <p class="bug-report-description">${escapeHtml(report.description)}</p>
-          ${report.reproductionSteps ? `<div class="bug-report-extra"><strong>再現手順</strong><p>${escapeHtml(report.reproductionSteps)}</p></div>` : ""}
-          ${report.expectedBehavior ? `<div class="bug-report-extra"><strong>期待した動作</strong><p>${escapeHtml(report.expectedBehavior)}</p></div>` : ""}
-        </article>
-      `;
-    })
-    .join("");
-
-  if (isAdmin) {
-    list.querySelectorAll("[data-report-status]").forEach((select) => {
-      select.addEventListener("change", async () => {
-        if (!canManageBugReports(state.activeUserName, MASTER_NAME)) return;
-        const status = BUG_REPORT_STATUSES.find((item) => item.value === select.value);
-        if (!status) return;
-        select.dataset.status = status.value;
-        setSyncState("同期中...", true);
-        try {
-          await setBugReportStatus(select.dataset.reportStatus, status.value);
-          setSyncState("Firestore同期済み", false);
-          showToast("対応状況を更新しました");
-        } catch (err) {
-          console.error(err);
-          setSyncState("同期エラー", false);
-          showToast("対応状況を更新できませんでした");
-          renderBugReportList();
-        }
-      });
-    });
-  }
-}
-
-function setBugReportTab(tabName) {
-  const isFormTab = tabName === "form";
-  const formTab = $("bugReportFormTab");
-  const listTab = $("bugReportListTab");
-  formTab.classList.toggle("active", isFormTab);
-  formTab.setAttribute("aria-selected", String(isFormTab));
-  formTab.tabIndex = isFormTab ? 0 : -1;
-  listTab.classList.toggle("active", !isFormTab);
-  listTab.setAttribute("aria-selected", String(!isFormTab));
-  listTab.tabIndex = isFormTab ? -1 : 0;
-  $("bugReportFormPanel").hidden = !isFormTab;
-  $("bugReportListPanel").hidden = isFormTab;
-  if (!isFormTab) renderBugReportList();
-}
-
-$("bugReportTabs").addEventListener("keydown", (event) => {
-  const activeTab = event.target.closest("[data-report-tab]");
-  if (!activeTab) return;
-  const tabs = [...$("bugReportTabs").querySelectorAll("[data-report-tab]")];
-  const activeIndex = tabs.indexOf(activeTab);
-  if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
-    event.preventDefault();
-    const nextTab = tabs[(activeIndex + (event.key === "ArrowRight" ? 1 : -1) + tabs.length) % tabs.length];
-    nextTab.focus();
-    setBugReportTab(nextTab.dataset.reportTab);
-  } else if (event.key === "Home" || event.key === "End") {
-    event.preventDefault();
-    const tab = event.key === "Home" ? tabs[0] : tabs[1];
-    tab.focus();
-    setBugReportTab(tab.dataset.reportTab);
-  }
-});
-
-$("bugReportTabs").addEventListener("click", (event) => {
-  const tab = event.target.closest("[data-report-tab]");
-  if (tab) setBugReportTab(tab.dataset.reportTab);
+const reportsUI = initReport({
+  appId: "ramen", appVersion: APP_VERSION,
+  getUser: () => state.activeUserName,
+  isGuest: isGuestUser,
+  isAdmin: () => state.activeUserName === MASTER_NAME,
+  create: createBugReport,
+  setStatus: setBugReportStatus,
+  open: () => openModal("bugReportsModal"),
+  close: () => closeModal("bugReportsModal"),
+  notify: showToast,
+  sync: setSyncState
 });
 
 function openBugReportsModal() {
-  if (isGuestUser()) {
-    showToast("ログインするとReportを利用できます");
-    return;
-  }
-  setBugReportTab("form");
-  openModal("bugReportsModal");
+  reportsUI.open();
 }
-
-$("bugReportForm").addEventListener("submit", async (e) => {
-  e.preventDefault();
-  if (isGuestUser()) {
-    showToast("ログインするとReportを利用できます");
-    return;
-  }
-  const title = $("bugReportTitle").value.trim();
-  const description = $("bugReportDescription").value.trim();
-  if (!title || !description) {
-    showToast("タイトルと内容を入力してください");
-    return;
-  }
-
-  const submitButton = $("submitBugReportBtn");
-  submitButton.disabled = true;
-  setSyncState("同期中...", true);
-  try {
-    await createBugReport({
-      title,
-      description,
-      reproductionSteps: $("bugReportSteps").value.trim(),
-      expectedBehavior: $("bugReportExpected").value.trim(),
-      reporter: isGuestUser() ? GUEST_NAME : state.activeUserName,
-      appVersion: APP_VERSION
-    });
-    $("bugReportForm").reset();
-    setSyncState("Firestore同期済み", false);
-    showToast("Reportを送信しました");
-  } catch (err) {
-    console.error(err);
-    setSyncState("同期エラー", false);
-    showToast("Reportを送信できませんでした");
-  } finally {
-    submitButton.disabled = false;
-  }
-});
 
 function updateSearchClearButtons() {
   const shopHasText = Boolean(($("searchInput").value || "").trim());
@@ -1721,6 +1570,7 @@ window.addEventListener("storage", (event) => {
     showToast("別の画面でアカウントが切り替わりました");
   }
   state.ramenUserFilter = "";
+  reportsUI.refreshSession();
   if ($("accountModal").classList.contains("open")) {
     renderAccountModalState();
     renderAccountListModal();
@@ -1764,8 +1614,6 @@ subscribeCollections({
   },
   onBugReportsUpdated: (reports) => {
     state.bugReports = reports;
-    if ($("bugReportsModal").classList.contains("open") && !$("bugReportListPanel").hidden) {
-      renderBugReportList();
-    }
+    reportsUI.setReports(reports);
   }
 });

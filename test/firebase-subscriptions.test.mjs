@@ -53,3 +53,19 @@ test("ramen keeps subscribing to its existing app-specific collections", async (
     "ramen_users", "ramen_shops", "ramen_favorites", "ramen_entries", "ramen_bug_reports"
   ]);
 });
+
+test("report subscription retains the originating app and legacy reports", async () => {
+  const firebase = await loadFirebase();
+  let reports;
+  const settings = options(() => {});
+  settings.onBugReportsUpdated = (next) => { reports = next; };
+  firebase.subscribeCollections(settings);
+  firebase.subscriptions.find((item) => item.name === "ramen_bug_reports").success({
+    docs: [
+      { id: "home", data: () => ({ appId: "home", title: "Home" }) },
+      { id: "legacy", data: () => ({ title: "Old" }) }
+    ]
+  });
+  assert.equal(reports[0].appId, "home");
+  assert.equal(reports[1].appId, "");
+});

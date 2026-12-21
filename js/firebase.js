@@ -209,6 +209,7 @@ export function subscribeCollections(options) {
           reproductionSteps: String(data?.reproductionSteps || ""),
           expectedBehavior: String(data?.expectedBehavior || ""),
           reporter: String(data?.reporter || ""),
+          appId: String(data?.appId || ""),
           appVersion: String(data?.appVersion || ""),
           status: String(data?.status || "new"),
           reportedAt: data?.reportedAt?.toMillis?.() || 0

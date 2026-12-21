@@ -28,7 +28,7 @@ import {
   getGroupedTagsForRanking,
   getAllRatingItemsForRanking,
   getAverageRankedByItem
-} from "./state.js?v=1.5.2";
+} from "./state.js?v=1.6.0";
 
 const $ = (id) => document.getElementById(id);
 

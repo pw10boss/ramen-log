@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-title" content="ラーメン帳" />
   <meta name="theme-color" content="#1c1917" />
   <title>ラーメン帳</title>
-  <link rel="stylesheet" href="./style.css?v=1.5.2" />
+  <link rel="stylesheet" href="./style.css?v=1.6.0" />
 </head>
 <body>
   <header class="topbar">
@@ -236,6 +236,10 @@
       <section id="bugReportListPanel" class="bug-report-tab-panel" role="tabpanel" aria-labelledby="bugReportListTab" tabindex="0" hidden>
         <section class="bug-report-list-section" aria-labelledby="bugReportListTitle">
           <h3 id="bugReportListTitle">報告一覧 <span id="bugReportCount"></span></h3>
+          <div class="field">
+            <label for="bugReportAppFilter">アプリで絞り込み</label>
+            <select id="bugReportAppFilter"><option value="">すべてのアプリ</option></select>
+          </div>
           <div id="bugReportList" class="bug-report-list" aria-live="polite"></div>
         </section>
       </section>
@@ -409,6 +413,6 @@
 
   <div class="toast" id="toast"></div>
 
-  <script type="module" src="./js/app.js?v=1.5.2"></script>
+  <script type="module" src="./js/app.js?v=1.6.0"></script>
 </body>
 </html>

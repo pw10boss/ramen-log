@@ -1,4 +1,4 @@
-export const APP_VERSION = "v1.5.2";
+export const APP_VERSION = "v1.6.0";
 export const MASTER_NAME = "ADMIN";
 export const LEGACY_MASTER_NAME = "ASDF";
 export const GUEST_NAME = "ゲスト";
