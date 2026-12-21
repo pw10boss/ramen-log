@@ -36,7 +36,7 @@ import {
   getShopAvgScore,
   getEntryPhotos,
   APP_VERSION
-} from "./state.js?v=1.6.0";
+} from "./state.js?v=1.6.1";
 
 import {
   subscribeCollections,
@@ -51,7 +51,7 @@ import {
   saveSampleDataBatch,
   createBugReport,
   setBugReportStatus
-} from "./firebase.js?v=1.6.0";
+} from "./firebase.js?v=1.6.1";
 
 import {
   escapeHtml,
@@ -63,12 +63,12 @@ import {
   renderAllRamensView,
   renderRankingView,
   renderShopListView
-} from "./views.js?v=1.6.0";
+} from "./views.js?v=1.6.1";
 
 import { getFirestoreSaveErrorMessage } from "./save-errors.mjs";
 import { findUserByName, isValidNewUsername } from "./account-helpers.mjs";
 import { compressSquareImageFile } from "./image-processing.mjs";
-import { initReport } from "/shared/report.mjs?v=0.3.0";
+import { initReport } from "/shared/report.mjs?v=0.4.0";
 
 const $ = (id) => document.getElementById(id);
 let entryPhotoProcessingId = 0;
@@ -103,6 +103,9 @@ function openRamenApp() {
 
 $("switchToHomeBtn")?.addEventListener("click", showHomeView);
 $("switchToRamenBtn")?.addEventListener("click", openRamenApp);
+$("switchToComikeBtn")?.addEventListener("click", () => {
+  window.location.href = "https://pw10boss.github.io/comike-log/";
+});
 
 $("switchToIzakayaBtn")?.addEventListener("click", () => {
   toggleAppSwitchMenu(false);
