@@ -32,7 +32,7 @@ export const ENTRIES_COL = "ramen_entries";
 export const FAVORITES_COL = "ramen_favorites";
 export const BUG_REPORTS_COL = "ramen_bug_reports";
 
-export function subscribeCollections({
+export function subscribeUsers({
   normalizeAccountName,
   normalizePassword,
   getDefaultUsers,
@@ -43,13 +43,8 @@ export function subscribeCollections({
   TEST_USER_NAME,
   DEFAULT_TEST_PASSWORD,
   GUEST_NAME,
-  rebuildFavoriteSet,
   setSyncState,
-  onUsersUpdated,
-  onShopsUpdated,
-  onFavoritesUpdated,
-  onEntriesUpdated,
-  onBugReportsUpdated
+  onUsersUpdated
 }) {
   let usersLoadedFromFirestore = false;
 
@@ -123,7 +118,19 @@ export function subscribeCollections({
       setSyncState("同期エラー", true);
     }
   );
+}
 
+export function subscribeCollections(options) {
+  const {
+    normalizeAccountName,
+    rebuildFavoriteSet,
+    setSyncState,
+    onShopsUpdated,
+    onFavoritesUpdated,
+    onEntriesUpdated,
+    onBugReportsUpdated
+  } = options;
+  subscribeUsers(options);
   onSnapshot(
     collection(db, SHOPS_COL),
     (snap) => {

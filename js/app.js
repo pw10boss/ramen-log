@@ -10,6 +10,8 @@ import {
   getDefaultUsers,
   state,
   setActiveUser,
+  loadActiveUserName,
+  ACTIVE_USER_STORAGE_KEY,
   isGuestUser,
   getFavoriteDocId,
   rebuildFavoriteSet,
@@ -34,7 +36,7 @@ import {
   getShopAvgScore,
   getEntryPhotos,
   APP_VERSION
-} from "./state.js?v=1.5.1";
+} from "./state.js?v=1.5.2";
 
 import {
   subscribeCollections,
@@ -49,7 +51,7 @@ import {
   saveSampleDataBatch,
   createBugReport,
   setBugReportStatus
-} from "./firebase.js";
+} from "./firebase.js?v=1.5.2";
 
 import {
   escapeHtml,
@@ -61,7 +63,7 @@ import {
   renderAllRamensView,
   renderRankingView,
   renderShopListView
-} from "./views.js";
+} from "./views.js?v=1.5.2";
 
 import { getFirestoreSaveErrorMessage } from "./save-errors.mjs";
 import { findUserByName, isValidNewUsername } from "./account-helpers.mjs";
@@ -1710,6 +1712,21 @@ $("searchInput").addEventListener("input", render);
 $("sortSelect").addEventListener("change", render);
 $("ramenSearchInput").addEventListener("input", render);
 $("ramenSortSelect").addEventListener("change", render);
+
+window.addEventListener("storage", (event) => {
+  if (event.key !== ACTIVE_USER_STORAGE_KEY && event.key !== null) return;
+  const previousUser = state.activeUserName;
+  state.activeUserName = loadActiveUserName();
+  if (state.activeUserName !== previousUser) {
+    showToast("別の画面でアカウントが切り替わりました");
+  }
+  state.ramenUserFilter = "";
+  if ($("accountModal").classList.contains("open")) {
+    renderAccountModalState();
+    renderAccountListModal();
+  }
+  render();
+});
 
 subscribeCollections({
   normalizeAccountName,
